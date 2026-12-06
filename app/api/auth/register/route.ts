@@ -94,6 +94,8 @@ export async function POST(request: Request) {
 
     const res = NextResponse.json({
       success: true,
+      // token 供小程序端自动登录（H5 走 cookie，忽略此字段）
+      token: sessionId,
       user: { id: userId, nickname, role: applyRole },
     });
     res.cookies.set('user_session', sessionId, {

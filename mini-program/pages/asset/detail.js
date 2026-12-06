@@ -76,6 +76,13 @@ Page({
         { icon: '🔥', label: '天燃气', enabled: false, status: '未通' },
         { icon: '🛣️', label: '自建路', enabled: false, status: '未硬化' }
       ]
+      // 环境指标（默认值，infra_details.env 有数据时覆盖）
+      let envItems = [
+        { icon: '🌡️', label: '舒适度', value: '±1级' },
+        { icon: '🌬️', label: '空气质量', value: '51-100(良)' },
+        { icon: '💧', label: '水质', value: 'II类' },
+        { icon: '🔇', label: '噪声指数', value: '20-40 dB' }
+      ]
       if (asset.infra_details) {
         try {
           const parsed = JSON.parse(asset.infra_details)
@@ -85,16 +92,16 @@ Page({
               enabled: item.enabled !== false
             }))
           }
+          // 与 H5 详情页解析逻辑对齐：优先展示真实填报的环境指标
+          if (parsed.env && Array.isArray(parsed.env) && parsed.env.length > 0) {
+            envItems = parsed.env.map(item => ({
+              icon: item.icon || '📌',
+              label: item.label || '',
+              value: item.value || ''
+            }))
+          }
         } catch (e) {}
       }
-
-      // 环境指标
-      let envItems = [
-        { icon: '🌡️', label: '舒适度', value: '±1级' },
-        { icon: '🌬️', label: '空气质量', value: '51-100(良)' },
-        { icon: '💧', label: '水质', value: 'II类' },
-        { icon: '🔇', label: '噪声指数', value: '20-40 dB' }
-      ]
 
       // 交通信息
       let transportInfo = null

@@ -1,0 +1,42 @@
+<!-- pages/register/index.wxml — 注册页 -->
+<view class="page">
+  <view class="reg-header">
+    <image class="logo" src="/static/logo.png" mode="aspectFit" />
+    <text class="title">创建账号</text>
+    <text class="subtitle">乡村闲置资源 · 注册</text>
+  </view>
+
+  <view class="reg-body">
+    <view class="form-group">
+      <input class="input" type="number" maxlength="11" placeholder="手机号" bindinput="onPhoneInput" value="{{phone}}" />
+    </view>
+    <view class="form-group">
+      <input class="input" placeholder="昵称（至少2个字符）" bindinput="onNicknameInput" value="{{nickname}}" maxlength="20" />
+    </view>
+    <view class="form-group">
+      <input class="input" password placeholder="密码（8位以上，含大小写字母和数字）" bindinput="onPasswordInput" value="{{password}}" />
+    </view>
+
+    <view class="form-group">
+      <picker bindchange="onRoleChange" value="{{roleIndex}}" range="{{roleOptions}}" range-key="label">
+        <view class="form-picker">
+          <text>身份：{{roleOptions[roleIndex].label}}</text>
+          <text class="picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-group" wx:if="{{showReason}}">
+      <textarea class="form-textarea" placeholder="申请理由（选填，有助于审核通过）" bindinput="onReasonInput" value="{{applyReason}}" maxlength="200" />
+      <text class="reason-tip">所选身份需平台审核，审核通过后即可登录</text>
+    </view>
+
+    <button class="btn-register {{submitting ? 'btn-disabled' : ''}}" bind:tap="submitRegister" disabled="{{submitting}}">
+      {{submitting ? '提交中...' : '注册'}}
+    </button>
+
+    <view class="login-link" bind:tap="goLogin">
+      已有账号？<text class="link">返回登录</text>
+    </view>
+  </view>
+</view>

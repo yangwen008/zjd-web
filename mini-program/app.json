@@ -13,7 +13,8 @@
     "pages/services/index/index",
     "pages/services/detail/detail",
     "pages/region/region",
-    "pages/login/index"
+    "pages/login/index",
+    "pages/register/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#1a4731",

@@ -79,11 +79,32 @@ Page({
   goPeer(e) { wx.redirectTo({ url: '/pages/broker/detail/detail?id=' + e.currentTarget.dataset.id }) },
 
   callBroker() {
-    const phone = this.data.broker.phone_encrypted || this.data.broker.phone
-    if (phone) {
-      wx.makePhoneCall({ phoneNumber: phone })
-    } else {
-      wx.showToast({ title: '暂无联系方式', icon: 'none' })
+    if (!app.globalData.token) { wx.navigateTo({ url: '/pages/login/index' }); return }
+    const raw = this.data.broker.phone_encrypted || this.data.broker.phone || ''
+    // 明文号（历史数据）直接拨打
+    if (/^1[3-9]\d{9}$/.test(raw)) {
+      wx.makePhoneCall({ phoneNumber: raw })
+      return
     }
+    // 加密/脱敏号：走 /api/unlock 解锁完整号码（assetType=broker，不入线索跟踪）
+    wx.showLoading({ title: '获取联系方式' })
+    app.request({
+      url: '/api/unlock', method: 'POST',
+      data: { assetId: parseInt(this.brokerId), assetType: 'broker' }
+    }).then(res => {
+      wx.hideLoading()
+      const phone = res.success && res.data ? res.data.contact_phone : ''
+      if (phone && /^1[3-9]\d{9}$/.test(phone)) {
+        wx.makePhoneCall({ phoneNumber: phone })
+      } else if (phone && phone !== '未提供') {
+        // 非手机号格式（座机等）也尝试拨打
+        wx.makePhoneCall({ phoneNumber: phone })
+      } else {
+        wx.showToast({ title: '暂无联系方式', icon: 'none' })
+      }
+    }).catch(() => {
+      wx.hideLoading()
+      wx.showToast({ title: '获取联系方式失败', icon: 'none' })
+    })
   }
 })

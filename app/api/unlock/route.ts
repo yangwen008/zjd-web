@@ -7,7 +7,7 @@ import { encryptPhone, decryptPhone } from '@/lib/phone-crypto';
 
 interface UnlockBody {
   assetId: number;
-  assetType?: 'asset' | 'bulk_project';
+  assetType?: 'asset' | 'bulk_project' | 'broker';
 }
 
 interface ContactRow {
@@ -31,6 +31,25 @@ export async function POST(request: Request) {
     const user = await getUserFromRequest(request);
     if (!user) {
       return NextResponse.json({ success: false, error: '请先登录' }, { status: 401 });
+    }
+
+    // 合伙人：返回联系方式即可（同大宗，不入线索跟踪，不写 unlock_tasks/leads）
+    if (assetType === 'broker') {
+      const broker = await queryOne<{ id: number; phone_encrypted: string | null; name: string }>(
+        'SELECT id, phone_encrypted, name FROM brokers WHERE id = ? AND status = ?',
+        assetId, 'active'
+      );
+      if (!broker) {
+        return NextResponse.json({ success: false, error: '合伙人不存在' }, { status: 404 });
+      }
+      return NextResponse.json({
+        success: true,
+        data: {
+          contact_name: broker.name || '未提供',
+          contact_phone: (await decryptPhone(broker.phone_encrypted)) || '未提供',
+          asset_title: broker.name,
+        },
+      });
     }
 
     // 大宗项目：返回联系方式即可。

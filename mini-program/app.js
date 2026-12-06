@@ -45,9 +45,8 @@ App({
           this.globalData.location.province = addr.province || ''
           this.globalData.location.city = addr.city || ''
           this.globalData.location.district = addr.district || ''
-          this.notifyLocation() 
+          this.notifyLocation()
           console.log('定位成功:', addr.province, addr.city)
-          this.notifyLocation()  
         } else {
           console.warn('反向地理编码失败，尝试 IP 定位')
           this.locateByIP()

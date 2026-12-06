@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     let results;
     if (isProvider) {
       results = await query(
-        `SELECT l.id, l.asset_id, l.unlock_type, l.notes, l.created_at,
+        `SELECT l.id, l.asset_id, l.unlock_type, l.notes, l.status, l.created_at,
                 a.title as asset_title,
                 u.nickname as user_nickname
          FROM leads l
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
       );
     } else {
       results = await query(
-        `SELECT l.id, l.asset_id, l.unlock_type, l.notes, l.created_at,
+        `SELECT l.id, l.asset_id, l.unlock_type, l.notes, l.status, l.created_at,
                 a.title as asset_title,
                 u.nickname as user_nickname
          FROM leads l

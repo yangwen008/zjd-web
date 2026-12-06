@@ -37,7 +37,7 @@ Page({
     // 从本地缓存和API加载消息
     const messages = []
 
-    // 加载预约记录
+    // 加载预约记录（GET /api/appointments 不带 assetId = 当前用户预约列表，含 asset_title）
     try {
       const apptRes = await app.request({ url: '/api/appointments' }).catch(() => null)
       if (apptRes && apptRes.success && apptRes.data) {
@@ -66,7 +66,7 @@ Page({
             type: 'lead',
             icon: '📋',
             title: '新线索',
-            desc: (l.asset_title || '资产') + ' - ' + (l.contact_name || '有人感兴趣'),
+            desc: (l.asset_title || '资产') + ' - ' + (l.user_nickname || l.contact_name || '有人感兴趣'),
             time: (l.created_at || '').slice(0, 10),
             unread: l.status === 'new' ? 1 : 0
           })

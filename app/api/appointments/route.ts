@@ -99,8 +99,9 @@ export async function POST(request: Request) {
 }
 
 /**
- * GET /api/appointments?assetId=123
- * 查询当前用户是否已预约某资产
+ * GET /api/appointments
+ * - 带 assetId：查询当前用户是否已预约某资产（返回单条，H5 BookingButton 用）
+ * - 不带 assetId：返回当前用户的全部预约列表（小程序消息页用，含 asset_title）
  */
 export async function GET(request: Request) {
   try {
@@ -112,8 +113,22 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const assetId = searchParams.get('assetId');
 
+    // 列表模式：不带 assetId
     if (!assetId) {
-      return NextResponse.json({ success: false, error: 'assetId required' }, { status: 400 });
+      const list = await query<{
+        id: number; status: string; created_at: string;
+        asset_id: number; asset_title: string; contact_name: string | null; contact_phone: string | null;
+      }>(
+        `SELECT ap.id, ap.status, ap.created_at, ap.asset_id,
+                a.title as asset_title, ap.contact_name, ap.contact_phone
+         FROM appointments ap
+         LEFT JOIN assets a ON ap.asset_id = a.id
+         WHERE ap.user_id = ?
+         ORDER BY ap.created_at DESC
+         LIMIT 50`,
+        user.id
+      );
+      return NextResponse.json({ success: true, data: list });
     }
 
     const appointment = await queryOne<{ id: number; status: string; created_at: string }>(

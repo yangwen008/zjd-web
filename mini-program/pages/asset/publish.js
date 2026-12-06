@@ -199,9 +199,9 @@ Page({
         if (f.valueIndex >= 0) transport[f.key] = f.options[f.valueIndex]
       })
 
-      // 组装基建信息
-      const infra = infraItems.filter(i => i.enabled).map(i => ({ key: i.key, label: i.label, status: '已通' }))
-      const env = envItems.filter(i => i.enabled).map(i => ({ key: i.key, label: i.label, value: '达标' }))
+      // 组装基建/环境信息（带 icon，与 H5 AssetEditForm 格式对齐）
+      const infra = infraItems.filter(i => i.enabled).map(i => ({ key: i.key, icon: i.icon, label: i.label, status: '已通' }))
+      const env = envItems.filter(i => i.enabled).map(i => ({ key: i.key, icon: i.icon, label: i.label, value: '达标' }))
 
       // 组装权证信息
       const certInfo = {}
@@ -220,7 +220,7 @@ Page({
         gps_lat: this._gpsLat || null,
         gps_lng: this._gpsLng || null,
         transport_info: Object.keys(transport).length > 0 ? transport : undefined,
-        infra_details: infra.length > 0 ? JSON.stringify({ infra, env: [] }) : undefined,
+        infra_details: (infra.length > 0 || env.length > 0) ? JSON.stringify({ infra, env }) : undefined,
         cert_info: Object.keys(certInfo).length > 0 ? certInfo : undefined
       }
 
@@ -230,6 +230,8 @@ Page({
           title: '提交成功', content: '您的资产已提交审核，审核通过后将自动上架。',
           showCancel: false, success: () => wx.navigateBack()
         })
+      } else {
+        wx.showToast({ title: res.error || '提交失败，请检查必填项', icon: 'none' })
       }
     } catch (e) {
       wx.showToast({ title: '提交失败', icon: 'none' })
