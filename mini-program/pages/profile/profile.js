@@ -58,7 +58,16 @@ Page({
     try {
       const res = await app.request({ url: '/api/dashboard/stats' })
       if (res.success && res.data) {
-        this.setData({ stats: res.data })
+        const d = res.data
+        // 修复 Bug：API 返回的是 totalAssets/totalFavorites/...，旧版直接 setData 导致 wxml 读 stats.assets 等字段恒为 0
+        this.setData({
+          stats: {
+            assets: d.totalAssets || 0,
+            favorites: d.totalFavorites || 0,
+            appointments: d.totalAppointments || 0,
+            leads: d.totalLeads || 0
+          }
+        })
       }
     } catch (e) {}
   },

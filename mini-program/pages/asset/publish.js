@@ -238,17 +238,43 @@ Page({
     }
   },
 
+  // 图片上传：两步走（与 H5 AssetEditForm 同流程）
+  // 1) POST /api/upload/r2 换取带 key 的 uploadUrl（服务端生成 key 并拼进 uploadUrl）
+  // 2) wx.uploadFile 直传 R2
+  // 修复 Bug：此前直传 /api/upload/r2/direct 没带 key 查询参数，服务端返回 400「缺少 key」
   uploadImage(filePath) {
     return new Promise((resolve, reject) => {
-      wx.uploadFile({
-        url: app.globalData.baseUrl + '/api/upload/r2/direct',
-        filePath, name: 'file',
-        header: { 'Authorization': 'Bearer ' + app.globalData.token },
-        success: (res) => {
-          try {
-            const data = JSON.parse(res.data)
-            data.success && data.url ? resolve(data.url) : reject(new Error(data.error))
-          } catch (e) { reject(e) }
+      // 根据临时文件推断扩展名和 MIME 类型
+      const rawName = filePath.split('/').pop() || 'image.jpg'
+      let ext = rawName.includes('.') ? rawName.split('.').pop().toLowerCase() : 'jpg'
+      if (['jpg', 'jpeg', 'png', 'gif', 'webp'].indexOf(ext) < 0) ext = 'jpg'
+      const contentType = 'image/' + (ext === 'jpg' ? 'jpeg' : ext)
+
+      // 第一步：换取上传凭证（服务端生成 key 并返回 uploadUrl）
+      wx.request({
+        url: app.globalData.baseUrl + '/api/upload/r2',
+        method: 'POST',
+        header: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + app.globalData.token },
+        data: { filename: 'mini-' + Date.now() + '.' + ext, contentType: contentType },
+        success: (presignRes) => {
+          const presign = presignRes.data || {}
+          if (!presign.success || !presign.uploadUrl) {
+            reject(new Error(presign.error || '获取上传凭证失败'))
+            return
+          }
+          // 第二步：直传 R2（uploadUrl 自带服务端分配的 key）
+          wx.uploadFile({
+            url: app.globalData.baseUrl + presign.uploadUrl,
+            filePath, name: 'file',
+            header: { 'Authorization': 'Bearer ' + app.globalData.token },
+            success: (res) => {
+              try {
+                const data = JSON.parse(res.data)
+                data.success && data.url ? resolve(data.url) : reject(new Error(data.error || '上传失败'))
+              } catch (e) { reject(e) }
+            },
+            fail: reject
+          })
         },
         fail: reject
       })

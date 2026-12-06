@@ -69,6 +69,7 @@ Page({
         investInfo = {
           totalShares: p.invest_total_shares || 0,
           sharePrice: p.invest_share_price || 0,
+          minShares: p.invest_min_shares || 1,
           soldShares: p.invest_sold_shares || 0,
           progress: p.invest_total_shares ? Math.round((p.invest_sold_shares / p.invest_total_shares) * 100) : 0
         }
@@ -126,15 +127,22 @@ Page({
     if (!info) return
     wx.showModal({
       title: '参投认购',
-      content: `每份¥${info.sharePrice}万，已认购${info.soldShares}/${info.totalShares}份`,
+      content: `每份¥${info.sharePrice}万，最低${info.minShares}份起投，已认购${info.soldShares}/${info.totalShares}份`,
       editable: true, placeholderText: '请输入认购份数',
       success: async (res) => {
         if (res.confirm && res.content) {
           const shares = parseInt(res.content)
-          if (isNaN(shares) || shares < 1) { wx.showToast({ title: '请输入有效份数', icon: 'none' }); return }
+          if (isNaN(shares) || shares < info.minShares) {
+            wx.showToast({ title: '份数不能低于' + info.minShares + '份', icon: 'none' }); return
+          }
           try {
-            const r = await app.request({ url: '/api/invest', method: 'POST', data: { asset_id: parseInt(this.projectId), asset_type: 'bulk', shares } })
+            // 修复 Bug：参数名/枚举值必须与 API 一致（assetId + assetType:'bulk_project'，旧版误用 asset_id + 'bulk' 导致永远 400）
+            const r = await app.request({
+              url: '/api/invest', method: 'POST',
+              data: { assetId: parseInt(this.projectId), assetType: 'bulk_project', shares }
+            })
             if (r.success) wx.showToast({ title: '认购成功', icon: 'success' })
+            else wx.showToast({ title: r.error || '认购失败', icon: 'none' })
           } catch (e) {}
         }
       }
