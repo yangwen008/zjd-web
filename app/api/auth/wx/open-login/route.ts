@@ -93,6 +93,8 @@ export async function POST(request: Request) {
       maxAge: 7 * 86400,
       path: '/',
     });
+    // 前端可读登录标记（不含敏感信息），供 Navbar 免请求判断登录态
+    res.cookies.set('zjd_auth', '1', { httpOnly: false, secure: true, sameSite: 'lax', maxAge: 7 * 86400, path: '/' });
 
     return res;
   } catch (error: any) {

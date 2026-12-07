@@ -15,15 +15,38 @@ export default function Navbar() {
   const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
+    // 读前端可读的登录标记 cookie：无标记 = 未登录，直接 0 请求（省 Cloudflare 调用）
+    const hasMarker = document.cookie.split('; ').some((c) => c.startsWith('zjd_auth='));
+    if (!hasMarker) {
+      setUser(null);
+      setAuthChecked(true);
+      return;
+    }
+    // 已登录：优先用会话内缓存的用户详情，避免每页重复请求 /api/auth/me
+    try {
+      const cached = sessionStorage.getItem('zjd_user');
+      if (cached) {
+        setUser(JSON.parse(cached));
+        setAuthChecked(true);
+        return;
+      }
+    } catch {}
+    // 缓存缺失才请求一次，并写入会话缓存
     fetch('/api/auth/me')
       .then((r) => r.json())
-      .then((d: any) => { if (d.success) setUser(d.user); })
+      .then((d: any) => {
+        if (d.success) {
+          setUser(d.user);
+          try { sessionStorage.setItem('zjd_user', JSON.stringify(d.user)); } catch {}
+        }
+      })
       .catch(() => {})
       .finally(() => setAuthChecked(true));
   }, []);
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
+    try { sessionStorage.removeItem('zjd_user'); } catch {}
     setUser(null);
     window.location.href = '/';
   };

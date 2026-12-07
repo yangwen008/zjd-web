@@ -13,5 +13,6 @@ export async function POST(request: Request) {
 
   const res = NextResponse.json({ success: true });
   res.cookies.delete('user_session');
+  res.cookies.delete('zjd_auth');
   return res;
 }
