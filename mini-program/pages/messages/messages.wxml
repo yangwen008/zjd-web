@@ -19,9 +19,6 @@
       <view class="tab {{activeTab === 'lead' ? 'active' : ''}}" bind:tap="switchTab" data-tab="lead">
         <text>线索</text>
       </view>
-      <view class="tab {{activeTab === 'system' ? 'active' : ''}}" bind:tap="switchTab" data-tab="system">
-        <text>系统</text>
-      </view>
     </view>
 
     <view class="msg-list">

@@ -187,7 +187,8 @@ export async function getProfessionalReviews(
   limit: number = 10
 ): Promise<ProfessionalOrder[]> {
   return query<ProfessionalOrder>(
-    `SELECT po.*, u.nickname as user_nickname, u.avatar_url as user_avatar
+    `SELECT po.id, po.professional_id, po.service_name, po.review_rating, po.review_text, po.created_at,
+            u.nickname as user_nickname, u.avatar_url as user_avatar
      FROM professional_orders po
      LEFT JOIN users u ON po.user_id = u.id
      WHERE po.professional_id = ? AND po.review_rating IS NOT NULL

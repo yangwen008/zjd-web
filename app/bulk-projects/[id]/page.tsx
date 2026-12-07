@@ -151,13 +151,7 @@ export default async function BulkProjectDetailPage({ params }: { params: Promis
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {(() => {
                   let infraList = [
-                    { icon: '⚡', label: '通电', status: '已通' },
-                    { icon: '💧', label: '自来水', status: '已通' },
-                    { icon: '📶', label: '网络', status: '5G覆盖' },
-                    { icon: '🚽', label: '污水化粪池', status: '已建' },
-                    { icon: '🔥', label: '天燃气', status: '已通' },
-                    { icon: '🛣️', label: '自建路', status: '已硬化' },
-                    { icon: '🏗️', label: '容积率', status: '≤1.5' },
+                    { icon: '📌', label: '基建配套', status: '待发布方补充/核实' },
                   ];
                   if (project.infra_details) {
                     try {
@@ -186,10 +180,7 @@ export default async function BulkProjectDetailPage({ params }: { params: Promis
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {(() => {
                   let envList = [
-                    { label: '舒适度', value: '±1级', icon: '🌡️' },
-                    { label: '空气质量', value: '51-100(良)', icon: '🌬️' },
-                    { label: '水质', value: 'II类', icon: '💧' },
-                    { label: '噪声指数', value: '20-40 dB', icon: '🔇' },
+                    { label: '环境指标', value: '待发布方补充/核实', icon: '🌿' },
                   ];
                   if (project.infra_details) {
                     try {

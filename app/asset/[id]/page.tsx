@@ -110,20 +110,12 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
     }
   } catch {}
 
-  // 解析基建信息（从数据库读取，fallback为默认值）
+  // 解析基建信息：没有真实填报时显示待核实，避免用默认值冒充资产真实信息
   let infraItems = [
-    { icon: '⚡', label: '通电', status: '已通' },
-    { icon: '💧', label: '自来水', status: '已通' },
-    { icon: '📶', label: '网络', status: '5G覆盖' },
-    { icon: '🚽', label: '污水化粪池', status: '已建' },
-    { icon: '🛣️', label: '自建路', status: '已硬化' },
-    { icon: '🏗️', label: '容积率', status: '≤1.5' },
+    { icon: '📌', label: '基建配套', status: '待发布方补充/核实' },
   ];
   let envItems = [
-    { label: '舒适度', value: '±1级', icon: '🌡️' },
-    { label: '空气质量', value: '51-100(良)', icon: '🌬️' },
-    { label: '水质', value: 'II类', icon: '💧' },
-    { label: '噪声指数', value: '20-40 dB', icon: '🔇' },
+    { label: '环境指标', value: '待发布方补充/核实', icon: '🌿' },
   ];
 
   // 从 infra_details JSON 覆盖

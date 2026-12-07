@@ -4,6 +4,19 @@ import { query, queryOne, execute } from '@/lib/db';
 import { getUserFromRequest } from '@/lib/auth';
 import { encryptPhone } from '@/lib/phone-crypto';
 
+function normalizeImages(images: unknown): string {
+  if (!images) return '[]';
+  if (Array.isArray(images)) {
+    return JSON.stringify(images.filter(Boolean));
+  }
+  if (typeof images === 'string') {
+    if (images.trim().startsWith('[')) return images;
+    const urls = images.split(',').map((u) => u.trim()).filter(Boolean);
+    return JSON.stringify(urls);
+  }
+  return '[]';
+}
+
 export async function POST(request: Request) {
   try {
     const user = await getUserFromRequest(request);
@@ -34,16 +47,8 @@ export async function POST(request: Request) {
       // 3. 拼接 location 字段（省+市+区+详细地址）
       const location = [body.province, body.city, body.district, body.address].filter(Boolean).join('');
 
-      // 4. 处理图片（兼容 JSON 数组和逗号分隔字符串）
-      let imagesJson = '[]';
-      if (body.images) {
-        if (typeof body.images === 'string' && body.images.startsWith('[')) {
-          imagesJson = body.images; // 已经是 JSON 数组
-        } else if (typeof body.images === 'string') {
-          const urls = body.images.split(',').filter((u: string) => u.trim() !== '');
-          imagesJson = JSON.stringify(urls);
-        }
-      }
+      // 4. 处理图片（兼容数组、JSON 数组字符串和逗号分隔字符串）
+      const imagesJson = normalizeImages(body.images);
 
       // 5. 视频URL
       const video_url = body.video_url || null;
@@ -141,15 +146,7 @@ export async function POST(request: Request) {
         code = await generateAssetCodeFromDB(body.province || '', body.city || null, body.district || null, 'bulk');
       }
 
-      let imagesJson = '[]';
-      if (body.images) {
-        if (typeof body.images === 'string' && body.images.startsWith('[')) {
-          imagesJson = body.images;
-        } else if (typeof body.images === 'string') {
-          const urls = body.images.split(',').filter((u: string) => u.trim() !== '');
-          imagesJson = JSON.stringify(urls);
-        }
-      }
+      const imagesJson = normalizeImages(body.images);
 
       const invest_enabled = body.invest_enabled ? 1 : 0;
       const invest_total_shares = body.invest_total_shares ? parseInt(body.invest_total_shares) : null;

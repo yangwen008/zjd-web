@@ -94,6 +94,7 @@ Page({
   },
 
   goFavorites() {
+    app.globalData._openFavorites = true
     wx.switchTab({ url: '/pages/search/search' })
   },
 

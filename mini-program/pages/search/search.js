@@ -118,6 +118,12 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ current: 1 })
     }
+    if (app.globalData._openFavorites) {
+      app.globalData._openFavorites = false
+      this.setData({ filterMode: false, searchMode: false, activeTab: 'favorites' })
+      this.loadFavorites()
+      return
+    }
     // 检查全局筛选参数（从金刚区跳转过来）
     const filterType = app.globalData._filterType
     const filterSource = app.globalData._filterSource

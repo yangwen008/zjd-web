@@ -26,6 +26,8 @@ Page({
     similarAssets: [],
     pubInitial: '?',
     pubRoleText: '',
+    statusText: '',
+    isPublicAsset: true,
     investEnabled: false,
     investInfo: null,
     showAppt: false,
@@ -41,9 +43,20 @@ Page({
 
   async loadAsset() {
     try {
-      const res = await app.request({ url: '/api/assets/' + this.assetId })
-      if (!res.success || !res.data) return
-      const asset = res.data
+      let asset = null
+      const publicRes = await app.request({ url: '/api/assets/' + this.assetId }).catch(() => null)
+      if (publicRes && publicRes.success && publicRes.data) asset = publicRes.data
+
+      // 自己的待审核/已拒绝资产不能走公开 approved-only 接口，回退到我的资产单条查询
+      if (!asset && app.globalData.token) {
+        const ownerRes = await app.request({ url: '/api/dashboard/assets?id=' + this.assetId }).catch(() => null)
+        if (ownerRes && ownerRes.success && ownerRes.data) asset = ownerRes.data
+      }
+
+      if (!asset) {
+        wx.showToast({ title: '资产不存在或无权查看', icon: 'none' })
+        return
+      }
       const images = this.parseImages(asset.images)
       const loc = app.globalData.location
 
@@ -67,22 +80,9 @@ Page({
         } catch (e) {}
       }
 
-      // 基建配套
-      let infraItems = [
-        { icon: '⚡', label: '通电', enabled: true, status: '已通' },
-        { icon: '💧', label: '自来水', enabled: true, status: '已通' },
-        { icon: '📶', label: '网络', enabled: true, status: '5G覆盖' },
-        { icon: '🚽', label: '污水化粪池', enabled: false, status: '未建' },
-        { icon: '🔥', label: '天燃气', enabled: false, status: '未通' },
-        { icon: '🛣️', label: '自建路', enabled: false, status: '未硬化' }
-      ]
-      // 环境指标（默认值，infra_details.env 有数据时覆盖）
-      let envItems = [
-        { icon: '🌡️', label: '舒适度', value: '±1级' },
-        { icon: '🌬️', label: '空气质量', value: '51-100(良)' },
-        { icon: '💧', label: '水质', value: 'II类' },
-        { icon: '🔇', label: '噪声指数', value: '20-40 dB' }
-      ]
+      // 基建/环境没有真实填报时显示待补充，避免把默认值当成真实资产信息
+      let infraItems = [{ icon: '📌', label: '基建配套', enabled: false, status: '待发布方补充' }]
+      let envItems = [{ icon: '🌿', label: '环境指标', value: '待发布方补充' }]
       if (asset.infra_details) {
         try {
           const parsed = JSON.parse(asset.infra_details)
@@ -168,6 +168,8 @@ Page({
         transportInfo,
         investEnabled: !!asset.invest_enabled,
         investInfo,
+        statusText: asset.status === 'approved' ? '' : ({ pending: '审核中', rejected: '已拒绝', banned: '已下架' }[asset.status] || asset.status),
+        isPublicAsset: asset.status === 'approved',
         pubInitial: (asset.publisher_name || '平').charAt(0),
         pubRoleText: pubRoleMap[asset.publisher_role] || '个人发布'
       })
@@ -235,8 +237,11 @@ Page({
     try {
       const res = await app.request({ url: '/api/dashboard/favorites', method: 'POST', data: { assetId: parseInt(this.assetId) } })
       if (res.success) {
-        this.setData({ isFav: !this.data.isFav })
-        wx.showToast({ title: this.data.isFav ? '已收藏' : '已取消', icon: 'none' })
+        const favorited = typeof res.favorited === 'boolean' ? res.favorited : !this.data.isFav
+        this.setData({ isFav: favorited })
+        wx.showToast({ title: favorited ? '已收藏' : '已取消', icon: 'none' })
+      } else {
+        wx.showToast({ title: res.error || '操作失败', icon: 'none' })
       }
     } catch (e) {}
   },
@@ -284,7 +289,14 @@ Page({
   onMediaChange(e) { this.setData({ currentMedia: e.detail.current }) },
   previewImage(e) { wx.previewImage({ urls: this.data.images, current: e.currentTarget.dataset.src }) },
   goBack() { wx.navigateBack() },
-  goPublisher() { if (this.data.asset.user_id) wx.navigateTo({ url: '/pages/broker/detail/detail?id=' + this.data.asset.user_id }) },
+  goPublisher() {
+    const asset = this.data.asset || {}
+    wx.showModal({
+      title: asset.publisher_name || '发布者信息',
+      content: [this.data.pubRoleText, asset.contact_name ? '联系人：' + asset.contact_name : ''].filter(Boolean).join('\n'),
+      showCancel: false
+    })
+  },
   goProf(e) { wx.navigateTo({ url: '/pages/services/detail/detail?id=' + e.currentTarget.dataset.id }) },
   goSimilar(e) { wx.navigateTo({ url: '/pages/asset/detail?id=' + e.currentTarget.dataset.id }) },
 

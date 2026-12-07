@@ -77,7 +77,7 @@ const SECTION_FIELDS: Record<string, { label: string; fields: { key: string; lab
   },
 };
 
-export default function AdminDashboard() {
+export function AdminConfigPanel() {
   const [config, setConfig] = useState<Record<string, string>>({
     company_name: '', company_phone: '', company_email: '',
     icp_number: '', police_record: '', footer_about: '',
@@ -270,4 +270,8 @@ export default function AdminDashboard() {
       </div>
     </div>
   );
+}
+
+export default function AdminDashboard() {
+  return <AdminConfigPanel />;
 }

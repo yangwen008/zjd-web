@@ -20,10 +20,12 @@ const MENU_ITEMS = [
   { divider: true, roles: ['project_publisher', 'admin', 'superadmin'] },
   { icon: '🏢', label: '大宗项目管理', href: '/dashboard/bulk-projects', roles: ['project_publisher', 'admin', 'superadmin'] },
   { icon: '➕', label: '发布大宗项目', href: '/dashboard/bulk-projects/new', roles: ['project_publisher', 'admin', 'superadmin'] },
+  { icon: '📡', label: '基建数据', href: '/dashboard/infra', roles: ['data_editor', 'admin', 'superadmin'] },
   { icon: '📋', label: '我的线索', href: '/dashboard/leads', roles: ['broker', 'village_org', 'project_publisher', 'notary', 'lawyer', 'fengshui', 'admin', 'superadmin'] },
   { divider: true, roles: ['user', 'broker', 'village_org', 'project_publisher', 'admin', 'superadmin'] },
   { icon: '❤️', label: '我的收藏', href: '/dashboard/favorites', roles: ['user', 'broker', 'village_org', 'project_publisher', 'admin', 'superadmin'] },
   { icon: '💰', label: '我的参投', href: '/dashboard/investments', roles: ['user', 'broker', 'village_org', 'project_publisher', 'admin', 'superadmin'] },
+  { icon: '🛡️', label: '我的服务订单', href: '/dashboard/service-orders', roles: ['user', 'broker', 'village_org', 'data_editor', 'project_publisher', 'notary', 'lawyer', 'fengshui', 'admin', 'superadmin'] },
   { icon: '👤', label: '个人资料', href: '/dashboard/profile', roles: ['user', 'broker', 'village_org', 'data_editor', 'project_publisher', 'admin', 'superadmin'] },
 ];
 

@@ -71,13 +71,19 @@ Page({
       success: async (res) => {
         if (res.confirm) {
           try {
-            await app.request({
+            const res = await app.request({
               url: '/api/professionals/order',
               method: 'POST',
               data: { professional_id: parseInt(this.profId), service_name: serviceName }
             })
-            wx.showToast({ title: '预约成功', icon: 'success' })
-          } catch (e) {}
+            if (res && res.success) {
+              wx.showToast({ title: '预约成功', icon: 'success' })
+            } else {
+              wx.showToast({ title: (res && res.error) || '预约失败，请稍后重试', icon: 'none' })
+            }
+          } catch (e) {
+            wx.showToast({ title: e.message || '网络异常，请稍后重试', icon: 'none' })
+          }
         }
       }
     })

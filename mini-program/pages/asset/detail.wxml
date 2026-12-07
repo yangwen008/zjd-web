@@ -10,7 +10,9 @@
 
   <!-- 返回+收藏按钮 -->
   <view class="back-btn" bind:tap="goBack"><text>←</text></view>
-  <view class="fav-btn {{isFav ? 'fav-active' : ''}}" bind:tap="toggleFav"><text>{{isFav ? '❤️' : '🤍'}}</text></view>
+  <view wx:if="{{isPublicAsset}}" class="fav-btn {{isFav ? 'fav-active' : ''}}" bind:tap="toggleFav"><text>{{isFav ? '❤️' : '🤍'}}</text></view>
+
+  <view wx:if="{{statusText}}" class="owner-status-banner">{{statusText}}：当前仅发布者可见，审核通过后会公开展示</view>
 
   <!-- 标签+编号 -->
   <view class="info-bar">
@@ -165,7 +167,7 @@
     </view>
   </view>
   <!-- 底部操作栏 -->
-  <view class="action-bar">
+  <view wx:if="{{isPublicAsset}}" class="action-bar">
     <view class="action-item" bind:tap="toggleFav">
       <text class="action-icon">{{isFav ? '❤️' : '🤍'}}</text>
       <text class="action-text">{{isFav ? '已收藏' : '收藏'}}</text>
