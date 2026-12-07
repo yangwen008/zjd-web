@@ -64,8 +64,9 @@ Page({
       this.updateLocation()
       this.loadAssets(true)
     }
-    // 兜底：3秒后无论如何先加载列表（避免一直转圈）
+    // 兜底：3秒后无论如何先加载列表（避免一直转圈），并刷新顶栏位置文本
     this._locTimer = setTimeout(() => {
+      this.updateLocation()
       this.loadAssets(true)
     }, 3000)
   },
@@ -80,6 +81,9 @@ Page({
       this.setData({ locationText: loc.province.replace(/省|市/g, '') + '·' + loc.city.replace(/市/g, '') })
     } else if (loc.province) {
       this.setData({ locationText: loc.province.replace(/省|市/g, '') })
+    } else {
+      // 用户拒绝定位或定位失败：显示"全国"，数据接口不加 province 即返回全国
+      this.setData({ locationText: '全国' })
     }
   },
 

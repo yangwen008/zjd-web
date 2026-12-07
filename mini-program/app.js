@@ -17,7 +17,7 @@ App({
     this.locate()
   },
 
-  // GPS 定位
+  // GPS 定位（用户拒绝则展示全国数据，不再用 IP 兜底）
   locate() {
     wx.getLocation({
       type: 'gcj02',
@@ -28,9 +28,9 @@ App({
         this.reverseGeocode(res.latitude, res.longitude)
       },
       fail: (err) => {
-        console.warn('GPS 定位失败:', err.errMsg)
-        // 定位失败时尝试 IP 定位
-        this.locateByIP()
+        console.warn('GPS 定位失败或用户拒绝，展示全国数据:', err.errMsg)
+        // 用户拒绝/系统失败：保持 province=''，通知页面加载全国数据
+        this.notifyLocation()
       }
     })
   },
@@ -45,32 +45,15 @@ App({
           this.globalData.location.province = addr.province || ''
           this.globalData.location.city = addr.city || ''
           this.globalData.location.district = addr.district || ''
-          this.notifyLocation()
           console.log('定位成功:', addr.province, addr.city)
         } else {
-          console.warn('反向地理编码失败，尝试 IP 定位')
-          this.locateByIP()
+          console.warn('反向地理编码失败，展示全国数据')
         }
+        this.notifyLocation()
       },
       fail: () => {
-        console.warn('反向地理编码请求失败，尝试 IP 定位')
-        this.locateByIP()
-      }
-    })
-  },
-
-  // IP 定位降级方案（通过后端获取）
-  locateByIP() {
-    wx.request({
-      url: this.globalData.baseUrl + '/api/wx/geocoder',
-      success: (res) => {
-        if (res.data && res.data.success && res.data.address) {
-          const addr = res.data.address
-          this.globalData.location.province = addr.province || ''
-          this.globalData.location.city = addr.city || ''
-          this.globalData.location.district = addr.district || ''
-          console.log('IP 定位成功:', addr.province, addr.city)
-        }
+        console.warn('反向地理编码请求失败，展示全国数据')
+        this.notifyLocation()
       }
     })
   },
