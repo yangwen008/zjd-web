@@ -3,7 +3,7 @@
   <view class="login-header">
     <image class="logo" src="/static/logo.png" mode="aspectFit" />
     <text class="title">蓝尘</text>
-    <text class="subtitle">乡村闲置资源</text>
+    <text class="subtitle">农村闲置资源</text>
   </view>
 
   <view class="login-body">

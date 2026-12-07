@@ -3,7 +3,7 @@
   <view class="reg-header">
     <image class="logo" src="/static/logo.png" mode="aspectFit" />
     <text class="title">创建账号</text>
-    <text class="subtitle">乡村闲置资源 · 注册</text>
+    <text class="subtitle">农村闲置资源 · 注册</text>
   </view>
 
   <view class="reg-body">

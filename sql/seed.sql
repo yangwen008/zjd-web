@@ -45,7 +45,7 @@ INSERT OR IGNORE INTO homepage_config (key, value) VALUES
   ('section_brokers_subtitle', '查看全网合伙人名册'),
   ('section_brokers_count', '3'),
   ('police_record', ''),
-  ('footer_about', '乡村闲置资产数字交易所。全网多源产权低频提纯，让技术重归山川。'),
+  ('footer_about', '农村闲置资源。全网多源产权低频提纯，让技术重归山川。'),
   ('featured_slots', '["1","2","3","4","5","6"]');
 
 -- 2. 超级管理员

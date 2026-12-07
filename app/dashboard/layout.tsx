@@ -201,7 +201,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 alt="z.zjd.cn" 
                 className="w-8 h-8 object-contain drop-shadow-sm group-hover:scale-105 transition-transform" 
               />
-              <span className="font-bold text-gray-800 text-base tracking-tight hidden sm:block">宅基地交易所</span>
+              <span className="font-bold text-gray-800 text-base tracking-tight hidden sm:block">农村闲置资源</span>
             </Link>
             
             <div className="h-5 w-px bg-gray-200 hidden sm:block"></div>

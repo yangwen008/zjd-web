@@ -94,7 +94,7 @@ function LoginPage({ onLogin }: { onLogin: () => void }) {
         <div className="text-center mb-6">
           {/* 🌟 登录页也换上真实的 Logo，提升专业度 */}
           <img src="/logo.png" alt="Logo" className="w-16 h-16 mx-auto mb-4 object-contain drop-shadow-md" />
-          <h1 className="text-xl font-bold text-gray-900">宅基地管理平台</h1>
+          <h1 className="text-xl font-bold text-gray-900">农村闲置资源管理平台</h1>
           <p className="text-sm text-gray-500 mt-1">请输入管理密码</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -201,7 +201,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 alt="Admin" 
                 className="w-8 h-8 object-contain drop-shadow-sm" 
               />
-              <span className="font-bold text-base tracking-wide text-gray-900">宅基地管理平台</span>
+              <span className="font-bold text-base tracking-wide text-gray-900">农村闲置资源管理平台</span>
             </div>
           )}
           {/* 🌟 【修改点 2】：侧边栏折叠时，也显示 Logo 图片 */}
@@ -330,7 +330,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </div>
               <div className="hidden md:block text-sm">
                 <p className="font-semibold text-gray-900 leading-tight">超级管理员</p>
-                <p className="text-xs text-gray-500 leading-tight">宅基地管理</p>
+                <p className="text-xs text-gray-500 leading-tight">农村闲置资源管理</p>
               </div>
               <button 
                 onClick={() => {
@@ -356,7 +356,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           
           {/* 极简底部版权 */}
           <div className="mt-10 pt-6 border-t border-gray-200/60 text-center text-xs text-gray-400">
-            © 2026 宅基地管理平台 v8.8.2 · 乡村闲置资产数字交易所
+            © 2026 农村闲置资源管理平台 v8.8.2 · 农村闲置资源
           </div>
         </main>
       </div>

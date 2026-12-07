@@ -8,7 +8,7 @@ export default function Footer({ config }: FooterProps) {
   const companyPhone = config?.company_phone || '13696266999';
   const companyEmail = config?.company_email || 'contact@z.zjd.cn';
   const icpNumber = config?.icp_number || '蜀ICP备16015085号-5';
-  const footerAbout = config?.footer_about || '乡村闲置资产数字交易所。全网多源产权低频提纯，让技术重归山川。';
+  const footerAbout = config?.footer_about || '农村闲置资源。全网多源产权低频提纯，让技术重归山川。';
 
   return (
     // 【修改1】：背景改为 z.zjd.cn 的浅灰绿 #edf4f0，文字改为深色 #1E2022，增加顶部边框
