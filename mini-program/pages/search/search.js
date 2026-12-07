@@ -23,6 +23,7 @@ Page({
 
     // 看过/收藏模式
     activeTab: 'history',
+    showFavorites: false, // 从「我的」页进入的收藏独立视图
     historyList: [],
     favList: [],
     filterAll: false,
@@ -68,6 +69,22 @@ Page({
 
   clearSearch() {
     this.setData({ searchKeyword: '', searchMode: false, searchAssets: [], leftCol: [], rightCol: [] })
+  },
+
+  // 从历史页头部点击搜索图标：进入搜索模式并聚焦
+  openSearch() {
+    this.setData({ searchMode: true, filterMode: false, showFavorites: false, autoFocus: true, searchAssets: [], leftCol: [], rightCol: [] })
+  },
+
+  // 退出搜索模式：回到浏览历史
+  closeSearch() {
+    this.setData({ searchMode: false, searchKeyword: '', autoFocus: false, searchAssets: [], leftCol: [], rightCol: [] })
+    this.loadHistory()
+  },
+
+  // 收藏视图返回「我的」页
+  goBackProfile() {
+    wx.switchTab({ url: '/pages/profile/profile' })
   },
 
   async loadSearchAssets(reset) {
@@ -123,7 +140,7 @@ Page({
     }
     if (app.globalData._openFavorites) {
       app.globalData._openFavorites = false
-      this.setData({ filterMode: false, searchMode: false, activeTab: 'favorites' })
+      this.setData({ filterMode: false, searchMode: false, showFavorites: true, activeTab: 'fav' })
       this.loadFavorites()
       return
     }
@@ -137,6 +154,8 @@ Page({
       app.globalData._filterFallback = false
       this.setData({
         filterMode: true,
+        searchMode: false,
+        showFavorites: false,
         filterType: filterType || '',
         filterSource: filterSource || '',
         filterAll: false,
@@ -151,6 +170,8 @@ Page({
       app.globalData._showAll = false
       this.setData({
         filterMode: true,
+        searchMode: false,
+        showFavorites: false,
         filterType: '',
         filterSource: '',
         filterAll: true,
@@ -160,9 +181,10 @@ Page({
         filterTitle: '📋 全部资产'
       })
       this.loadFilterAssets(true)
-          } else if (!this.data.filterMode) {
-      this.setData({ filterMode: false })
-      this.loadData()
+    } else {
+      // 点底部「看过」tab 默认进入：只显示浏览历史
+      this.setData({ filterMode: false, searchMode: false, showFavorites: false })
+      this.loadHistory()
     }
   },
 

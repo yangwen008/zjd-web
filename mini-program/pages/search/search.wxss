@@ -1,16 +1,17 @@
 /* pages/search/search.wxss */
 .page { min-height: 100vh; background: #f5f5f5; }
 
-/* 搜索栏 */
-.search-bar { display: flex; align-items: center; gap: 16rpx; padding: 16rpx 24rpx; background: linear-gradient(135deg, #1a4731, #2d6a4f); }
+/* 搜索栏（与首页头部统一：薄荷绿渐变） */
+.search-bar { display: flex; align-items: center; gap: 16rpx; padding: 16rpx 24rpx 18rpx; background: linear-gradient(120deg, #2f8c75 0%, #68c3a8 100%); }
 .search-input-wrap { flex: 1; display: flex; align-items: center; background: #ffffff; border-radius: 32rpx; padding: 0 24rpx; height: 72rpx; }
 .search-icon { font-size: 28rpx; margin-right: 12rpx; }
 .search-input { flex: 1; font-size: 28rpx; color: #333; height: 72rpx; line-height: 72rpx; }
 .search-clear { font-size: 28rpx; color: #bbb; padding: 8rpx; }
 .search-btn { font-size: 28rpx; color: #ffffff; font-weight: 500; white-space: nowrap; padding: 0 8rpx; }
+.search-back { width: 56rpx; height: 56rpx; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 40rpx; font-weight: bold; flex-shrink: 0; }
 
-/* 筛选模式 */
-.topbar { background: linear-gradient(135deg, #1a4731, #2d6a4f); padding: 20rpx 30rpx; padding-top: calc(var(--status-bar-height, 44px) + 20rpx); display: flex; align-items: center; gap: 20rpx; }
+/* 筛选模式（与首页头部统一：薄荷绿渐变，原生导航栏已占状态栏，不再叠加状态栏 padding） */
+.topbar { background: linear-gradient(120deg, #2f8c75 0%, #68c3a8 100%); padding: 14rpx 24rpx 16rpx; display: flex; align-items: center; gap: 16rpx; }
 .topbar-back { width: 60rpx; height: 60rpx; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 32rpx; }
 .topbar-title { font-size: 34rpx; color: #ffffff; font-weight: bold; }
 
@@ -37,11 +38,10 @@
 .card-price { font-size: 28rpx; font-weight: bold; color: #ff4d4f; }
 .card-views { font-size: 20rpx; color: #bbb; }
 
-/* 看过/收藏模式 */
-.tabs { display: flex; background: #ffffff; border-bottom: 1rpx solid #f0f0f0; }
-.tab { flex: 1; text-align: center; padding: 24rpx 0; font-size: 28rpx; color: #666; position: relative; }
-.tab.active { color: #1a4731; font-weight: bold; }
-.tab.active::after { content: ''; position: absolute; bottom: 0; left: 30%; right: 30%; height: 4rpx; background: #1a4731; border-radius: 2rpx; }
+/* 浏览历史头部（与首页统一：薄荷绿渐变） */
+.history-header { background: linear-gradient(120deg, #2f8c75 0%, #68c3a8 100%); padding: 16rpx 24rpx 18rpx; display: flex; align-items: center; justify-content: space-between; }
+.history-title { font-size: 34rpx; color: #ffffff; font-weight: bold; }
+.header-search { width: 60rpx; height: 60rpx; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.25); border-radius: 50%; font-size: 28rpx; }
 
 .list { padding: 20rpx; }
 .history-item { display: flex; background: #ffffff; border-radius: 16rpx; overflow: hidden; margin-bottom: 16rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04); position: relative; }

@@ -33,11 +33,16 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "condition": false
   },
   "compileType": "miniprogram",
-  "libVersion": "3.6.2",
-  "appid": "",
+  "libVersion": "3.18.2",
+  "appid": "wx51a0287ef3a8affa",
   "projectname": "zjd-mini",
-  "condition": {}
+  "condition": {},
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  }
 }
