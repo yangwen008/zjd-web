@@ -4,6 +4,7 @@ const app = getApp()
 Page({
   data: {
     locationText: '定位中...',
+    homeSearchKeyword: '',
     assetTypes: [
       { type: '林地', icon: '🌾', label: '林地', bg: '#fff3e0' },
       { type: '茶园', icon: '🌿', label: '茶园', bg: '#f1f8e9' },
@@ -40,6 +41,8 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ current: 0 })
     }
+    // 从搜索页返回时清空搜索框（避免残留旧关键词）
+    this.setData({ homeSearchKeyword: '' })
     const loc = app.globalData.location
     if (loc.province && loc.province !== this._lastProvince) {
       this._lastProvince = loc.province
@@ -202,9 +205,14 @@ Page({
     app.globalData._showAll = true
     wx.switchTab({ url: '/pages/search/search' })
   },
-  goSearchInput() {
-    // 顶栏搜索框：进入搜索模式并自动聚焦
-    app.globalData._openSearch = true
+  // 顶栏搜索框：就地输入，回车才跳转 search 页
+  onHomeSearchInput(e) {
+    this.setData({ homeSearchKeyword: e.detail.value })
+  },
+  onHomeSearchConfirm() {
+    const kw = this.data.homeSearchKeyword.trim()
+    if (!kw) return
+    app.globalData._openSearchKeyword = kw
     wx.switchTab({ url: '/pages/search/search' })
   },
   goFilter(e) {

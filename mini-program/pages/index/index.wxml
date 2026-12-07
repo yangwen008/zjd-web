@@ -9,9 +9,15 @@
       <text class="location-text">{{locationText}}</text>
       <text class="location-arrow">▼</text>
     </view>
-    <view class="topbar-search" bind:tap="goSearchInput">
+    <view class="topbar-search">
       <text class="search-icon">🔍</text>
-      <text class="search-placeholder">搜索资产、地点、类型...</text>
+      <input class="search-input-inline"
+             placeholder="搜索资产、地点、类型..."
+             placeholder-style="color:#8a938d;font-size:24rpx;"
+             value="{{homeSearchKeyword}}"
+             bindinput="onHomeSearchInput"
+             bindconfirm="onHomeSearchConfirm"
+             confirm-type="search" />
     </view>
   </view>
 

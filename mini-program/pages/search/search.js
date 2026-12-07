@@ -239,10 +239,13 @@ Page({
         filterTitle: '📋 全部资产'
       })
       this.loadFilterAssets(true)
-    } else if (app.globalData._openSearch) {
-      // 首页顶栏搜索框：进入搜索模式并自动聚焦
-      app.globalData._openSearch = false
+    } else if (app.globalData._openSearchKeyword) {
+      // 首页顶栏搜索框输入回车：带着关键词进入搜索模式并立即搜索
+      const kw = app.globalData._openSearchKeyword
+      app.globalData._openSearchKeyword = ''
       this.openSearch()
+      this.setData({ searchKeyword: kw, autoFocus: false })
+      this.loadSearchAssets(true)
     } else {
       // 点底部「看过」tab 默认进入：只显示浏览历史
       this.setData({ filterMode: false, searchMode: false, showFavorites: false })

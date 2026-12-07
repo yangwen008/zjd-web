@@ -19,6 +19,7 @@
 }
 .search-icon { font-size: 26rpx; }
 .search-placeholder { font-size: 24rpx; color: #8a938d; }
+.search-input-inline { flex: 1; min-width: 0; font-size: 24rpx; color: #333; background: transparent; padding: 0; line-height: normal; }
 
 /* 金刚区（两行） */
 .kingkong { background: #ffffff; padding: 24rpx 20rpx 16rpx; margin-bottom: 20rpx; }
