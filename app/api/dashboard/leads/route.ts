@@ -12,10 +12,16 @@ export async function GET(request: Request) {
     const results = await query(
       `SELECT l.id, l.asset_id, l.unlock_type, l.notes, l.status, l.created_at,
               a.title as asset_title,
-              u.nickname as user_nickname
+              u.nickname as user_nickname,
+              ap.id as appointment_id, ap.status as appointment_status
        FROM leads l
        INNER JOIN assets a ON l.asset_id = a.id
        LEFT JOIN users u ON l.user_id = u.id
+       LEFT JOIN appointments ap ON ap.id = (
+         SELECT latest.id FROM appointments latest
+         WHERE latest.asset_id = l.asset_id AND latest.user_id = l.user_id
+         ORDER BY latest.created_at DESC, latest.id DESC LIMIT 1
+       )
        WHERE a.user_id = ?
        ORDER BY l.created_at DESC LIMIT 50`,
       user.id

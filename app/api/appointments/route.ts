@@ -173,6 +173,53 @@ export async function GET(request: Request) {
 }
 
 /**
+ * PATCH /api/appointments
+ * 资源所有者确认或取消待确认预约
+ */
+export async function PATCH(request: Request) {
+  try {
+    const user = await getUserFromRequest(request);
+    if (!user) {
+      return NextResponse.json({ success: false, error: '请先登录' }, { status: 401 });
+    }
+
+    const body = await request.json() as { id?: number; action?: string };
+    const appointmentId = Number(body.id);
+    const status = body.action === 'confirm' ? 'confirmed' : body.action === 'cancel' ? 'cancelled' : null;
+    if (!Number.isInteger(appointmentId) || appointmentId <= 0 || !status) {
+      return NextResponse.json({ success: false, error: '预约ID或操作无效' }, { status: 400 });
+    }
+
+    const appointment = await queryOne<{ id: number; status: string }>(
+      `SELECT ap.id, ap.status
+       FROM appointments ap
+       INNER JOIN assets a ON a.id = ap.asset_id
+       WHERE ap.id = ? AND a.user_id = ?`,
+      appointmentId, user.id
+    );
+    if (!appointment) {
+      return NextResponse.json({ success: false, error: '预约不存在或无权操作' }, { status: 404 });
+    }
+    if (appointment.status !== 'pending') {
+      return NextResponse.json({ success: false, error: '该预约已处理，请刷新查看' }, { status: 409 });
+    }
+
+    const result = await execute(
+      `UPDATE appointments SET status = ?, updated_at = datetime('now')
+       WHERE id = ? AND status = 'pending'`,
+      status, appointmentId
+    );
+    if (!result.meta?.changes) {
+      return NextResponse.json({ success: false, error: '预约状态已变化，请刷新重试' }, { status: 409 });
+    }
+
+    return NextResponse.json({ success: true, data: { id: appointmentId, status } });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: String(error) }, { status: 500 });
+  }
+}
+
+/**
  * DELETE /api/appointments?id=...
  * 删除当前用户自己的预约记录
  */
