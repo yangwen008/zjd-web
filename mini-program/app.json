@@ -5,6 +5,7 @@
     "pages/messages/messages",
     "pages/profile/profile",
     "pages/asset/detail",
+    "pages/asset/appointment",
     "pages/asset/asset",
     "pages/asset/publish",
     "pages/publisher/detail/detail",

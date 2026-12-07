@@ -6,12 +6,18 @@ Page({
     activeTab: 'all',
     messages: [],
     loading: false,
-    isLoggedIn: false
+    isLoggedIn: false,
+    deletingId: 0
   },
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ current: 2 })
+    }
+    const targetTab = app.globalData._messageTab
+    if (targetTab) {
+      app.globalData._messageTab = ''
+      this.setData({ activeTab: targetTab })
     }
     // 检查登录状态
     const token = app.globalData.token
@@ -45,6 +51,7 @@ Page({
           const statusMap = { pending: '待确认', confirmed: '已确认', cancelled: '已取消', completed: '已完成' }
           messages.push({
             id: 'appt-' + a.id,
+            appointmentId: a.id,
             type: 'appointment',
             icon: '📞',
             title: '预约带看',
@@ -86,11 +93,38 @@ Page({
     this.setData({ messages: filtered, loading: false })
   },
 
+  deleteAppointment(e) {
+    const id = Number(e.currentTarget.dataset.id)
+    if (!id || this.data.deletingId) return
+    wx.showModal({
+      title: '删除预约',
+      content: '确定删除这条预约记录吗？删除后不可恢复。',
+      confirmText: '删除',
+      confirmColor: '#d94848',
+      success: async (res) => {
+        if (!res.confirm) return
+        this.setData({ deletingId: id })
+        try {
+          const r = await app.request({ url: '/api/appointments?id=' + id, method: 'DELETE' })
+          if (r.success) {
+            this.setData({ messages: this.data.messages.filter(item => item.appointmentId !== id) })
+            wx.showToast({ title: '预约已删除', icon: 'none' })
+          } else {
+            wx.showToast({ title: r.error || '删除失败', icon: 'none' })
+          }
+        } catch (e) {
+          wx.showToast({ title: '网络异常，删除失败', icon: 'none' })
+        } finally {
+          this.setData({ deletingId: 0 })
+        }
+      }
+    })
+  },
+
   goDetail(e) {
     const item = e.currentTarget.dataset.item
     if (item.type === 'appointment') {
-      // 跳转到我的资产页查看预约
-      wx.navigateTo({ url: '/pages/asset/asset' })
+      wx.navigateTo({ url: '/pages/asset/appointment?id=' + item.appointmentId })
     } else if (item.type === 'lead') {
       // 跳转到我的资产页查看线索
       wx.navigateTo({ url: '/pages/asset/asset' })

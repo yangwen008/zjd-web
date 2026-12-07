@@ -112,6 +112,33 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const assetId = searchParams.get('assetId');
+    const id = searchParams.get('id');
+
+    // 单条详情：仅允许查询本人预约
+    if (id) {
+      const appointmentId = Number(id);
+      if (!Number.isInteger(appointmentId) || appointmentId <= 0) {
+        return NextResponse.json({ success: false, error: '预约ID无效' }, { status: 400 });
+      }
+      const appointment = await queryOne<{
+        id: number; asset_id: number; status: string; created_at: string; updated_at: string;
+        contact_name: string; contact_phone: string; notes: string | null;
+        asset_title: string | null; asset_province: string | null; asset_city: string | null; asset_district: string | null;
+      }>(
+        `SELECT ap.id, ap.asset_id, ap.status, ap.created_at, ap.updated_at,
+                ap.contact_name, ap.contact_phone, ap.notes,
+                a.title as asset_title, a.province as asset_province,
+                a.city as asset_city, a.district as asset_district
+         FROM appointments ap
+         LEFT JOIN assets a ON ap.asset_id = a.id
+         WHERE ap.id = ? AND ap.user_id = ?`,
+        appointmentId, user.id
+      );
+      if (!appointment) {
+        return NextResponse.json({ success: false, error: '预约不存在或无权查看' }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, data: appointment });
+    }
 
     // 列表模式：不带 assetId
     if (!assetId) {
@@ -140,6 +167,36 @@ export async function GET(request: Request) {
       success: true,
       data: appointment || null,
     });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: String(error) }, { status: 500 });
+  }
+}
+
+/**
+ * DELETE /api/appointments?id=...
+ * 删除当前用户自己的预约记录
+ */
+export async function DELETE(request: Request) {
+  try {
+    const user = await getUserFromRequest(request);
+    if (!user) {
+      return NextResponse.json({ success: false, error: '请先登录' }, { status: 401 });
+    }
+
+    const appointmentId = Number(new URL(request.url).searchParams.get('id'));
+    if (!Number.isInteger(appointmentId) || appointmentId <= 0) {
+      return NextResponse.json({ success: false, error: '预约ID无效' }, { status: 400 });
+    }
+
+    const result = await execute(
+      'DELETE FROM appointments WHERE id = ? AND user_id = ?',
+      appointmentId, user.id
+    );
+    if (!result.meta?.changes) {
+      return NextResponse.json({ success: false, error: '预约不存在或无权删除' }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json({ success: false, error: String(error) }, { status: 500 });
   }

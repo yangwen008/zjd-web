@@ -39,6 +39,9 @@
         <view class="msg-badge" wx:if="{{item.unread}}">
           <text>{{item.unread}}</text>
         </view>
+        <view class="msg-delete {{deletingId === item.appointmentId ? 'msg-deleting' : ''}}" wx:if="{{item.type === 'appointment'}}" catch:tap="deleteAppointment" data-id="{{item.appointmentId}}">
+          {{deletingId === item.appointmentId ? '删除中' : '删除'}}
+        </view>
       </view>
     </view>
   </view>

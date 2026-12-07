@@ -89,6 +89,11 @@ Page({
     wx.navigateTo({ url })
   },
 
+  goAppointments() {
+    app.globalData._messageTab = 'appointment'
+    wx.switchTab({ url: '/pages/messages/messages' })
+  },
+
   goMessages() {
     wx.switchTab({ url: '/pages/messages/messages' })
   },
