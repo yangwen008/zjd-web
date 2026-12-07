@@ -1,14 +1,13 @@
 <!-- pages/search/search.wxml — 搜索 + 看过/收藏 + 资产筛选 -->
 <view class="page">
-  <!-- 搜索栏：仅搜索模式显示（从历史页头部点搜索图标进入） -->
+  <!-- 搜索栏：仅搜索模式显示 -->
   <view class="search-bar" wx:if="{{searchMode}}">
-    <view class="search-back" bind:tap="closeSearch"><text>‹</text></view>
     <view class="search-input-wrap">
       <text class="search-icon">🔍</text>
       <input class="search-input" placeholder="搜索资产、地点、类型..." placeholder-style="color:#bbb;" value="{{searchKeyword}}" bindinput="onSearchInput" bindconfirm="doSearch" confirm-type="search" focus="{{autoFocus}}" />
       <text class="search-clear" wx:if="{{searchKeyword}}" bind:tap="clearSearch">✕</text>
     </view>
-    <text class="search-btn" bind:tap="doSearch">搜索</text>
+    <text class="search-btn" bind:tap="closeSearch">取消</text>
   </view>
 
   <!-- 筛选模式：从首页金刚区 / 查看全部进入 -->
@@ -103,16 +102,6 @@
 
   <!-- 搜索结果模式 -->
   <view wx:elif="{{searchMode}}">
-    <!-- 叠加筛选：地区 + 类型（对齐 PC 端） -->
-    <view class="filter-bar filter-bar-pickers">
-      <picker class="filter-picker" mode="selector" range="{{provinceOptions}}" value="{{provinceIndex}}" bind:change="onProvinceChange">
-        <view class="filter-btn filter-btn-picker {{searchProvince ? 'active' : ''}}">📍 {{provinceOptions[provinceIndex]}} ▼</view>
-      </picker>
-      <picker class="filter-picker" mode="selector" range="{{typeOptions}}" value="{{typeIndex}}" bind:change="onTypeChange">
-        <view class="filter-btn filter-btn-picker {{searchType ? 'active' : ''}}">🏷️ {{typeOptions[typeIndex]}} ▼</view>
-      </picker>
-    </view>
-
     <view class="filter-bar">
       <view class="filter-btn {{sort === 'views' ? 'active' : ''}}" bind:tap="changeSort" data-sort="views">最热</view>
       <view class="filter-btn {{sort === 'newest' ? 'active' : ''}}" bind:tap="changeSort" data-sort="newest">最新</view>

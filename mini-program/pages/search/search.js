@@ -8,13 +8,6 @@ Page({
     searchKeyword: '',
     searchAssets: [],
     autoFocus: false,
-    // 搜索模式下的叠加筛选（对齐 PC 端：关键词+地区+类型可叠加）
-    searchProvince: '',
-    searchType: '',
-    provinceOptions: ['全国'],
-    provinceIndex: 0,
-    typeOptions: ['全部类型', '宅基地', '林地', '厂房', '茶园', '古宅', '种植', '集体建设用地', '国有建设用地', '集体经营性建设用地', '养殖用地', '荒山', '水域'],
-    typeIndex: 0,
 
     // 筛选模式
     filterMode: false,
@@ -80,61 +73,12 @@ Page({
 
   // 从历史页头部点击搜索图标：进入搜索模式并聚焦
   openSearch() {
-    // 默认按当前定位省搜索（若有），用户可切换为全国
-    const loc = app.globalData.location
-    const defaultProvince = loc.province || ''
-    this.setData({
-      searchMode: true, filterMode: false, showFavorites: false, autoFocus: true,
-      searchAssets: [], leftCol: [], rightCol: [],
-      searchProvince: defaultProvince,
-      searchType: '',
-      typeIndex: 0
-    })
-    this.ensureProvinceOptions(defaultProvince)
-  },
-
-  // 地区 picker 变更
-  onProvinceChange(e) {
-    const idx = Number(e.detail.value)
-    const province = this.data.provinceOptions[idx]
-    this.setData({ provinceIndex: idx, searchProvince: province === '全国' ? '' : province })
-    if (this.data.searchKeyword) this.loadSearchAssets(true)
-  },
-
-  // 类型 picker 变更
-  onTypeChange(e) {
-    const idx = Number(e.detail.value)
-    const type = this.data.typeOptions[idx]
-    this.setData({ typeIndex: idx, searchType: type === '全部类型' ? '' : type })
-    if (this.data.searchKeyword) this.loadSearchAssets(true)
-  },
-
-  // 拉省份列表（只拉一次），并保证当前定位省在选项里
-  async ensureProvinceOptions(currentProvince) {
-    let options = this.data.provinceOptions
-    if (options.length === 1) {
-      try {
-        const res = await app.request({ url: '/api/regions?level=province' })
-        if (res.success && res.data) {
-          options = ['全国'].concat(res.data.map(p => p.name))
-        }
-      } catch (e) {}
-    }
-    // 确保当前定位省在选项里
-    if (currentProvince && options.indexOf(currentProvince) === -1) {
-      options = options.concat([currentProvince])
-    }
-    const idx = currentProvince ? Math.max(0, options.indexOf(currentProvince)) : 0
-    this.setData({ provinceOptions: options, provinceIndex: idx })
+    this.setData({ searchMode: true, filterMode: false, showFavorites: false, autoFocus: true, searchAssets: [], leftCol: [], rightCol: [] })
   },
 
   // 退出搜索模式：回到浏览历史
   closeSearch() {
-    this.setData({
-      searchMode: false, searchKeyword: '', autoFocus: false,
-      searchAssets: [], leftCol: [], rightCol: [],
-      searchProvince: '', searchType: '', provinceIndex: 0, typeIndex: 0
-    })
+    this.setData({ searchMode: false, searchKeyword: '', autoFocus: false, searchAssets: [], leftCol: [], rightCol: [] })
     this.loadHistory()
   },
 
@@ -151,9 +95,7 @@ Page({
       const loc = app.globalData.location
       let url = '/api/assets?page=' + this.data.page + '&limit=10&sort=' + this.data.sort
       url += '&search=' + encodeURIComponent(this.data.searchKeyword)
-      // 对齐 PC 端：关键词+地区+类型可叠加
-      if (this.data.searchProvince) url += '&province=' + encodeURIComponent(this.data.searchProvince)
-      if (this.data.searchType) url += '&asset_type=' + encodeURIComponent(this.data.searchType)
+      // 全局关键词搜索，不叠加定位/类型筛选
       const res = await app.request({ url })
       if (res.success && res.data) {
         const newAssets = res.data.map(item => {
