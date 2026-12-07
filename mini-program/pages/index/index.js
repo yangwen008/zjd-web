@@ -62,16 +62,20 @@ Page({
       this.loadAssets(true)
       return
     }
-    // 定位还没好：注册回调，app.js 反查成功后会来通知
+    // 定位还没好：注册回调，app.js 定位流程结束（成功/失败/拒绝）后通知
     app.locationReadyCallback = () => {
+      // 定位出结果了：清掉兜底 timer，按定位结果加载（成功=本地，失败/拒绝=全国）
+      if (this._locTimer) { clearTimeout(this._locTimer); this._locTimer = null }
       this.updateLocation()
       this.loadAssets(true)
     }
-    // 兜底：3秒后无论如何先加载列表（避免一直转圈），并刷新顶栏位置文本
+    // 兜底：8秒定位仍未返回才强制加载（GPS 正常 3-5秒出结果，8秒足以覆盖），
+    // 兜底触发后取消监听，避免定位后来又把全国数据覆盖成本地（造成跳动）
     this._locTimer = setTimeout(() => {
+      app.locationReadyCallback = null
       this.updateLocation()
       this.loadAssets(true)
-    }, 3000)
+    }, 8000)
   },
     onUnload() {
     if (this._locTimer) clearTimeout(this._locTimer)
