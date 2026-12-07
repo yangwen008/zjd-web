@@ -9,7 +9,7 @@
       <text class="location-text">{{locationText}}</text>
       <text class="location-arrow">▼</text>
     </view>
-    <view class="topbar-search" bind:tap="goSearch">
+    <view class="topbar-search" bind:tap="goSearchInput">
       <text class="search-icon">🔍</text>
       <text class="search-placeholder">搜索资产、地点、类型...</text>
     </view>

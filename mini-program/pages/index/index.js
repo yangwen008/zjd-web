@@ -198,6 +198,11 @@ Page({
     app.globalData._showAll = true
     wx.switchTab({ url: '/pages/search/search' })
   },
+  goSearchInput() {
+    // 顶栏搜索框：进入搜索模式并自动聚焦
+    app.globalData._openSearch = true
+    wx.switchTab({ url: '/pages/search/search' })
+  },
   goFilter(e) {
     // tabBar页面不能用navigateTo，用全局变量+switchTab
     app.globalData._filterType = e.currentTarget.dataset.type
