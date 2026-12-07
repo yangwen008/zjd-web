@@ -3,7 +3,7 @@
 
 /* 顶栏 */
 .topbar {
-  background: linear-gradient(135deg, #1a4731, #2d6a4f);
+  background: linear-gradient(120deg, #2f8c75 0%, #68c3a8 100%);
   padding: 16rpx 24rpx 20rpx;
   display: flex;
   align-items: center;

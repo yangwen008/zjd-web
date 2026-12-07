@@ -19,7 +19,7 @@
     "pages/register/index"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#1a4731",
+    "navigationBarBackgroundColor": "#2f8c75",
     "navigationBarTitleText": "农村闲置资源",
     "navigationBarTextStyle": "white",
     "backgroundColor": "#f5f5f5"
