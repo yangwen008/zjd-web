@@ -1,30 +1,15 @@
-'use client';
+export const runtime = 'edge';
+export const revalidate = 3600; // 1小时 ISR 缓存，降低 Worker 调用与 D1 读取
 
-import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-
-interface Professional {
-  id: number;
-  prof_type: string;
-  name: string;
-  org_name: string | null;
-  phone: string | null;
-  bio: string | null;
-  license_no: string | null;
-  qualification: string | null;
-  province: string | null;
-  city: string | null;
-  service_areas: string | null;
-  services: string | null;
-  pricing_model: string;
-  price_min: number | null;
-  price_max: number | null;
-  rating: number;
-  review_count: number;
-  order_count: number;
-  verified: number;
-}
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { getProfessionalById, getProfessionalReviews } from '@/lib/data';
+import JsonLd from '@/components/seo/JsonLd';
+import { buildPageMetadata, breadcrumbSchema } from '@/lib/seo';
+import BookingWidget from '@/components/services/BookingWidget';
+import BookServiceButton from '@/components/services/BookServiceButton';
 
 interface ServiceItem {
   name: string;
@@ -35,7 +20,7 @@ interface ServiceItem {
 interface Review {
   id: number;
   service_name: string;
-  review_rating: number;
+  review_rating: number | null;
   review_text: string | null;
   created_at: string;
   user_nickname?: string;
@@ -49,69 +34,35 @@ function parseJson<T>(json: string | null, fallback: T): T {
   try { return JSON.parse(json); } catch { return fallback; }
 }
 
-export default function ProfessionalDetailPage() {
-  const params = useParams();
-  const id = params?.id;
+// 用 React cache 包装，使 generateMetadata 与页面组件在同一请求内共享查询结果，避免重复读 D1
+const getProf = cache(async (id: string) => {
+  return await getProfessionalById(id).catch(() => null);
+});
 
-  const [data, setData] = useState<Professional | null>(null);
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showBooking, setShowBooking] = useState(false);
-  const [selectedService, setSelectedService] = useState('');
-  const [bookingForm, setBookingForm] = useState({ contact_name: '', contact_phone: '', notes: '' });
-  const [bookingStatus, setBookingStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [bookingMsg, setBookingMsg] = useState('');
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const data = await getProf(id);
+  if (!data) return { title: '服务商详情 - z.zjd.cn' };
+  const typeLabel = TYPE_LABELS[data.prof_type] || '服务商';
+  const bioText = (data.bio || '').replace(/<[^>]*>/g, '').slice(0, 80);
+  const desc = `${data.name} - ${typeLabel}${data.org_name ? '（' + data.org_name + '）' : ''}，综合评分 ${data.rating.toFixed(1)}，累计服务 ${data.order_count} 次。${bioText}`;
+  return buildPageMetadata({
+    title: `${data.name} - ${typeLabel}`,
+    description: desc,
+    path: `/services/${data.id}`,
+    keywords: `${data.name},${typeLabel},${data.province || ''}乡村服务,交易保障服务`,
+    ogType: 'profile',
+  });
+}
 
-  useEffect(() => {
-    if (!id) return;
-    setLoading(true);
-    fetch(`/api/professionals/${id}`)
-      .then(r => r.json())
-      .then((d: any) => {
-        if (d.success) {
-          setData(d.data);
-          setReviews(d.reviews || []);
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [id]);
-
-  const handleBook = async () => {
-    if (!selectedService) { setBookingMsg('请选择服务项目'); return; }
-    setBookingStatus('loading');
-    try {
-      const res = await fetch('/api/professionals/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          professional_id: data?.id,
-          service_name: selectedService,
-          ...bookingForm,
-        }),
-      });
-      const d: any = await res.json();
-      if (d.success) {
-        setBookingStatus('success');
-        setBookingMsg('预约成功！服务商将尽快联系您。');
-        setTimeout(() => { setShowBooking(false); setBookingStatus('idle'); }, 2000);
-      } else {
-        setBookingStatus('error');
-        setBookingMsg(d.error || '预约失败');
-      }
-    } catch {
-      setBookingStatus('error');
-      setBookingMsg('网络错误');
-    }
-  };
-
-  if (loading) {
-    return <main className="pt-20 pb-16 bg-gray-50 min-h-screen"><div className="text-center py-16 text-gray-400">加载中...</div></main>;
-  }
-
+export default async function ProfessionalDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const data = await getProf(id);
   if (!data) {
-    return <main className="pt-20 pb-16 bg-gray-50 min-h-screen"><div className="text-center py-16 text-gray-400">服务商不存在</div></main>;
+    notFound();
   }
+
+  const reviews = (await getProfessionalReviews(id, 10).catch(() => [])) as unknown as Review[];
 
   const services = parseJson<ServiceItem[]>(data.services, []);
   const serviceAreas = parseJson<string[]>(data.service_areas, []);
@@ -120,6 +71,11 @@ export default function ProfessionalDetailPage() {
     <main className="pt-20 pb-16 bg-gray-50 min-h-screen">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
+        <JsonLd data={breadcrumbSchema([
+          { name: '首页', path: '/' },
+          { name: '交易服务中心', path: '/services' },
+          { name: data.name, path: '#' },
+        ])} />
         <nav className="text-sm text-gray-400 mb-6">
           <Link href="/" className="hover:text-gray-600">首页</Link>
           <span className="mx-2">/</span>
@@ -206,12 +162,7 @@ export default function ProfessionalDetailPage() {
                   </div>
                   <div className="text-right">
                     <div className="font-bold text-brand-green">{s.price}</div>
-                    <button
-                      onClick={() => { setSelectedService(s.name); setShowBooking(true); }}
-                      className="text-xs text-brand-green hover:underline mt-1"
-                    >
-                      立即预约 →
-                    </button>
+                    <BookServiceButton serviceName={s.name} />
                   </div>
                 </div>
               ))}
@@ -241,84 +192,8 @@ export default function ProfessionalDetailPage() {
           )}
         </div>
 
-        {/* Contact / Book Button */}
-        <div className="sticky bottom-4 z-10">
-          <button
-            onClick={() => setShowBooking(true)}
-            className="w-full bg-brand-green hover:bg-brand-light text-white py-4 rounded-xl font-bold text-lg shadow-lg transition-colors"
-          >
-            📞 预约咨询
-          </button>
-        </div>
-
-        {/* Booking Modal */}
-        {showBooking && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center" onClick={() => setShowBooking(false)}>
-            <div className="bg-white rounded-t-2xl w-full max-w-lg p-6" onClick={e => e.stopPropagation()}>
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-bold text-lg">预约 {data.name}</h3>
-                <button onClick={() => setShowBooking(false)} className="text-gray-400 hover:text-gray-600">✕</button>
-              </div>
-
-              {/* Service selector */}
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">选择服务项目</label>
-                <select
-                  value={selectedService}
-                  onChange={e => setSelectedService(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg"
-                >
-                  <option value="">请选择...</option>
-                  {services.map((s, i) => (
-                    <option key={i} value={s.name}>{s.name} — {s.price}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Contact info */}
-              <div className="space-y-3 mb-4">
-                <input
-                  type="text"
-                  placeholder="您的姓名"
-                  value={bookingForm.contact_name}
-                  onChange={e => setBookingForm(f => ({ ...f, contact_name: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg"
-                />
-                <input
-                  type="tel"
-                  placeholder="您的手机号"
-                  value={bookingForm.contact_phone}
-                  onChange={e => setBookingForm(f => ({ ...f, contact_phone: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg"
-                />
-                <textarea
-                  placeholder="补充说明（选填）"
-                  value={bookingForm.notes}
-                  onChange={e => setBookingForm(f => ({ ...f, notes: e.target.value }))}
-                  rows={2}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg"
-                />
-              </div>
-
-              {/* Status message */}
-              {bookingMsg && (
-                <div className={`mb-4 px-3 py-2 rounded-lg text-sm ${
-                  bookingStatus === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
-                }`}>
-                  {bookingMsg}
-                </div>
-              )}
-
-              <button
-                onClick={handleBook}
-                disabled={bookingStatus === 'loading'}
-                className="w-full bg-brand-green hover:bg-brand-light text-white py-3 rounded-xl font-bold disabled:opacity-50"
-              >
-                {bookingStatus === 'loading' ? '提交中...' : '确认预约'}
-              </button>
-            </div>
-          </div>
-        )}
+        {/* 底部预约按钮 + 预约弹窗（客户端交互，提交仍走 /api/professionals/order） */}
+        <BookingWidget professionalId={data.id} professionalName={data.name} services={services} />
       </div>
     </main>
   );
