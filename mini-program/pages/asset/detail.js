@@ -32,7 +32,12 @@ Page({
     investInfo: null,
     showAppt: false,
     apptPhone: '',
-    apptFocused: false
+    apptFocused: false,
+    showContact: false,
+    contactName: '',
+    contactPhone: '',
+    contactHasValue: false,
+    contactCanCall: false
   },
 
   onLoad(options) {
@@ -383,16 +388,46 @@ Page({
     wx.showModal({
       title: '查看联系方式', content: '解锁后可查看发布者的联系电话',
       success: async (res) => {
-        if (res.confirm) {
-          try {
-            const r = await app.request({ url: '/api/unlock', method: 'POST', data: { assetId: parseInt(this.assetId) } })
-            if (r.success && r.data) {
-              wx.showModal({ title: '联系方式', content: (r.data.contact_name || '') + '\n' + (r.data.contact_phone || '未提供'), showCancel: false })
-            }
-          } catch (e) {}
+        if (!res.confirm) return
+        try {
+          const r = await app.request({ url: '/api/unlock', method: 'POST', data: { assetId: parseInt(this.assetId) } })
+          if (r.success && r.data) {
+            const phone = (r.data.contact_phone || '').trim()
+            const normalizedPhone = phone.replace(/[^\d+]/g, '')
+            const contactCanCall = /^[0-9+\-\s()]{5,24}$/.test(phone) && /^\+?\d{5,15}$/.test(normalizedPhone)
+            this.setData({
+              showContact: true,
+              contactName: r.data.contact_name || '发布者',
+              contactPhone: phone || '未提供',
+              contactHasValue: !!phone,
+              contactCanCall
+            })
+          } else {
+            wx.showToast({ title: r.error || '联系方式获取失败', icon: 'none' })
+          }
+        } catch (e) {
+          wx.showToast({ title: '网络异常，请稍后重试', icon: 'none' })
         }
       }
     })
+  },
+
+  closeContact() {
+    this.setData({ showContact: false })
+  },
+
+  copyContact() {
+    if (!this.data.contactHasValue) return
+    wx.setClipboardData({
+      data: this.data.contactPhone,
+      success: () => wx.showToast({ title: '联系方式已复制', icon: 'none' })
+    })
+  },
+
+  callContact() {
+    if (!this.data.contactCanCall) return
+    const phoneNumber = this.data.contactPhone.replace(/[^\d+]/g, '')
+    wx.makePhoneCall({ phoneNumber })
   },
 
   onShareAppMessage() {

@@ -166,6 +166,20 @@
       </view>
     </view>
   </view>
+  <!-- 联系方式弹窗 -->
+  <view class="appt-mask" wx:if="{{showContact}}" bind:tap="closeContact">
+    <view class="contact-modal" catch:tap="noop">
+      <view class="contact-title">联系方式</view>
+      <view class="contact-name" wx:if="{{contactName}}">{{contactName}}</view>
+      <text class="contact-value {{contactCanCall ? 'contact-callable' : ''}}" selectable="{{true}}" bind:tap="callContact">{{contactPhone}}</text>
+      <view class="contact-tip" wx:if="{{contactCanCall}}">点击号码即可拨打，长按也可复制</view>
+      <view class="contact-actions" wx:if="{{contactHasValue}}">
+        <view class="contact-action contact-copy" bind:tap="copyContact">{{contactCanCall ? '复制号码' : '复制联系方式'}}</view>
+        <view class="contact-action contact-call" wx:if="{{contactCanCall}}" bind:tap="callContact">拨打电话</view>
+      </view>
+      <view class="contact-close" bind:tap="closeContact">关闭</view>
+    </view>
+  </view>
   <!-- 底部操作栏 -->
   <view wx:if="{{isPublicAsset}}" class="action-bar">
     <view class="action-item" bind:tap="toggleFav">
