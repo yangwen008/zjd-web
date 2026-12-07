@@ -17,6 +17,7 @@ export async function GET(request: Request) {
         id: user.id,
         nickname: user.nickname,
         phone: user.phone,
+        contact_phone: (user as any).contact_phone || null,
         role: user.role,
         role_label: ROLE_LABELS[user.role] || user.role,
         avatar_url: user.avatar_url,
@@ -54,6 +55,7 @@ export async function PUT(request: Request) {
       bio?: string;
       org_name?: string;
       org_license?: string;
+      contact_phone?: string;
     };
 
     const updates: string[] = [];
@@ -68,6 +70,14 @@ export async function PUT(request: Request) {
     if (body.bio !== undefined) { updates.push('bio = ?'); args.push(body.bio); }
     if (body.org_name !== undefined) { updates.push('org_name = ?'); args.push(body.org_name); }
     if (body.org_license !== undefined) { updates.push('org_license = ?'); args.push(body.org_license); }
+    if (body.contact_phone !== undefined) {
+      const contactPhone = (body.contact_phone || '').trim();
+      if (contactPhone && !/^1\d{10}$/.test(contactPhone)) {
+        return NextResponse.json({ success: false, error: '联系手机号格式不正确' }, { status: 400 });
+      }
+      updates.push('contact_phone = ?');
+      args.push(contactPhone || null);
+    }
 
     if (updates.length === 0) {
       return NextResponse.json({ success: false, error: '没有要更新的内容' }, { status: 400 });

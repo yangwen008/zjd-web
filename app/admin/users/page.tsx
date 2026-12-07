@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import UserEditForm, { UserInfo } from '@/components/shared/UserEditForm';
 
 interface User {
-  id: number; nickname: string; phone: string | null; role: string; status: string;
+  id: number; nickname: string; phone: string | null; contact_phone: string | null; role: string; status: string;
   role_apply: string | null; apply_reason: string | null; broker_region: string | null;
   broker_specialties: string | null; broker_bio: string | null; org_name: string | null;
   avatar_url: string | null; org_license: string | null; real_name: string | null;
@@ -166,6 +166,7 @@ export default function AdminUsersPage() {
             <th className="px-4 py-3 font-medium text-gray-500">ID</th>
             <th className="px-4 py-3 font-medium text-gray-500">昵称</th>
             <th className="px-4 py-3 font-medium text-gray-500">手机号</th>
+            <th className="px-4 py-3 font-medium text-gray-500">联系手机号</th>
             <th className="px-4 py-3 font-medium text-gray-500">角色</th>
             <th className="px-4 py-3 font-medium text-gray-500">状态</th>
             <th className="px-4 py-3 font-medium text-gray-500">申请信息</th>
@@ -173,7 +174,7 @@ export default function AdminUsersPage() {
             <th className="px-4 py-3 font-medium text-gray-500">操作</th>
           </tr></thead>
           <tbody className="divide-y divide-gray-50">
-            {loading ? <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-400">加载中...</td></tr>
+            {loading ? <tr><td colSpan={9} className="px-4 py-8 text-center text-gray-400">加载中...</td></tr>
             : users.length > 0 ? users.map((u) => {
               const role = ROLE_LABELS[u.role] || ROLE_LABELS.user;
               const status = STATUS_LABELS[u.status] || STATUS_LABELS.active;
@@ -184,6 +185,7 @@ export default function AdminUsersPage() {
                   <td className="px-4 py-3 text-gray-400">#{u.id}</td>
                   <td className="px-4 py-3 font-medium text-gray-900">{u.nickname}</td>
                   <td className="px-4 py-3 text-gray-500 font-mono text-xs">{u.phone || '-'}</td>
+                  <td className="px-4 py-3 text-gray-500 font-mono text-xs">{u.contact_phone || '-'}</td>
                   <td className="px-4 py-3">
                     <span className={`text-xs px-2 py-0.5 rounded-full ${role.color}`}>{role.icon} {role.label}</span>
                   </td>

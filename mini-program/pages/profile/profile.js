@@ -45,6 +45,7 @@ Page({
       this.setData({
         user,
         isLoggedIn: true,
+        avatarFull: app.fullUrl(user.avatar_url || ''),
         roleLabel: roleMap[user.role] || '普通用户',
         roleTip: roleTips[user.role] || ''
       })

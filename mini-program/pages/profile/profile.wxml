@@ -5,7 +5,7 @@
     <view class="user-bg"></view>
     <view class="user-card">
       <view class="avatar">
-        <image wx:if="{{user.avatar_url}}" class="avatar-img" src="{{user.avatar_url}}" mode="aspectFill" />
+        <image wx:if="{{avatarFull}}" class="avatar-img" src="{{avatarFull}}" mode="aspectFill" />
         <text wx:else class="avatar-text">{{user.nickname ? user.nickname[0] : '?'}}</text>
       </view>
       <view class="user-info">

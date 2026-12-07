@@ -9,6 +9,7 @@ export interface User {
   nickname: string;
   avatar_url: string | null;
   phone: string | null;
+  contact_phone: string | null;
   role: string;
   status: string;
   real_name: string | null;

@@ -100,6 +100,13 @@ App({
     return '/static/logo.png'
   },
 
+  // 相对图片路径转完整URL（小程序 image 不支持相对路径，PC 端相对路径由浏览器自动补全）
+  fullUrl(url) {
+    if (!url || typeof url !== 'string') return ''
+    if (url.startsWith('http://') || url.startsWith('https://')) return url
+    return this.globalData.baseUrl + (url.startsWith('/') ? '' : '/') + url
+  },
+
   // 统一请求
   request(options) {
     return new Promise((resolve, reject) => {

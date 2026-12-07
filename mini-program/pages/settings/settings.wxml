@@ -22,7 +22,7 @@
       <!-- 头像 -->
       <view class="avatar-row" bind:tap="chooseAvatar">
         <view class="avatar-wrap">
-          <image wx:if="{{avatarUrl}}" class="avatar" src="{{avatarUrl}}" mode="aspectFill" />
+          <image wx:if="{{avatarDisplay}}" class="avatar" src="{{avatarDisplay}}" mode="aspectFill" />
           <view wx:else class="avatar avatar-placeholder"><text>👤</text></view>
           <view class="avatar-mask {{uploadingAvatar ? 'show' : ''}}">
             <text>{{uploadingAvatar ? '上传中' : '更换'}}</text>
@@ -42,7 +42,12 @@
 
       <view class="form-item">
         <text class="form-label">手机号</text>
-        <view class="form-readonly">{{phone || '未绑定'}}（不可修改）</view>
+        <view class="form-readonly">{{phone || '未绑定'}}（微信登录绑定，不可修改）</view>
+      </view>
+      <view class="form-item">
+        <text class="form-label">联系手机号</text>
+        <input class="form-input" type="digit" placeholder="补充常用联系手机号（管理员可见）" value="{{contactPhone}}" bindinput="onContactPhoneInput" maxlength="11" />
+        <text class="form-hint">用于平台/管理员与您联系，与登录手机号相互独立</text>
       </view>
 
       <view class="form-item">

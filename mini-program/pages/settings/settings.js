@@ -33,7 +33,9 @@ Page({
     // 可编辑表单字段
     nickname: '',
     realName: '',
+    contactPhone: '',
     avatarUrl: '',
+    avatarDisplay: '',
     bio: '',
     brokerRegion: '',
     brokerSpecialties: '',
@@ -88,7 +90,9 @@ Page({
         wxAvatar: d.wx_avatar || '',
         nickname: d.nickname || '',
         realName: d.real_name || '',
+        contactPhone: d.contact_phone || '',
         avatarUrl: d.avatar_url || '',
+        avatarDisplay: app.fullUrl(d.avatar_url || ''),
         bio: d.bio || '',
         brokerRegion: d.broker_region || '',
         brokerSpecialties: d.broker_specialties || '',
@@ -115,6 +119,7 @@ Page({
   /* ── 输入绑定 ── */
   onNicknameInput(e) { this.setData({ nickname: e.detail.value }) },
   onRealNameInput(e) { this.setData({ realName: e.detail.value }) },
+  onContactPhoneInput(e) { this.setData({ contactPhone: e.detail.value }) },
   onBioInput(e) { this.setData({ bio: e.detail.value }) },
   onBrokerRegionInput(e) { this.setData({ brokerRegion: e.detail.value }) },
   onBrokerSpecialtiesInput(e) { this.setData({ brokerSpecialties: e.detail.value }) },
@@ -146,7 +151,7 @@ Page({
     try {
       const url = await this.uploadImage(filePath)
       if (url) {
-        this.setData({ avatarUrl: url })
+        this.setData({ avatarUrl: url, avatarDisplay: app.fullUrl(url) })
         wx.showToast({ title: '头像已上传，请保存', icon: 'none' })
       } else {
         wx.showToast({ title: '上传失败，请重试', icon: 'none' })
@@ -244,12 +249,18 @@ Page({
       wx.showToast({ title: '昵称不能为空', icon: 'none' })
       return
     }
+    const contactPhone = (this.data.contactPhone || '').trim()
+    if (contactPhone && !/^1\d{10}$/.test(contactPhone)) {
+      wx.showToast({ title: '联系手机号格式不正确', icon: 'none' })
+      return
+    }
     this.setData({ saving: true })
     try {
       const body = {
         nickname,
         real_name: this.data.realName,
-        avatar_url: this.data.avatarUrl
+        avatar_url: this.data.avatarUrl,
+        contact_phone: contactPhone
       }
       if (this.data.isBrokerRole) {
         body.broker_region = this.data.brokerRegion
@@ -291,6 +302,7 @@ Page({
       nickname: updated.nickname,
       avatar_url: updated.avatar_url,
       real_name: updated.real_name,
+      contact_phone: updated.contact_phone,
       broker_region: updated.broker_region,
       broker_specialties: updated.broker_specialties,
       broker_bio: updated.broker_bio,
