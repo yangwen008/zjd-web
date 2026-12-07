@@ -17,7 +17,8 @@
     "pages/services/detail/detail",
     "pages/region/region",
     "pages/login/index",
-    "pages/register/index"
+    "pages/register/index",
+    "pages/settings/settings"
   ],
   "window": {
     "navigationBarBackgroundColor": "#2f8c75",
