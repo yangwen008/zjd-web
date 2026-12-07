@@ -27,7 +27,7 @@
 /* 表单项 */
 .form-item { margin-top: 28rpx; }
 .form-label { display: block; font-size: 28rpx; font-weight: 500; color: #333; margin-bottom: 14rpx; }
-.form-input { width: 100%; box-sizing: border-box; padding: 22rpx 24rpx; background: #fafafa; border: 1rpx solid #eee; border-radius: 14rpx; font-size: 28rpx; color: #1a1a1a; }
+.form-input { width: 100%; box-sizing: border-box; height: 80rpx; padding: 0 24rpx; line-height: normal; background: #fafafa; border: 1rpx solid #eee; border-radius: 14rpx; font-size: 28rpx; color: #1a1a1a; }
 .form-input:focus { border-color: #2f8c75; }
 .form-textarea { width: 100%; box-sizing: border-box; min-height: 160rpx; padding: 22rpx 24rpx; background: #fafafa; border: 1rpx solid #eee; border-radius: 14rpx; font-size: 28rpx; color: #1a1a1a; }
 .form-readonly { padding: 22rpx 24rpx; background: #f7f7f7; border-radius: 14rpx; font-size: 28rpx; color: #999; }
