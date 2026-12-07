@@ -1,0 +1,96 @@
+<!-- pages/publisher/detail/detail.wxml — 发布者主页 -->
+<view class="page">
+  <view wx:if="{{loading}}" class="page-state">加载中...</view>
+  <view wx:elif="{{error}}" class="page-state">{{error}}</view>
+
+  <block wx:else>
+    <view class="header">
+      <view class="header-bg"></view>
+      <view class="header-card">
+        <view class="avatar">
+          <image wx:if="{{publisher.avatarUrl}}" class="avatar-img" src="{{publisher.avatarUrl}}" mode="aspectFill" />
+          <text wx:else class="avatar-text">{{publisher.nickname ? publisher.nickname[0] : '?'}}</text>
+        </view>
+        <view class="header-info">
+          <view class="name-row">
+            <text class="publisher-name">{{publisher.nickname}}</text>
+            <text class="role-badge">{{roleLabel}}</text>
+          </view>
+          <view class="badges">
+            <text wx:if="{{publisher.verified === 1}}" class="verified-badge">✓ 已认证</text>
+            <text wx:if="{{publisher.org_name}}" class="org-name">{{publisher.org_name}}</text>
+          </view>
+          <text wx:if="{{publisher.introduction}}" class="publisher-bio">{{publisher.introduction}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="stats-bar">
+      <view class="stat-item">
+        <text class="stat-num">{{totalAssets}}</text>
+        <text class="stat-label">在架资产</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{publisher.total_views || 0}}</text>
+        <text class="stat-label">总浏览量</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num">{{bulkProjects.length}}</text>
+        <text class="stat-label">大宗项目</text>
+      </view>
+    </view>
+
+    <view class="section" wx:if="{{publisher.broker_region || specialtyList.length > 0 || publisher.joinedAt}}">
+      <text class="section-title">发布者资料</text>
+      <view wx:if="{{publisher.broker_region}}" class="info-row">
+        <text class="info-label">负责区域</text>
+        <text class="info-value">{{publisher.broker_region}}</text>
+      </view>
+      <view wx:if="{{specialtyList.length > 0}}" class="info-block">
+        <text class="info-label">擅长领域</text>
+        <view class="tags">
+          <text class="tag" wx:for="{{specialtyList}}" wx:key="*this">{{item}}</text>
+        </view>
+      </view>
+      <view wx:if="{{publisher.joinedAt}}" class="joined-at">入驻时间：{{publisher.joinedAt}}</view>
+    </view>
+
+    <view class="section" wx:if="{{publisher.licenseUrl}}">
+      <text class="section-title">资质证书</text>
+      <image class="license-img" src="{{publisher.licenseUrl}}" mode="widthFix" bind:tap="previewLicense" />
+    </view>
+
+    <view class="section">
+      <text class="section-title">发布的资产（共 {{totalAssets}} 个）</text>
+      <view wx:if="{{assets.length > 0}}" class="asset-list">
+        <view class="asset-item" wx:for="{{assets}}" wx:key="id" bind:tap="goAsset" data-id="{{item.id}}">
+          <image class="asset-img" src="{{item.firstImage}}" mode="aspectFill" />
+          <view class="asset-info">
+            <text class="asset-title">{{item.title}}</text>
+            <text class="asset-loc">{{item.locationText}}</text>
+            <view class="asset-bottom">
+              <text class="asset-price">{{item.priceText}}</text>
+              <text class="asset-area">{{item.areaText}}</text>
+            </view>
+            <text class="asset-views">{{item.viewsText}}</text>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="empty-hint">暂无在架资产</view>
+    </view>
+
+    <view class="section" wx:if="{{bulkProjects.length > 0}}">
+      <text class="section-title">大宗项目</text>
+      <view class="bulk-item" wx:for="{{bulkProjects}}" wx:key="id" bind:tap="goBulk" data-id="{{item.id}}">
+        <view class="bulk-info">
+          <text class="bulk-title">{{item.title}}</text>
+          <text class="bulk-loc">{{item.locationText}}</text>
+        </view>
+        <view class="bulk-right">
+          <text class="bulk-price">{{item.priceText}}</text>
+          <text class="bulk-area">{{item.areaText}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

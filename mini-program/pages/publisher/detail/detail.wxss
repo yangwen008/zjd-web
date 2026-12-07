@@ -1,0 +1,56 @@
+/* pages/publisher/detail/detail.wxss */
+.page { min-height: 100vh; background: #f5f5f5; padding-bottom: 40rpx; }
+.page-state { padding: 160rpx 40rpx; text-align: center; color: #999; font-size: 28rpx; }
+
+.header { position: relative; padding-bottom: 20rpx; }
+.header-bg { position: absolute; top: 0; left: 0; right: 0; height: 240rpx; background: linear-gradient(135deg, #1a4731, #2d6a4f); }
+.header-card { position: relative; display: flex; gap: 24rpx; padding: 40rpx 30rpx 20rpx; }
+.avatar { width: 120rpx; height: 120rpx; border-radius: 50%; background: rgba(255,255,255,0.2); border: 4rpx solid rgba(255,255,255,0.5); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+.avatar-img { width: 100%; height: 100%; }
+.avatar-text { font-size: 48rpx; color: #fff; font-weight: bold; }
+.header-info { flex: 1; min-width: 0; }
+.name-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12rpx; margin-bottom: 10rpx; }
+.publisher-name { font-size: 36rpx; font-weight: bold; color: #fff; }
+.role-badge { font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 20rpx; background: rgba(255,255,255,0.2); color: #fff; }
+.badges { display: flex; align-items: center; flex-wrap: wrap; gap: 12rpx; }
+.verified-badge { font-size: 22rpx; color: #d8f3dc; }
+.org-name { font-size: 22rpx; color: rgba(255,255,255,0.85); }
+.publisher-bio { margin-top: 10rpx; font-size: 22rpx; line-height: 1.6; color: rgba(255,255,255,0.75); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.stats-bar { display: flex; background: #fff; margin: -20rpx 24rpx 0; border-radius: 16rpx; padding: 24rpx 0; box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.06); position: relative; z-index: 1; }
+.stat-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6rpx; border-right: 1rpx solid #f0f0f0; }
+.stat-item:last-child { border-right: none; }
+.stat-num { font-size: 32rpx; font-weight: bold; color: #1a4731; }
+.stat-label { font-size: 20rpx; color: #999; }
+
+.section { background: #fff; margin-top: 20rpx; padding: 24rpx; }
+.section-title { font-size: 28rpx; font-weight: bold; color: #333; display: block; margin-bottom: 18rpx; }
+.info-row { display: flex; gap: 24rpx; margin-bottom: 18rpx; font-size: 25rpx; }
+.info-block { margin-bottom: 18rpx; }
+.info-label { color: #999; font-size: 23rpx; display: block; margin-bottom: 8rpx; }
+.info-value { color: #333; }
+.tags { display: flex; flex-wrap: wrap; gap: 10rpx; }
+.tag { font-size: 22rpx; padding: 6rpx 16rpx; border-radius: 20rpx; background: #e8f5e9; color: #1a4731; }
+.joined-at { padding-top: 16rpx; border-top: 1rpx solid #f0f0f0; color: #999; font-size: 22rpx; }
+.license-img { width: 100%; border-radius: 12rpx; border: 1rpx solid #eee; }
+
+.asset-item { display: flex; gap: 18rpx; padding: 18rpx 0; border-bottom: 1rpx solid #f0f0f0; }
+.asset-item:last-child { border-bottom: none; }
+.asset-img { width: 180rpx; height: 150rpx; border-radius: 12rpx; flex-shrink: 0; background: #eee; }
+.asset-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.asset-title { font-size: 26rpx; font-weight: 500; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asset-loc { margin-top: 8rpx; font-size: 21rpx; color: #999; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.asset-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 12rpx; }
+.asset-price { font-size: 26rpx; font-weight: bold; color: #1a4731; }
+.asset-area { font-size: 21rpx; color: #999; }
+.asset-views { margin-top: 6rpx; font-size: 20rpx; color: #aaa; }
+
+.bulk-item { display: flex; justify-content: space-between; gap: 20rpx; padding: 20rpx 0; border-bottom: 1rpx solid #f0f0f0; }
+.bulk-item:last-child { border-bottom: none; }
+.bulk-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10rpx; }
+.bulk-title { font-size: 26rpx; font-weight: 500; color: #333; }
+.bulk-loc { font-size: 21rpx; color: #999; }
+.bulk-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10rpx; flex-shrink: 0; }
+.bulk-price { font-size: 24rpx; font-weight: bold; color: #1a4731; }
+.bulk-area { font-size: 21rpx; color: #999; }
+.empty-hint { text-align: center; color: #999; font-size: 24rpx; padding: 50rpx 0; }

@@ -7,6 +7,7 @@
     "pages/asset/detail",
     "pages/asset/asset",
     "pages/asset/publish",
+    "pages/publisher/detail/detail",
     "pages/broker/list/list",
     "pages/broker/detail/detail",
     "pages/bulk/list/list",

@@ -290,12 +290,12 @@ Page({
   previewImage(e) { wx.previewImage({ urls: this.data.images, current: e.currentTarget.dataset.src }) },
   goBack() { wx.navigateBack() },
   goPublisher() {
-    const asset = this.data.asset || {}
-    wx.showModal({
-      title: asset.publisher_name || '发布者信息',
-      content: [this.data.pubRoleText, asset.contact_name ? '联系人：' + asset.contact_name : ''].filter(Boolean).join('\n'),
-      showCancel: false
-    })
+    const userId = this.data.asset && this.data.asset.user_id
+    if (!userId) {
+      wx.showToast({ title: '暂无发布者资料', icon: 'none' })
+      return
+    }
+    wx.navigateTo({ url: '/pages/publisher/detail/detail?id=' + userId })
   },
   goProf(e) { wx.navigateTo({ url: '/pages/services/detail/detail?id=' + e.currentTarget.dataset.id }) },
   goSimilar(e) { wx.navigateTo({ url: '/pages/asset/detail?id=' + e.currentTarget.dataset.id }) },
