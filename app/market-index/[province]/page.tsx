@@ -1,9 +1,26 @@
 export const runtime = 'edge';
 
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AssetCard from '@/components/shared/AssetCard';
+import JsonLd from '@/components/seo/JsonLd';
 import { getMarketDataByProvince, getAssetsByProvince, getHomepageConfig, getProvinceEmoji } from '@/lib/data';
+import { buildPageMetadata, breadcrumbSchema } from '@/lib/seo';
+
+export async function generateMetadata({ params }: { params: Promise<{ province: string }> }): Promise<Metadata> {
+  const { province } = await params;
+  const decoded = decodeURIComponent(province);
+  const marketData = await getMarketDataByProvince(decoded).catch(() => null);
+  if (!marketData) return { title: `${decoded}流转行情 - z.zjd.cn` };
+  const desc = `${decoded}农村闲置资源流转行情：官方存量挂牌 ${marketData.total_listings?.toLocaleString() || 0} 宗，租金中位数 ¥${marketData.median_price}万/年，环比${marketData.change_pct >= 0 ? '+' : ''}${marketData.change_pct}%，散户砍价空间 ${marketData.bargain_space}%。`;
+  return buildPageMetadata({
+    title: `${decoded}流转行情详情`,
+    description: desc,
+    path: `/market-index/${encodeURIComponent(decoded)}`,
+    keywords: `${decoded}闲置资源,${decoded}宅基地流转,${decoded}农房出租,${decoded}乡村资产,流转行情`,
+  });
+}
 
 const GRADIENTS = [
   'from-emerald-800 to-emerald-600',
@@ -53,6 +70,11 @@ export default async function ProvinceMarketPage({ params }: { params: Promise<{
       <main className="pt-20 pb-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
+          <JsonLd data={breadcrumbSchema([
+            { name: '首页', path: '/' },
+            { name: '流转大盘', path: '/market-index' },
+            { name: decodedProvince, path: '#' },
+          ])} />
           <div className="text-sm text-gray-400 mb-6">
             <Link href="/" className="hover:text-brand-green">首页</Link>
             <span className="mx-2">/</span>

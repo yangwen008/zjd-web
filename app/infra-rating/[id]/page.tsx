@@ -1,10 +1,27 @@
 export const runtime = 'edge';
 
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AssetCard from '@/components/shared/AssetCard';
+import JsonLd from '@/components/seo/JsonLd';
 import { getInfraRatingById, getInfraRatings, getAssets, getHomepageConfig } from '@/lib/data';
 import type { Asset } from '@/lib/data';
+import { buildPageMetadata, breadcrumbSchema } from '@/lib/seo';
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const rating = await getInfraRatingById(id).catch(() => null);
+  if (!rating) return { title: '基建排行榜详情 - z.zjd.cn' };
+  const overallScore = Math.round((Math.max(0, 100 - rating.signal_5g_ms * 2) + Math.max(0, 100 - rating.hospital_min * 2) + rating.grid_redundancy) / 3);
+  const desc = `${rating.region}基建硬指标详情：5G延迟 ${rating.signal_5g_ms}ms、三甲医院车程 ${rating.hospital_min}分钟、电网冗余 ${rating.grid_redundancy}%，综合评分 ${overallScore}/100，评级 ${rating.overall_grade}。`;
+  return buildPageMetadata({
+    title: `${rating.region}基建硬指标详情`,
+    description: desc,
+    path: `/infra-rating/${rating.id}`,
+    keywords: `${rating.region}基建,${rating.region}5G信号,${rating.region}乡村配套,隐居基建评分`,
+  });
+}
 
 const GRADIENTS = [
   'from-emerald-800 to-emerald-600',
@@ -85,6 +102,11 @@ export default async function InfraDetailPage({ params }: { params: Promise<{ id
       <main className="pt-20 pb-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
+          <JsonLd data={breadcrumbSchema([
+            { name: '首页', path: '/' },
+            { name: '基建排行榜', path: '/infra-rating' },
+            { name: rating.region, path: '#' },
+          ])} />
           <div className="text-sm text-gray-400 mb-6">
             <Link href="/" className="hover:text-brand-green">首页</Link>
             <span className="mx-2">/</span>

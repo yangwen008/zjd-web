@@ -1,28 +1,30 @@
 import type { MetadataRoute } from 'next';
 import { query } from '@/lib/db';
+import { getMarketData, getInfraRatings, getProfessionals } from '@/lib/data';
 
 export const runtime = 'edge';
 export const revalidate = 3600; // 1小时缓存
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://z.zjd.cn';
+  // 固定站点级更新时间，避免每次重新生成都变化导致爬虫频繁重抓
+  const siteUpdated = new Date('2025-06-01');
 
-  // 静态页面
+  // 静态页面（注意：/login /register /pending-review 等已在 robots.txt disallow，不纳入 sitemap）
   const staticPages: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
-    { url: `${baseUrl}/search`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
-    { url: `${baseUrl}/regions`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${baseUrl}/market-index`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
-    { url: `${baseUrl}/brokers`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
-    { url: `${baseUrl}/bulk-projects`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
-    { url: `${baseUrl}/infra-rating`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${baseUrl}/village`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
-    { url: `${baseUrl}/smart-search`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.6 },
-    { url: `${baseUrl}/login`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.3 },
-    { url: `${baseUrl}/register`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.3 },
+    { url: baseUrl, lastModified: siteUpdated, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${baseUrl}/search`, lastModified: siteUpdated, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${baseUrl}/regions`, lastModified: siteUpdated, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${baseUrl}/market-index`, lastModified: siteUpdated, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${baseUrl}/brokers`, lastModified: siteUpdated, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${baseUrl}/bulk-projects`, lastModified: siteUpdated, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${baseUrl}/infra-rating`, lastModified: siteUpdated, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${baseUrl}/village`, lastModified: siteUpdated, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${baseUrl}/smart-search`, lastModified: siteUpdated, changeFrequency: 'weekly', priority: 0.6 },
+    { url: `${baseUrl}/services`, lastModified: siteUpdated, changeFrequency: 'weekly', priority: 0.7 },
   ];
 
-  // �态资产页面
+  // 动态资产页面
   let assetPages: MetadataRoute.Sitemap = [];
   try {
     const assets = await query<{ id: number; updated_at: string }>(
@@ -64,10 +66,64 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   } catch {}
 
-  // 服务中心
-  const servicesPage: MetadataRoute.Sitemap = [
-    { url: `${baseUrl}/services`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
-  ];
+  // 省级行情页
+  let marketPages: MetadataRoute.Sitemap = [];
+  try {
+    const markets = await getMarketData();
+    marketPages = markets.map((m) => ({
+      url: `${baseUrl}/market-index/${encodeURIComponent(m.province)}`,
+      lastModified: m.updated_at ? new Date(m.updated_at) : siteUpdated,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    }));
+  } catch {}
 
-  return [...staticPages, ...assetPages, ...bulkPages, ...brokerPages, ...servicesPage];
+  // 基建评级详情
+  let infraPages: MetadataRoute.Sitemap = [];
+  try {
+    const infra = await getInfraRatings();
+    infraPages = infra.map((r) => ({
+      url: `${baseUrl}/infra-rating/${r.id}`,
+      lastModified: r.updated_at ? new Date(r.updated_at) : siteUpdated,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    }));
+  } catch {}
+
+  // 服务详情页
+  let servicePages: MetadataRoute.Sitemap = [];
+  try {
+    const pros = await getProfessionals({});
+    servicePages = pros.map((p) => ({
+      url: `${baseUrl}/services/${p.id}`,
+      lastModified: siteUpdated,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    }));
+  } catch {}
+
+  // 发布者主页（仅纳入有已审核资产的用户）
+  let publisherPages: MetadataRoute.Sitemap = [];
+  try {
+    const pubs = await query<{ id: number }>(
+      "SELECT u.id FROM users u WHERE u.status = 'active' AND EXISTS (SELECT 1 FROM assets a WHERE a.user_id = u.id AND a.status = 'approved') ORDER BY u.id DESC LIMIT 2000"
+    );
+    publisherPages = pubs.map((p) => ({
+      url: `${baseUrl}/publisher/${p.id}`,
+      lastModified: siteUpdated,
+      changeFrequency: 'weekly' as const,
+      priority: 0.5,
+    }));
+  } catch {}
+
+  return [
+    ...staticPages,
+    ...assetPages,
+    ...bulkPages,
+    ...brokerPages,
+    ...marketPages,
+    ...infraPages,
+    ...servicePages,
+    ...publisherPages,
+  ];
 }

@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPublisherProfile, getPublisherAssets, getPublisherAssetCount, getBulkProjects, type Asset, type BulkProject } from '@/lib/data';
 import Pagination from '@/components/shared/Pagination';
+import JsonLd from '@/components/seo/JsonLd';
+import { buildPageMetadata, breadcrumbSchema, SITE_URL } from '@/lib/seo';
 
 const ROLE_LABELS: Record<string, string> = {
   user: '个人用户',
@@ -54,11 +56,21 @@ function formatPrice(price: number | null): string {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const publisher = await getPublisherProfile(id).catch(() => null);
-  if (!publisher) return { title: '发布者资料' };
-  return {
-    title: `${publisher.nickname} - 发布者资料 | z.zjd.cn`,
-    description: publisher.bio || publisher.broker_bio || publisher.org_name || `${publisher.nickname}的发布者主页`,
-  };
+  if (!publisher) return { title: '发布者资料 - z.zjd.cn' };
+  const roleLabel = ROLE_LABELS[publisher.role] || '发布者';
+  const bioText = (publisher.bio || publisher.broker_bio || publisher.org_name || `${publisher.nickname}的发布者主页`).replace(/<[^>]*>/g, '').slice(0, 120);
+  const desc = `${publisher.nickname} - ${roleLabel}${publisher.org_name ? '（' + publisher.org_name + '）' : ''}，发布 ${publisher.asset_count} 宗资产，累计浏览 ${publisher.total_views} 次。${bioText}`;
+  const avatar = publisher.avatar_url
+    ? (publisher.avatar_url.startsWith('http') ? publisher.avatar_url : `${SITE_URL}${publisher.avatar_url}`)
+    : undefined;
+  return buildPageMetadata({
+    title: `${publisher.nickname} - ${roleLabel}主页`,
+    description: desc,
+    path: `/publisher/${publisher.id}`,
+    keywords: `${publisher.nickname},${roleLabel},乡村资产发布者,${publisher.broker_region || ''}资产发布`,
+    image: avatar,
+    ogType: 'profile',
+  });
 }
 
 export default async function PublisherPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }> }) {
@@ -95,6 +107,10 @@ export default async function PublisherPage({ params, searchParams }: { params: 
     <main className="pt-20 pb-16 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
+        <JsonLd data={breadcrumbSchema([
+          { name: '首页', path: '/' },
+          { name: '发布者资料', path: '#' },
+        ])} />
         <div className="text-sm text-gray-400 mb-6">
           <a href="/" className="hover:text-brand-green">首页</a>
           <span className="mx-2">/</span>

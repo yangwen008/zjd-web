@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from "next/link";
 import HeroSection from "@/components/test-home/HeroSection";
 import RegionGrid from "@/components/test-home/RegionGrid";
@@ -31,6 +32,30 @@ import {
 
 export const runtime = 'edge';
 export const revalidate = 3600; // 1小时缓存，首页数据变化不频繁
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: '农村闲置资源流转平台 - 宅基地/农房/茶园出租出售 | z.zjd.cn',
+    description: 'z.zjd.cn 是乡村资产数字化绿色流转中枢，汇聚全国宅基地、农房、茶园、山地等闲置资源，提供村委直发、交易所挂牌、大宗项目路演，配套行情指数与基建评分，让乡村资产流转更透明高效。',
+    keywords: '农村闲置资源,宅基地流转,农房出租,乡村资产,闲置农房,茶园出租,山地流转,村集体资产,乡村振兴,资产交易所',
+    alternates: { canonical: '/' },
+    openGraph: {
+      title: '农村闲置资源流转平台 - z.zjd.cn',
+      description: '乡村资产数字化绿色流转中枢，汇聚全国宅基地、农房、茶园等闲置资源，行情指数与基建评分一目了然。',
+      url: 'https://z.zjd.cn',
+      siteName: 'z.zjd.cn 农村闲置资源',
+      locale: 'zh_CN',
+      type: 'website',
+      images: [{ url: 'https://z.zjd.cn/logo-share.jpg', width: 800, height: 600 }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: '农村闲置资源流转平台 - z.zjd.cn',
+      description: '乡村资产数字化绿色流转中枢。',
+      images: ['https://z.zjd.cn/logo-share.jpg'],
+    },
+  };
+}
 
 // --- 原版辅助函数与字典（用于行情表格） ---
 function getRegionEmojis(config: Record<string, string>): Record<string, string> {

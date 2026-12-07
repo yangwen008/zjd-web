@@ -1,10 +1,28 @@
 export const runtime = 'edge';
 
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AssetCard from '@/components/shared/AssetCard';
+import JsonLd from '@/components/seo/JsonLd';
 import { getBrokerById, getBrokers, getAssets, getHomepageConfig } from '@/lib/data';
 import type { Asset } from '@/lib/data';
+import { buildPageMetadata, breadcrumbSchema } from '@/lib/seo';
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const broker = await getBrokerById(id).catch(() => null);
+  if (!broker) return { title: '合伙人详情 - z.zjd.cn' };
+  const bioText = broker.bio ? broker.bio.replace(/<[^>]*>/g, '').slice(0, 60) : '';
+  const desc = `${broker.name} - ${broker.region}乡村资产合伙人，累计带看 ${broker.show_count} 次，好评率 ${broker.good_rate}%。${bioText}`.trim();
+  return buildPageMetadata({
+    title: `${broker.name} - ${broker.region}合伙人`,
+    description: desc,
+    path: `/brokers/${broker.id}`,
+    keywords: `${broker.region}合伙人,${broker.name},乡村资产经纪人,宅基地中介,${broker.region}农房流转`,
+    ogType: 'profile',
+  });
+}
 
 const GRADIENTS = [
   'from-emerald-800 to-emerald-600',
@@ -67,6 +85,11 @@ export default async function BrokerDetailPage({ params }: { params: Promise<{ i
       <main className="pt-20 pb-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
+          <JsonLd data={breadcrumbSchema([
+            { name: '首页', path: '/' },
+            { name: '合伙人名录', path: '/brokers' },
+            { name: broker.name, path: '#' },
+          ])} />
           <div className="text-sm text-gray-400 mb-6">
             <Link href="/" className="hover:text-brand-green">首页</Link>
             <span className="mx-2">/</span>
