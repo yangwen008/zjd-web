@@ -8,6 +8,11 @@
       <text class="status-value">{{statusText}}</text>
     </view>
 
+    <view class="manage-actions" wx:if="{{canManage && appointment.status === 'pending'}}">
+      <view class="manage-btn manage-confirm {{managing ? 'manage-disabled' : ''}}" bind:tap="manageAppointment" data-action="confirm">{{managing ? '处理中...' : '确认预约'}}</view>
+      <view class="manage-btn manage-cancel {{managing ? 'manage-disabled' : ''}}" bind:tap="manageAppointment" data-action="cancel">取消预约</view>
+    </view>
+
     <view class="card">
       <view class="section-title">预约资产</view>
       <view class="asset-title">{{appointment.asset_title || '资产已下架或删除'}}</view>
@@ -16,7 +21,7 @@
     </view>
 
     <view class="card">
-      <view class="section-title">预约信息</view>
+      <view class="section-title">{{canManage ? '预约人信息' : '预约信息'}}</view>
       <view class="info-row">
         <text class="info-label">联系人</text>
         <text class="info-value">{{appointment.contact_name}}</text>

@@ -7,6 +7,11 @@
 .status-confirmed, .status-completed { background: #edf8f3; }
 .status-cancelled { background: #f0f0f0; }
 .status-cancelled .status-value { color: #888; }
+.manage-actions { display: flex; gap: 20rpx; margin-bottom: 20rpx; }
+.manage-btn { flex: 1; padding: 24rpx 0; border-radius: 40rpx; text-align: center; font-size: 29rpx; font-weight: bold; }
+.manage-confirm { background: #2f8c75; color: #ffffff; }
+.manage-cancel { background: #fff3f3; color: #d94848; }
+.manage-disabled { opacity: 0.55; }
 .card { background: #ffffff; border-radius: 20rpx; padding: 28rpx; margin-bottom: 20rpx; box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.03); }
 .section-title { font-size: 26rpx; color: #999; margin-bottom: 20rpx; }
 .asset-title { font-size: 32rpx; font-weight: bold; color: #222; line-height: 1.5; }

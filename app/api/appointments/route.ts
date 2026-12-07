@@ -114,7 +114,7 @@ export async function GET(request: Request) {
     const assetId = searchParams.get('assetId');
     const id = searchParams.get('id');
 
-    // 单条详情：仅允许查询本人预约
+    // 单条详情：预约人和资源所有者均可查看，管理权限单独标识
     if (id) {
       const appointmentId = Number(id);
       if (!Number.isInteger(appointmentId) || appointmentId <= 0) {
@@ -123,21 +123,26 @@ export async function GET(request: Request) {
       const appointment = await queryOne<{
         id: number; asset_id: number; status: string; created_at: string; updated_at: string;
         contact_name: string; contact_phone: string; notes: string | null;
+        requester_user_id: number; owner_user_id: number | null;
         asset_title: string | null; asset_province: string | null; asset_city: string | null; asset_district: string | null;
       }>(
         `SELECT ap.id, ap.asset_id, ap.status, ap.created_at, ap.updated_at,
                 ap.contact_name, ap.contact_phone, ap.notes,
+                ap.user_id as requester_user_id, a.user_id as owner_user_id,
                 a.title as asset_title, a.province as asset_province,
                 a.city as asset_city, a.district as asset_district
          FROM appointments ap
          LEFT JOIN assets a ON ap.asset_id = a.id
-         WHERE ap.id = ? AND ap.user_id = ?`,
-        appointmentId, user.id
+         WHERE ap.id = ? AND (ap.user_id = ? OR a.user_id = ?)`,
+        appointmentId, user.id, user.id
       );
       if (!appointment) {
         return NextResponse.json({ success: false, error: '预约不存在或无权查看' }, { status: 404 });
       }
-      return NextResponse.json({ success: true, data: appointment });
+      return NextResponse.json({
+        success: true,
+        data: { ...appointment, can_manage: appointment.owner_user_id === user.id }
+      });
     }
 
     // 列表模式：不带 assetId

@@ -70,12 +70,14 @@ Page({
         leadRes.data.slice(0, 10).forEach(l => {
           messages.push({
             id: 'lead-' + l.id,
+            appointmentId: l.appointment_id || null,
+            appointmentStatus: l.appointment_status || '',
             type: 'lead',
             icon: '📋',
             title: '新线索',
             desc: (l.asset_title || '资产') + ' - ' + (l.user_nickname || l.contact_name || '有人感兴趣'),
             time: (l.created_at || '').slice(0, 10),
-            unread: l.status === 'new' ? 1 : 0
+            unread: l.appointment_id ? (l.appointment_status === 'pending' ? 1 : 0) : (l.status === 'new' ? 1 : 0)
           })
         })
       }
@@ -126,8 +128,11 @@ Page({
     if (item.type === 'appointment') {
       wx.navigateTo({ url: '/pages/asset/appointment?id=' + item.appointmentId })
     } else if (item.type === 'lead') {
-      // 跳转到我的资产页查看线索
-      wx.navigateTo({ url: '/pages/asset/asset' })
+      if (item.appointmentId) {
+        wx.navigateTo({ url: '/pages/asset/appointment?id=' + item.appointmentId })
+      } else {
+        wx.navigateTo({ url: '/pages/asset/asset' })
+      }
     }
   }
 })
