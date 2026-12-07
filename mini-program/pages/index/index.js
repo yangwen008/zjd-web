@@ -202,6 +202,7 @@ Page({
     // tabBar页面不能用navigateTo，用全局变量+switchTab
     app.globalData._filterType = e.currentTarget.dataset.type
     app.globalData._filterSource = ''
+    app.globalData._filterFallback = true
     wx.switchTab({ url: '/pages/search/search' })
   },
   goPage(e) { wx.navigateTo({ url: e.currentTarget.dataset.url }) },

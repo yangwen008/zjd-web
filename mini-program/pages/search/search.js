@@ -26,6 +26,9 @@ Page({
     historyList: [],
     favList: [],
     filterAll: false,
+    fallbackEnabled: false,
+    fallbackApplied: false,
+    fallbackNotice: '',
 
     loading: false
   },
@@ -128,13 +131,18 @@ Page({
     const filterType = app.globalData._filterType
     const filterSource = app.globalData._filterSource
     if (filterType || filterSource) {
+      const fallbackEnabled = app.globalData._filterFallback === true
       app.globalData._filterType = ''
       app.globalData._filterSource = ''
+      app.globalData._filterFallback = false
       this.setData({
         filterMode: true,
         filterType: filterType || '',
         filterSource: filterSource || '',
         filterAll: false,
+        fallbackEnabled,
+        fallbackApplied: false,
+        fallbackNotice: '',
         filterTitle: this.getTitle(filterType, filterSource)
       })
       this.loadFilterAssets(true)
@@ -146,6 +154,9 @@ Page({
         filterType: '',
         filterSource: '',
         filterAll: true,
+        fallbackEnabled: false,
+        fallbackApplied: false,
+        fallbackNotice: '',
         filterTitle: '📋 全部资产'
       })
       this.loadFilterAssets(true)
@@ -160,36 +171,53 @@ Page({
     if (this.data.loading) return
     if (reset) this.setData({ page: 1, noMore: false, filterAssets: [] })
     this.setData({ loading: true })
+    let shouldFallback = false
     try {
       const loc = app.globalData.location
       let url = '/api/assets?page=' + this.data.page + '&limit=10&sort=' + this.data.sort
       if (this.data.filterType) url += '&asset_type=' + encodeURIComponent(this.data.filterType)
       if (this.data.filterSource) url += '&source=' + encodeURIComponent(this.data.filterSource)
-      if (!this.data.filterAll && loc.province) url += '&province=' + encodeURIComponent(loc.province)
+      if (!this.data.filterAll && !this.data.fallbackApplied && loc.province) {
+        url += '&province=' + encodeURIComponent(loc.province)
+      }
       const res = await app.request({ url })
       if (res.success && res.data) {
-        const newAssets = res.data.map(item => {
-          let distanceText = ''
-          if (item.gps_lat && item.gps_lng && loc.latitude) {
-            const km = this.calcDistance(loc.latitude, loc.longitude, item.gps_lat, item.gps_lng)
-            distanceText = km < 1 ? Math.round(km * 1000) + 'm' : km.toFixed(1) + 'km'
-          }
-          return {
-            ...item,
-            title: item.title || '未命名资产',
-            firstImage: app.getFirstImage(item.images),
-            priceText: item.price_year ? '¥' + item.price_year + '万/年起' : '价格面议',
-            badge: this.getBadge(item),
-            distanceText
-          }
-        })
-        const all = reset ? newAssets : this.data.filterAssets.concat(newAssets)
-        const leftCol = [], rightCol = []
-        all.forEach((item, i) => { if (i % 2 === 0) leftCol.push(item); else rightCol.push(item) })
-        this.setData({ filterAssets: all, leftCol, rightCol, page: this.data.page + 1, noMore: newAssets.length < 10 })
+        shouldFallback = reset && this.data.fallbackEnabled && !this.data.filterAll &&
+          !this.data.fallbackApplied && !!loc.province && res.data.length === 0
+        if (!shouldFallback) {
+          const newAssets = res.data.map(item => {
+            let distanceText = ''
+            if (item.gps_lat && item.gps_lng && loc.latitude) {
+              const km = this.calcDistance(loc.latitude, loc.longitude, item.gps_lat, item.gps_lng)
+              distanceText = km < 1 ? Math.round(km * 1000) + 'm' : km.toFixed(1) + 'km'
+            }
+            return {
+              ...item,
+              title: item.title || '未命名资产',
+              firstImage: app.getFirstImage(item.images),
+              priceText: item.price_year ? '¥' + item.price_year + '万/年起' : '价格面议',
+              badge: this.getBadge(item),
+              distanceText
+            }
+          })
+          const all = reset ? newAssets : this.data.filterAssets.concat(newAssets)
+          const leftCol = [], rightCol = []
+          all.forEach((item, i) => { if (i % 2 === 0) leftCol.push(item); else rightCol.push(item) })
+          this.setData({ filterAssets: all, leftCol, rightCol, page: this.data.page + 1, noMore: newAssets.length < 10 })
+        }
       }
     } catch (e) {}
     finally { this.setData({ loading: false }); wx.stopPullDownRefresh() }
+
+    if (shouldFallback) {
+      const typeText = this.data.filterType || '资产'
+      this.setData({
+        fallbackApplied: true,
+        fallbackNotice: '定位范围暂无' + typeText + '，已为你展示全国' + typeText
+      })
+      wx.showToast({ title: '已扩大至全国范围', icon: 'none' })
+      return this.loadFilterAssets(true)
+    }
   },
 
   changeSort(e) {
