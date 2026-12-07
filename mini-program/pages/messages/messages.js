@@ -63,7 +63,7 @@ Page({
       }
     } catch (e) {}
 
-    // 加载线索（如果是服务商/合伙人角色）
+    // 加载当前用户资产收到的线索（接口按资产归属过滤，不受用户角色影响）
     try {
       const leadRes = await app.request({ url: '/api/dashboard/leads' }).catch(() => null)
       if (leadRes && leadRes.success && leadRes.data) {

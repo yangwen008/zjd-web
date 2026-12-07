@@ -10,10 +10,6 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: false, error: '未登录' }, { status: 401 });
     }
 
-    // 线索/预约统计口径与 /api/dashboard/leads 保持一致：
-    // 服务商（发布方）看“谁对我发布的资产感兴趣”，普通用户看“我留下的线索”
-    const isProvider = ['broker', 'village_org', 'project_publisher', 'notary', 'lawyer', 'fengshui', 'admin', 'superadmin'].includes(user.role);
-
     // 并行执行多个统计查询
     const [assetStats, leadStats, favStats, bulkStats, infraStats, apptStats] = await Promise.all([
       // 1. 资产统计
@@ -26,16 +22,11 @@ export async function GET(request: Request) {
         FROM assets WHERE user_id = ?`,
         user.id
       ),
-      // 2. 线索统计（修复：旧版查 leads.broker_id，但线索写入时 broker_id 恒为空，导致计数永远为 0）
-      isProvider
-        ? queryOne<{ total: number }>(
-            `SELECT COUNT(*) as total FROM leads l JOIN assets a ON l.asset_id = a.id WHERE a.user_id = ?`,
-            user.id
-          )
-        : queryOne<{ total: number }>(
-            `SELECT COUNT(*) as total FROM leads WHERE user_id = ?`,
-            user.id
-          ),
+      // 2. 线索统计与 /api/dashboard/leads 一致：统计当前用户资产收到的全部线索
+      queryOne<{ total: number }>(
+        `SELECT COUNT(*) as total FROM leads l INNER JOIN assets a ON l.asset_id = a.id WHERE a.user_id = ?`,
+        user.id
+      ),
       // 3. 收藏统计
       queryOne<{ total: number }>(
         `SELECT COUNT(*) as total FROM user_favorites WHERE user_id = ?`,
