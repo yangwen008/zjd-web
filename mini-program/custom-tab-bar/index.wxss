@@ -4,12 +4,13 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 110rpx;
+  height: 116rpx;
   background: #ffffff;
   display: flex;
   align-items: flex-end;
   padding-bottom: env(safe-area-inset-bottom);
-  box-shadow: 0 -2rpx 20rpx rgba(0,0,0,0.05);
+  border-top: 1rpx solid #eef0ed;
+  box-shadow: 0 -4rpx 20rpx rgba(20, 45, 35, 0.05);
   z-index: 999;
 }
 
@@ -19,22 +20,132 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100rpx;
+  height: 106rpx;
   padding-bottom: 10rpx;
 }
 
 .tabbar-item.active .tabbar-text {
-  color: #1a4731;
+  color: #1f6e52;
+  font-weight: 700;
 }
 
-.tabbar-icon {
-  font-size: 40rpx;
+/* 线性图标（纯 CSS 绘制，选中态变品牌绿） */
+.tab-ico {
+  position: relative;
+  width: 44rpx;
+  height: 44rpx;
   margin-bottom: 4rpx;
+  color: #8a9490;
+}
+.tabbar-item.active .tab-ico { color: #1f6e52; }
+
+/* 首页 */
+.ico-roof {
+  position: absolute;
+  top: 7rpx;
+  left: 9rpx;
+  width: 0;
+  height: 0;
+  border-left: 13rpx solid transparent;
+  border-right: 13rpx solid transparent;
+  border-bottom: 12rpx solid currentColor;
+}
+.ico-house {
+  position: absolute;
+  top: 18rpx;
+  left: 13rpx;
+  width: 18rpx;
+  height: 15rpx;
+  border: 3rpx solid currentColor;
+  border-top: none;
+  border-radius: 0 0 4rpx 4rpx;
+  box-sizing: border-box;
+}
+
+/* 看过（时钟） */
+.tab-ico-clock::before {
+  content: '';
+  position: absolute;
+  top: 5rpx;
+  left: 5rpx;
+  right: 5rpx;
+  bottom: 5rpx;
+  border: 3rpx solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.ico-hand-v {
+  position: absolute;
+  left: 50%;
+  top: 13rpx;
+  width: 3rpx;
+  height: 10rpx;
+  margin-left: -1.5rpx;
+  background: currentColor;
+  border-radius: 2rpx;
+}
+.ico-hand-h {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8rpx;
+  height: 3rpx;
+  margin-top: -1.5rpx;
+  background: currentColor;
+  border-radius: 2rpx;
+}
+
+/* 消息（气泡） */
+.ico-bubble {
+  position: absolute;
+  top: 8rpx;
+  left: 5rpx;
+  width: 34rpx;
+  height: 23rpx;
+  border: 3rpx solid currentColor;
+  border-radius: 7rpx;
+  box-sizing: border-box;
+}
+.ico-tail {
+  position: absolute;
+  left: 13rpx;
+  top: 29rpx;
+  width: 0;
+  height: 0;
+  border-left: 6rpx solid transparent;
+  border-right: 6rpx solid transparent;
+  border-top: 8rpx solid currentColor;
+}
+
+/* 我的 */
+.ico-head {
+  position: absolute;
+  top: 5rpx;
+  left: 50%;
+  width: 15rpx;
+  height: 15rpx;
+  margin-left: -7.5rpx;
+  border: 3rpx solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.ico-body {
+  position: absolute;
+  bottom: 4rpx;
+  left: 50%;
+  width: 28rpx;
+  height: 15rpx;
+  margin-left: -14rpx;
+  border: 3rpx solid currentColor;
+  border-bottom: none;
+  border-radius: 14rpx 14rpx 0 0;
+  box-sizing: border-box;
 }
 
 .tabbar-text {
-  font-size: 22rpx;
-  color: #999999;
+  font-size: 20rpx;
+  color: #86909c;
+  font-weight: 500;
 }
 
 /* 中间语音按钮 */
@@ -47,16 +158,17 @@
 }
 
 .voice-btn {
-  width: 110rpx;
-  height: 110rpx;
+  width: 112rpx;
+  height: 112rpx;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1a4731, #2d6a4f);
+  background: #1f6e52;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   margin-top: -40rpx;
-  box-shadow: 0 8rpx 24rpx rgba(26,71,49,0.4);
+  border: 6rpx solid #ffffff;
+  box-shadow: 0 8rpx 20rpx rgba(31, 110, 82, 0.35);
   transition: all 0.2s;
 }
 
@@ -66,7 +178,35 @@
   box-shadow: 0 8rpx 24rpx rgba(192,57,43,0.4);
 }
 
-.voice-icon { font-size: 40rpx; }
+/* 麦克风图标 */
+.mic-ico {
+  position: relative;
+  width: 22rpx;
+  height: 28rpx;
+  margin-bottom: 2rpx;
+}
+.mic-ico::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 6rpx;
+  width: 10rpx;
+  height: 17rpx;
+  background: #ffffff;
+  border-radius: 6rpx;
+}
+.mic-ico::after {
+  content: '';
+  position: absolute;
+  left: 1rpx;
+  bottom: 2rpx;
+  width: 20rpx;
+  height: 11rpx;
+  border: 3rpx solid #ffffff;
+  border-top: none;
+  border-radius: 0 0 12rpx 12rpx;
+  box-sizing: border-box;
+}
 .voice-text { font-size: 18rpx; color: #ffffff; margin-top: 2rpx; }
 
 /* 语音结果弹窗 */

@@ -2,29 +2,29 @@
 <view class="tabbar">
   <!-- 左侧Tab -->
   <view class="tabbar-item {{current === 0 ? 'active' : ''}}" bind:tap="switchTab" data-index="0" data-url="/pages/index/index">
-    <text class="tabbar-icon">🏠</text>
+    <view class="tab-ico tab-ico-home"><view class="ico-roof"></view><view class="ico-house"></view></view>
     <text class="tabbar-text">首页</text>
   </view>
   <view class="tabbar-item {{current === 1 ? 'active' : ''}}" bind:tap="switchTab" data-index="1" data-url="/pages/search/search">
-    <text class="tabbar-icon">👀</text>
+    <view class="tab-ico tab-ico-clock"><view class="ico-hand-v"></view><view class="ico-hand-h"></view></view>
     <text class="tabbar-text">看过</text>
   </view>
 
   <!-- 中间语音按钮 -->
   <view class="tabbar-center">
     <view class="voice-btn {{isRecording ? 'recording' : ''}}" bind:touchstart="startRecord" bind:touchend="stopRecord" bind:touchcancel="stopRecord">
-      <text class="voice-icon">🎤</text>
+      <view class="mic-ico"></view>
       <text class="voice-text">{{isRecording ? '松开' : '说话'}}</text>
     </view>
   </view>
 
   <!-- 右侧Tab -->
   <view class="tabbar-item {{current === 2 ? 'active' : ''}}" bind:tap="switchTab" data-index="2" data-url="/pages/messages/messages">
-    <text class="tabbar-icon">💬</text>
+    <view class="tab-ico tab-ico-msg"><view class="ico-bubble"></view><view class="ico-tail"></view></view>
     <text class="tabbar-text">消息</text>
   </view>
   <view class="tabbar-item {{current === 3 ? 'active' : ''}}" bind:tap="switchTab" data-index="3" data-url="/pages/profile/profile">
-    <text class="tabbar-icon">👤</text>
+    <view class="tab-ico tab-ico-mine"><view class="ico-head"></view><view class="ico-body"></view></view>
     <text class="tabbar-text">我的</text>
   </view>
 </view>
