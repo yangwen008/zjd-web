@@ -1,9 +1,5 @@
 <!-- pages/region/region.wxml — 热点寻源（默认热门资产 + 省份筛选） -->
 <view class="page">
-  <view class="topbar">
-    <text class="topbar-title">🔥 热点寻源</text>
-  </view>
-
   <!-- 筛选栏 -->
   <view class="filter-bar">
     <view class="filter-btn {{sort === 'views' ? 'active' : ''}}" bind:tap="changeSort" data-sort="views">🔥 最热</view>

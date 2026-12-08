@@ -1,9 +1,5 @@
 <!-- pages/services/index/index.wxml — 服务中心（双列瀑布流） -->
 <view class="page">
-  <view class="topbar">
-    <text class="topbar-title">🛡️ 交易服务中心</text>
-  </view>
-
   <!-- 类型Tab -->
   <view class="tabs">
     <view class="tab {{activeType === '' ? 'active' : ''}}" bind:tap="switchType" data-type="">全部</view>

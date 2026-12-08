@@ -1,9 +1,5 @@
 <!-- pages/bulk/list/list.wxml — 大宗路演列表（双列瀑布流） -->
 <view class="page">
-  <view class="topbar">
-    <text class="topbar-title">🏢 大宗路演</text>
-  </view>
-
   <view class="waterfall">
     <view class="waterfall-col">
       <view class="bulk-card" wx:for="{{leftCol}}" wx:key="id" bind:tap="goDetail" data-id="{{item.id}}">

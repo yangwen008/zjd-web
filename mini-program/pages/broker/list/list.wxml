@@ -1,9 +1,5 @@
 <!-- pages/broker/list/list.wxml — 合伙人列表（双列瀑布流） -->
 <view class="page">
-  <view class="topbar">
-    <text class="topbar-title">🤝 合伙人</text>
-  </view>
-
   <view class="filter-bar">
     <picker bindchange="onRatingChange" value="{{ratingIndex}}" range="{{ratingOptions}}" range-key="label">
       <view class="filter-btn">{{ratingOptions[ratingIndex].label || '全部等级'}} ▼</view>
