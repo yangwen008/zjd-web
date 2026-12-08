@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 /* ───────── Types ───────── */
 
@@ -87,6 +87,14 @@ export default function UserEditForm({ user, mode, onSave, onCancel, showMsg }: 
   const [realName, setRealName] = useState(user.real_name || '');
   const [avatarUrl, setAvatarUrl] = useState(user.avatar_url || '');
   const [bio, setBio] = useState(user.bio || '');
+
+  // PC 走开放平台扫码绑定；手机浏览器走公众号授权绑定
+  const [bindHref, setBindHref] = useState('/wx-scan-login?mode=bind&redirect=/dashboard/profile');
+  useEffect(() => {
+    if (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      setBindHref('/api/auth/wx/login?mode=bind&redirect=/dashboard/profile');
+    }
+  }, []);
 
   // broker
   const [brokerRegion, setBrokerRegion] = useState(user.broker_region || '');
@@ -280,7 +288,7 @@ export default function UserEditForm({ user, mode, onSave, onCancel, showMsg }: 
                 </div>
               ) : (
                 <a
-                  href="/api/auth/wx/login?mode=bind"
+                  href={bindHref}
                   className="flex items-center gap-2 px-4 py-3 bg-[#07C160] hover:bg-[#06AE56] text-white rounded-xl transition-colors"
                 >
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">

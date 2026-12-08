@@ -6,9 +6,13 @@ import { useSearchParams } from 'next/navigation';
 export default function WxOpenCallbackPage() {
   const searchParams = useSearchParams();
   const code = searchParams.get('code');
+  const state = searchParams.get('state') || '';
+  const isBind = state.startsWith('bind:');
+  const mode = isBind ? 'bind' : '';
+  const redirect = isBind ? (decodeURIComponent(state.slice(5)) || '/') : '/';
 
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
-  const [message, setMessage] = useState('正在处理微信登录...');
+  const [message, setMessage] = useState(isBind ? '正在绑定微信...' : '正在处理微信登录...');
 
   useEffect(() => {
     if (!code) {
@@ -22,15 +26,15 @@ export default function WxOpenCallbackPage() {
         const res = await fetch('/api/auth/wx/open-login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code, redirect: '/' }),
+          body: JSON.stringify({ code, mode, redirect }),
         });
         const data = await res.json() as any;
 
         if (data.success) {
           setStatus('success');
-          setMessage(`登录成功！欢迎回来，${data.user?.nickname || '用户'}`);
+          setMessage(data.bound ? '微信绑定成功！' : `登录成功！欢迎回来，${data.user?.nickname || '用户'}`);
           setTimeout(() => {
-            window.location.href = data.redirect || '/dashboard';
+            window.location.href = data.redirect || (data.bound ? '/dashboard/profile' : '/dashboard');
           }, 1000);
         } else {
           setStatus('error');
@@ -43,7 +47,7 @@ export default function WxOpenCallbackPage() {
     };
 
     doLogin();
-  }, [code]);
+  }, [code, mode, redirect]);
 
   return (
     <div className="min-h-screen bg-[#F9F9F8] flex items-center justify-center px-4">

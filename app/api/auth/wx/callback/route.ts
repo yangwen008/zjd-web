@@ -2,8 +2,8 @@ export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
 import { getOAuthToken, getWxUserInfo } from '@/lib/wechat';
-import { createSession } from '@/lib/auth';
-import { resolveOrCreateUser, IdentityConflictError, type ResolvedUser } from '@/lib/user-identity';
+import { createSession, getUserFromRequest } from '@/lib/auth';
+import { resolveOrCreateUser, bindIdentityToUser, IdentityConflictError, type ResolvedUser } from '@/lib/user-identity';
 
 /**
  * GET /api/auth/wx/callback
@@ -45,6 +45,31 @@ export async function GET(request: Request) {
       const openid = tokenData.openid;
       const registerUrl = `/register?wx=1&openid=${encodeURIComponent(openid)}&nickname=${encodeURIComponent(nickname)}&avatar=${encodeURIComponent(avatar)}`;
       return NextResponse.redirect(`${siteUrl}${registerUrl}`);
+    }
+
+    // 2.6 绑定模式：把公众号微信身份绑定到当前登录账号，不切换账号
+    if (mode === 'bind') {
+      const current = await getUserFromRequest(request);
+      if (!current) {
+        return NextResponse.redirect(`${siteUrl}/login?error=${encodeURIComponent('请先登录后再绑定微信')}`);
+      }
+      try {
+        await bindIdentityToUser(current.id, {
+          provider: 'gzh',
+          openid: tokenData.openid,
+          unionid: tokenData.unionid || null,
+          nickname: wxUser?.nickname || null,
+          avatar: wxUser?.headimgurl || null,
+        });
+      } catch (e) {
+        if (e instanceof IdentityConflictError) {
+          const sep = redirect.includes('?') ? '&' : '?';
+          return NextResponse.redirect(`${siteUrl}${redirect}${sep}bind_error=${encodeURIComponent(e.message)}`);
+        }
+        throw e;
+      }
+      const sep = redirect.includes('?') ? '&' : '?';
+      return NextResponse.redirect(`${siteUrl}${redirect}${sep}wx=bound`);
     }
 
     // 3. PC 身份解析：本应用 openid → 历史字段 → PC 侧 unionid → 新建

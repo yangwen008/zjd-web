@@ -231,3 +231,46 @@ export async function resolveOrCreateUser(input: WxLoginInput): Promise<Resolved
 
   return (await findUserById(user.id)) || user;
 }
+
+/**
+ * 把微信身份绑定到当前已登录账号（手机号登录后扫码绑定）
+ * - openid 已被其他账号占用 → 冲突
+ * - unionid 已属于其他账号 → 冲突
+ * - 当前账号已绑定另一个微信 → 冲突
+ */
+export async function bindIdentityToUser(userId: number, input: WxLoginInput): Promise<void> {
+  const identity = await queryOne<{ user_id: number }>(
+    'SELECT user_id FROM user_identities WHERE provider = ? AND openid = ? LIMIT 1',
+    input.provider, input.openid
+  );
+  if (identity && identity.user_id !== userId) {
+    throw new IdentityConflictError('identity_owned', '该微信已绑定其他账号');
+  }
+
+  if (input.unionid) {
+    const owner = await queryOne<{ user_id: number }>(
+      'SELECT user_id FROM user_identities WHERE unionid = ? AND user_id <> ? LIMIT 1',
+      input.unionid, userId
+    );
+    if (owner) {
+      throw new IdentityConflictError('identity_owned', '该微信已关联其他账号，请使用微信登录');
+    }
+
+    const other = await queryOne<{ id: number }>(
+      `SELECT id FROM user_identities
+       WHERE user_id = ? AND unionid IS NOT NULL AND unionid <> '' AND unionid <> ?
+       LIMIT 1`,
+      userId, input.unionid
+    );
+    const legacy = await queryOne<{ wx_unionid: string | null }>(
+      'SELECT wx_unionid FROM users WHERE id = ?',
+      userId
+    );
+    if (other || (legacy?.wx_unionid && legacy.wx_unionid !== input.unionid)) {
+      throw new IdentityConflictError('identity_owned', '当前账号已绑定其他微信，请先解绑');
+    }
+  }
+
+  await attachIdentity(userId, input);
+  await syncLegacyFields(userId, input);
+}

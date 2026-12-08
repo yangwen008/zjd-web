@@ -1,14 +1,24 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 export default function WxScanLoginPage() {
   const qrRef = useRef<HTMLDivElement>(null);
+  const [isBind, setIsBind] = useState(false);
 
   useEffect(() => {
     if (!qrRef.current) return;
     qrRef.current.innerHTML = '';
+
+    // PC 扫码绑定：mode=bind，回调里把微信绑定到当前登录账号
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode') || '';
+    const redirect = params.get('redirect') || '/';
+    if (mode === 'bind') setIsBind(true);
+
+    // 用 state 携带绑定意图，避免改动已报备的回调域名
+    const state = mode === 'bind' ? 'bind:' + encodeURIComponent(redirect) : Math.random().toString(36).substring(2);
 
     const script = document.createElement('script');
     script.src = 'https://res.wx.qq.com/connect/zh_CN/htmledition/js/wxLogin.js';
@@ -22,7 +32,7 @@ export default function WxScanLoginPage() {
           appid: 'wxdf0895ffafe30943',
           scope: 'snsapi_login',
           redirect_uri: encodeURIComponent('https://z.zjd.cn/wx-open-callback'),
-          state: Math.random().toString(36).substring(2),
+          state,
           style: 'white',
           href: '',
         });
@@ -39,8 +49,8 @@ export default function WxScanLoginPage() {
             zjd<span className="text-[#D4AF37]">.cn</span>
           </span>
         </Link>
-        <h1 className="text-xl font-bold text-gray-900 mb-2">微信扫码登录</h1>
-        <p className="text-sm text-gray-500 mb-6">请使用微信扫描二维码登录</p>
+        <h1 className="text-xl font-bold text-gray-900 mb-2">{isBind ? '微信扫码绑定' : '微信扫码登录'}</h1>
+        <p className="text-sm text-gray-500 mb-6">{isBind ? '请使用微信扫描二维码，绑定到当前账号' : '请使用微信扫描二维码登录'}</p>
         <div id="wx_qr_container" ref={qrRef} className="flex justify-center min-h-[300px] items-center">
           <span className="text-gray-400 text-sm">加载中...</span>
         </div>
