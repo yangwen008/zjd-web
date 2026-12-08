@@ -45,26 +45,43 @@ interface PendingUser {
   created_at: string;
 }
 
+interface PendingRoleApplication {
+  id: number;
+  user_id: number;
+  role: string;
+  role_label: string;
+  status: string;
+  apply_reason: string | null;
+  created_at: string;
+  nickname: string | null;
+  phone: string | null;
+  current_role: string;
+  current_role_label: string;
+}
+
 export default function AdminAuditPage() {
   const [assets, setAssets] = useState<PendingAsset[]>([]);
   const [bulk, setBulk] = useState<PendingBulk[]>([]);
   const [users, setUsers] = useState<PendingUser[]>([]);
+  const [roleApps, setRoleApps] = useState<PendingRoleApplication[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'all' | 'asset' | 'bulk' | 'user'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'asset' | 'bulk' | 'user' | 'role'>('all');
   const [previewAsset, setPreviewAsset] = useState<PendingAsset | null>(null);
   const [previewBulk, setPreviewBulk] = useState<PendingBulk | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [assetRes, bulkRes, userRes] = await Promise.all([
+        const [assetRes, bulkRes, userRes, roleRes] = await Promise.all([
           fetch('/api/admin/assets?status=pending&limit=50').then(r => r.json()).catch(() => ({ data: [] })),
           fetch('/api/admin/bulk-projects?status=pending&limit=50').then(r => r.json()).catch(() => ({ data: [] })),
           fetch('/api/admin/users?status=pending&limit=50').then(r => r.json()).catch(() => ({ data: [] })),
+          fetch('/api/admin/role-applications?status=pending&limit=50').then(r => r.json()).catch(() => ({ data: [] })),
         ]);
         setAssets((assetRes as any).data || []);
         setBulk((bulkRes as any).data || []);
         setUsers(((userRes as any).data || []).filter((u: PendingUser) => u.role_apply));
+        setRoleApps((roleRes as any).data || []);
       } finally {
         setLoading(false);
       }
@@ -72,7 +89,7 @@ export default function AdminAuditPage() {
     fetchData();
   }, []);
 
-  const totalPending = assets.length + bulk.length + users.length;
+  const totalPending = assets.length + bulk.length + users.length + roleApps.length;
 
   const SOURCE_LABELS: Record<string, string> = { official: '官方', village: '村委', ugc: '个人' };
 
@@ -139,6 +156,15 @@ export default function AdminAuditPage() {
     setUsers(prev => prev.filter(u => u.id !== id));
   };
 
+  const handleReviewRoleApp = async (id: number, action: 'approve' | 'reject') => {
+    await fetch('/api/admin/role-applications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, action }),
+    });
+    setRoleApps(prev => prev.filter(a => a.id !== id));
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -161,7 +187,8 @@ export default function AdminAuditPage() {
           { key: 'all' as const, label: '全部', count: totalPending },
           { key: 'asset' as const, label: '资产', count: assets.length },
           { key: 'bulk' as const, label: '大宗项目', count: bulk.length },
-          { key: 'user' as const, label: '用户角色', count: users.length },
+          { key: 'user' as const, label: '注册申请', count: users.length },
+          { key: 'role' as const, label: '角色申请', count: roleApps.length },
         ].map(tab => (
           <button
             key={tab.key}
@@ -306,6 +333,50 @@ export default function AdminAuditPage() {
                       <div className="flex gap-2">
                         <button onClick={() => handleApproveUser(user.id)} className="px-3 py-1 bg-green-50 text-green-600 rounded-lg text-xs hover:bg-green-100">通过</button>
                         <button onClick={() => handleRejectUser(user.id)} className="px-3 py-1 bg-red-50 text-red-600 rounded-lg text-xs hover:bg-red-100">拒绝</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Pending Role Applications */}
+      {(activeTab === 'all' || activeTab === 'role') && roleApps.length > 0 && (
+        <div className="mb-8">
+          <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+            <span>🎯</span> 待审核角色申请 <span className="text-sm font-normal text-gray-400">({roleApps.length})</span>
+          </h2>
+          <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-gray-50 text-left">
+                  <th className="px-4 py-3 font-medium text-gray-500">用户</th>
+                  <th className="px-4 py-3 font-medium text-gray-500">手机号</th>
+                  <th className="px-4 py-3 font-medium text-gray-500">当前角色</th>
+                  <th className="px-4 py-3 font-medium text-gray-500">申请角色</th>
+                  <th className="px-4 py-3 font-medium text-gray-500">申请理由</th>
+                  <th className="px-4 py-3 font-medium text-gray-500">提交时间</th>
+                  <th className="px-4 py-3 font-medium text-gray-500">操作</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {roleApps.map(app => (
+                  <tr key={app.id} className="hover:bg-gray-50/50">
+                    <td className="px-4 py-3 font-medium">{app.nickname || `用户#${app.user_id}`}</td>
+                    <td className="px-4 py-3 text-gray-500">{app.phone || '-'}</td>
+                    <td className="px-4 py-3 text-gray-500">{app.current_role_label || app.current_role}</td>
+                    <td className="px-4 py-3">
+                      <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded">{app.role_label || ROLE_LABELS[app.role] || app.role}</span>
+                    </td>
+                    <td className="px-4 py-3 text-gray-500 text-xs max-w-[200px] truncate">{app.apply_reason || '-'}</td>
+                    <td className="px-4 py-3 text-gray-400 text-xs">{app.created_at}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex gap-2">
+                        <button onClick={() => handleReviewRoleApp(app.id, 'approve')} className="px-3 py-1 bg-green-50 text-green-600 rounded-lg text-xs hover:bg-green-100">通过</button>
+                        <button onClick={() => handleReviewRoleApp(app.id, 'reject')} className="px-3 py-1 bg-red-50 text-red-600 rounded-lg text-xs hover:bg-red-100">拒绝</button>
                       </div>
                     </td>
                   </tr>
