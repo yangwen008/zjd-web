@@ -125,6 +125,7 @@ export async function GET(request: Request) {
               province: addr.province || '',
               city: addr.city || '',
               district: addr.district || '',
+              detail: data.result?.address || '',
             },
             source: 'tencent',
           });

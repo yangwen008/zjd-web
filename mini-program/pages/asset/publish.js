@@ -131,7 +131,7 @@ Page({
     this.setData({ envItems: items })
   },
 
-    getGPS() {
+  getGPS() {
     wx.getLocation({
       type: 'gcj02',
       success: (res) => {
@@ -147,17 +147,104 @@ Page({
               this.setData({
                 'form.province': addr.province || '',
                 'form.city': addr.city || '',
-                'form.district': addr.district || ''
+                'form.district': addr.district || '',
+                'form.address': addr.detail || this.data.form.address
               })
-              wx.showToast({ title: '定位成功', icon: 'success' })
+              // 免Key反查只能到城市级，区县缺失时引导地图选点补全
+              if (!addr.district) {
+                this.pickLocation(true)
+              } else {
+                wx.showToast({ title: '定位成功', icon: 'success' })
+              }
             } else {
-              wx.showToast({ title: '已定位，请手动补全省市区', icon: 'none' })
+              this.pickLocation(true)
             }
+          },
+          fail: () => {
+            wx.showToast({ title: '地址解析失败，请在地图上选点', icon: 'none' })
+            this.pickLocation(true)
           }
         })
       },
-      fail: () => wx.showToast({ title: '定位失败，请开启定位权限', icon: 'none' })
+      fail: (err) => {
+        const msg = (err && err.errMsg) || ''
+        if (msg.indexOf('auth') > -1) {
+          wx.showModal({
+            title: '需要定位权限',
+            content: '请在设置中允许小程序获取位置信息，或直接在地图上选点',
+            confirmText: '去设置',
+            success: (r) => {
+              if (r.confirm) wx.openSetting()
+              else this.pickLocation(false)
+            }
+          })
+        } else {
+          wx.showToast({ title: '定位失败，请检查定位权限', icon: 'none' })
+        }
+      }
     })
+  },
+
+  // 微信原生地图选点（无需地图 Key），补全区县和详细地址
+  pickLocation(auto) {
+    const opts = {
+      success: (res) => {
+        this._gpsLat = res.latitude
+        this._gpsLng = res.longitude
+        const parsed = this.parseAddress(res.address || '')
+        const patch = {}
+        if (parsed.province) patch['form.province'] = parsed.province
+        if (parsed.city) patch['form.city'] = parsed.city
+        if (parsed.district) patch['form.district'] = parsed.district
+        const detail = parsed.detail || res.address || res.name || ''
+        if (detail) patch['form.address'] = detail
+        this.setData(patch)
+        wx.showToast({ title: '地址已填好', icon: 'success' })
+      },
+      fail: () => {
+        if (!auto) wx.showToast({ title: '未选择位置', icon: 'none' })
+      }
+    }
+    if (this._gpsLat && this._gpsLng) {
+      opts.latitude = this._gpsLat
+      opts.longitude = this._gpsLng
+    }
+    wx.chooseLocation(opts)
+  },
+
+  // 解析“四川省成都市崇州市街子镇xx村”为省/市/区县/详细地址
+  parseAddress(text) {
+    let rest = (text || '').trim()
+    const result = { province: '', city: '', district: '', detail: '' }
+    if (!rest) return result
+
+    // 直辖市：省、市相同
+    const municipality = rest.match(/^(北京市|上海市|天津市|重庆市)/)
+    if (municipality) {
+      result.province = municipality[1]
+      result.city = municipality[1]
+      rest = rest.slice(municipality[1].length)
+    } else {
+      const prov = rest.match(/^(.+?(?:省|自治区|特别行政区))/)
+      if (prov) {
+        result.province = prov[1]
+        rest = rest.slice(prov[1].length)
+      }
+      const city = rest.match(/^(.+?(?:市|自治州|地区|盟))/)
+      if (city) {
+        result.city = city[1]
+        rest = rest.slice(city[1].length)
+      }
+    }
+
+    const district = rest.match(/^(.+?(?:区|县|自治县|旗|市))/)
+    if (district) {
+      result.district = district[1]
+      rest = rest.slice(district[1].length)
+    }
+
+    result.detail = rest.trim()
+    return result
   },
 
   chooseImage() {
