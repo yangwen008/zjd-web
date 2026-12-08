@@ -5,20 +5,13 @@ Page({
   data: {
     locationText: '定位中...',
     homeSearchKeyword: '',
-    assetTypes: [
-      { type: '林地', icon: '🌾', label: '林地', bg: '#fff3e0' },
-      { type: '茶园', icon: '🌿', label: '茶园', bg: '#f1f8e9' },
-      { type: '古宅', icon: '🏡', label: '古宅', bg: '#fce4ec' },
-      { type: '种植', icon: '🌱', label: '种植', bg: '#e0f7fa' },
-      { type: '集体建设用地', icon: '🏗️', label: '集体建设', bg: '#fff3e0' },
-      { type: '国有建设用地', icon: '🏛️', label: '国有建设', bg: '#e8eaf6' },
-      { type: '集体经营性建设用地', icon: '🏭', label: '经营性', bg: '#fff8e1' },
-      { type: '养殖用地', icon: '🐟', label: '养殖', bg: '#e0f7fa' },
-      { type: '荒山', icon: '⛰️', label: '荒山', bg: '#efebe9' },
-      { type: '水域', icon: '🌊', label: '水域', bg: '#e3f2fd' },
-      { type: '厂房', icon: '🏭', label: '厂房', bg: '#e3f2fd' },
-      { type: '宅基地', icon: '🏠', label: '宅基地', bg: '#e8f5e9' }
-    ],
+    // 金刚区类型从全局配置动态生成，与资产类型清单永久同步
+    assetTypes: app.assetConfig.ASSET_TYPES.map((t, i) => ({
+      type: t.value,
+      icon: t.icon,
+      label: t.value,
+      bg: ['#fff3e0', '#f1f8e9', '#fce4ec', '#e0f7fa', '#e8f5e9', '#fff8e1', '#e8eaf6', '#efebe9', '#e3f2fd', '#ede7f6', '#fbe9e7', '#e0f2f1', '#fff8e1', '#f3e5f5', '#e8f5e9'][i % 15]
+    })),
     serviceEntries: [
       { path: '/pages/services/index/index', icon: '🛡️', label: '服务', bg: '#ede7f6' },
       { path: '/pages/broker/list/list', icon: '🤝', label: '合伙人', bg: '#e8eaf6' },
@@ -158,8 +151,8 @@ Page({
             title: item.title || '未命名资产',
             descText: item.description ? item.description.replace(/<[^>]*>/g, '').substring(0, 30) : '',
             firstImage: this.getFirstImage(item.images),
-            priceText: item.price_year ? '¥' + item.price_year + '万/年起' : '价格面议',
-            areaText: item.area_mu ? item.area_mu + '亩' : '-',
+            priceText: app.formatAssetPrice(item.price_year, item.price_unit, item.price_total),
+            areaText: app.formatAssetArea(item.area_mu, item.area_unit),
             locationText: [item.city, item.district].filter(Boolean).join('·') || item.province || '全国',
             badge: this.getBadge(item),
             transferLabel: this.getTransferLabel(item.transfer_type),

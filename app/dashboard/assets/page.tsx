@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 
 interface Asset {
   id: number; title: string; province: string | null; area_mu: number | null;
@@ -139,8 +140,7 @@ export default function MyAssetsPage() {
                   )}
                   <td className="px-4 py-3 text-gray-500">{asset.province || '-'}</td>
                   <td className="px-4 py-3 text-gray-500 text-xs">
-                    {asset.area_mu ? `${asset.area_mu}亩` : '-'}
-                    {asset.price_year ? ` / ${asset.price_year}万/年` : ''}
+                    {[formatAssetArea(asset.area_mu, (asset as any).area_unit), formatAssetPrice(asset.price_year, (asset as any).price_unit, (asset as any).price_total)].filter(Boolean).join(' / ')}
                   </td>
                   <td className="px-4 py-3 text-gray-500">{asset.views.toLocaleString()}</td>
                   <td className="px-4 py-3">

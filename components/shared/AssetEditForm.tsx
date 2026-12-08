@@ -3,6 +3,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { compressImage, generateThumbnail, formatFileSize } from '@/lib/image-compress';
 import RichTextEditor from '@/components/shared/RichTextEditor';
+import {
+  ASSET_TYPES, AREA_UNITS, PRICE_UNITS, getDefaultUnits,
+  INFRA_ITEMS, INFRA_STATUSES, LEGACY_INFRA_KEY_MAP,
+} from '@/lib/asset-config';
 
 /* ─── Types ─── */
 
@@ -15,7 +19,9 @@ export interface Asset {
   district: string;
   address: string;
   area_mu: number | string;
+  area_unit: string;
   price_year: number | string;
+  price_unit: string;
   price_total: number | string;
   lease_years: number | string;
   asset_type: string;
@@ -48,19 +54,7 @@ export interface AssetEditFormProps {
 
 /* ─── Constants ─── */
 
-const ASSET_TYPES = [
-  { value: '宅基地', icon: '🏠' },
-  { value: '林地', icon: '🌲' },
-  { value: '茶园', icon: '🍵' },
-  { value: '古宅', icon: '🏘️' },
-  { value: '厂房', icon: '🏭' },
-  { value: '商铺', icon: '🏪' },
-  { value: '林盘', icon: '🌿' },
-  { value: '古村落', icon: '🏚️' },
-  { value: '民宿群', icon: '🏡' },
-  { value: '果园', icon: '🍊' },
-  { value: '种植', icon: '🌾' },
-];
+// ASSET_TYPES / INFRA_ITEMS / INFRA_STATUSES 统一从 @/lib/asset-config 导入
 
 const TRANSPORT_OPTIONS: Record<string, { icon: string; label: string; options: string[] }> = {
   highway: { icon: '🚗', label: '距高速出口', options: ['15分钟内', '30分钟内', '60分钟内', '60分钟以上'] },
@@ -84,15 +78,8 @@ const TRANSFER_OPTIONS = [
   { key: 'equity', label: '入股', desc: '以土地入股分红', color: 'bg-red-100 text-red-700 border-red-300' },
 ];
 
-const DEFAULT_INFRA = [
-  { key: 'electricity', icon: '⚡', label: '通电',     enabled: true, status: '已通' },
-  { key: 'water',       icon: '💧', label: '自来水',   enabled: true, status: '已通' },
-  { key: 'network',     icon: '📶', label: '网络',     enabled: true, status: '5G覆盖' },
-  { key: 'sewage',      icon: '🚽', label: '污水化粪池', enabled: true, status: '已建' },
-  { key: 'gas',         icon: '🔥', label: '天燃气',   enabled: true, status: '已通' },
-  { key: 'road',        icon: '🛣️', label: '自建路',   enabled: true, status: '已硬化' },
-  { key: 'far',         icon: '🏗️', label: '容积率',   enabled: true, status: '≤1.5' },
-];
+// 基建配套：每项三态（已通/未通/无法开通），status 为空表示未填报（不入库）
+const buildInfraItems = () => INFRA_ITEMS.map((d) => ({ ...d, status: '' }));
 
 const DEFAULT_ENV = [
   { key: 'comfort',       icon: '🌡️', label: '舒适度',   enabled: true, value: '±1级' },
@@ -126,10 +113,12 @@ export default function AssetEditForm({
     district: '',
     address: '',
     area_mu: '',
+    area_unit: getDefaultUnits(ASSET_TYPES[0].value).area_unit,
     price_year: '',
+    price_unit: getDefaultUnits(ASSET_TYPES[0].value).price_unit,
     price_total: '',
     lease_years: '20',
-    asset_type: '宅基地',
+    asset_type: ASSET_TYPES[0].value,
     certification: 'uncertified',
     transfer_type: 'lease',
     contact_name: '',
@@ -150,9 +139,7 @@ export default function AssetEditForm({
     ownership_type: '', cert_type: '',
   });
 
-  const [infraItems, setInfraItems] = useState(() =>
-    DEFAULT_INFRA.map((d) => ({ ...d }))
-  );
+  const [infraItems, setInfraItems] = useState(() => buildInfraItems());
   const [envItems, setEnvItems] = useState(() =>
     DEFAULT_ENV.map((d) => ({ ...d }))
   );
@@ -211,10 +198,12 @@ export default function AssetEditForm({
       district: initialData.district || '',
       address: initialData.address || '',
       area_mu: initialData.area_mu?.toString() || '',
+      area_unit: initialData.area_unit || getDefaultUnits(initialData.asset_type).area_unit,
       price_year: initialData.price_year?.toString() || '',
+      price_unit: initialData.price_unit || getDefaultUnits(initialData.asset_type).price_unit,
       price_total: initialData.price_total?.toString() || '',
       lease_years: initialData.lease_years?.toString() || '20',
-      asset_type: initialData.asset_type || '宅基地',
+      asset_type: initialData.asset_type || ASSET_TYPES[0].value,
       certification: initialData.certification || 'uncertified',
       transfer_type: initialData.transfer_type || 'lease',
       contact_name: initialData.contact_name || '',
@@ -236,12 +225,23 @@ export default function AssetEditForm({
       if (initialData.infra_details) {
         const parsed = typeof initialData.infra_details === 'string' ? JSON.parse(initialData.infra_details) : initialData.infra_details;
         if (parsed.infra && Array.isArray(parsed.infra)) {
-          setInfraItems(
-            DEFAULT_INFRA.map((d) => {
-              const found = parsed.infra.find((x: any) => x.key === d.key);
-              return found ? { ...d, enabled: true, status: found.status || d.status } : { ...d, enabled: false };
-            })
-          );
+          const map = new Map<string, any>();
+          parsed.infra.forEach((x: any) => {
+            const k = LEGACY_INFRA_KEY_MAP[x.key] || x.key;
+            map.set(k, x);
+          });
+          const items = buildInfraItems().map((d) => {
+            const found = map.get(d.key);
+            return found ? { ...d, status: found.status || '' } : d;
+          });
+          // 旧数据中未匹配的项（如容积率等）原样保留，避免丢失
+          for (const x of parsed.infra) {
+            const k = LEGACY_INFRA_KEY_MAP[x.key] || x.key;
+            if (!INFRA_ITEMS.some((d) => d.key === k)) {
+              items.push({ key: x.key, icon: x.icon || '📌', label: x.label || x.key, status: x.status || '' });
+            }
+          }
+          setInfraItems(items);
         }
         if (parsed.env && Array.isArray(parsed.env)) {
           setEnvItems(
@@ -280,6 +280,15 @@ export default function AssetEditForm({
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  // 切换资产类型时，按类别自动匹配面积/价格单位（可手动再改）
+  const handleTypeChange = (
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const t = e.target.value;
+    const d = getDefaultUnits(t);
+    setFormData((prev) => ({ ...prev, asset_type: t, area_unit: d.area_unit, price_unit: d.price_unit }));
   };
 
   // GPS location：走后端反查（腾讯地图优先，带缓存），自动补全省市区+详细地址
@@ -468,7 +477,7 @@ export default function AssetEditForm({
         invest_share_price: formData.invest_share_price || undefined,
         invest_min_shares: formData.invest_min_shares || '1',
         infra_details: JSON.stringify({
-          infra: infraItems.filter((i) => i.enabled),
+          infra: infraItems.filter((i) => i.status),
           env: envItems.filter((e) => e.enabled),
         }),
         transport_info: Object.values(transport).some((v) => v) ? transport : undefined,
@@ -525,7 +534,7 @@ export default function AssetEditForm({
             <select
               name="asset_type"
               value={formData.asset_type}
-              onChange={handleChange}
+              onChange={handleTypeChange}
               className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
             >
               {ASSET_TYPES.map((t) => (
@@ -646,45 +655,70 @@ export default function AssetEditForm({
       <div className="bg-white rounded-xl border border-gray-100 p-6 space-y-4">
         <h3 className="font-bold text-gray-800 border-b pb-2">💰 价格信息</h3>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">面积 (亩) *</label>
-            <input
-              type="number"
-              step="0.01"
-              name="area_mu"
-              value={formData.area_mu}
-              onChange={handleChange}
-              required
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
-            />
+            <label className="block text-sm font-medium text-gray-700 mb-1">面积 *</label>
+            <div className="flex gap-2">
+              <input
+                type="number"
+                step="0.01"
+                name="area_mu"
+                value={formData.area_mu}
+                onChange={handleChange}
+                required
+                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
+                placeholder="数值"
+              />
+              <select
+                name="area_unit"
+                value={formData.area_unit}
+                onChange={handleChange}
+                className="w-24 px-2 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green bg-white"
+              >
+                {AREA_UNITS.map((u) => (
+                  <option key={u} value={u}>{u}</option>
+                ))}
+              </select>
+            </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">年租金 (万)</label>
-            <input
-              type="number"
-              step="0.1"
-              name="price_year"
-              value={formData.price_year}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
-              placeholder="选填"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">总价 (万)</label>
-            <input
-              type="number"
-              step="0.1"
-              name="price_total"
-              value={formData.price_total}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
-              placeholder="选填"
-            />
+            <label className="block text-sm font-medium text-gray-700 mb-1">价格</label>
+            <div className="flex gap-2">
+              <input
+                type="number"
+                step="0.01"
+                name="price_year"
+                value={formData.price_year}
+                onChange={handleChange}
+                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
+                placeholder="选填"
+              />
+              <select
+                name="price_unit"
+                value={formData.price_unit}
+                onChange={handleChange}
+                className="w-32 px-2 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green bg-white"
+              >
+                {PRICE_UNITS.map((u) => (
+                  <option key={u} value={u}>{u}</option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
-        <p className="text-xs text-gray-400">年租金和总价至少填一项，留空则显示「价格面议」</p>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">总价 (万)</label>
+          <input
+            type="number"
+            step="0.1"
+            name="price_total"
+            value={formData.price_total}
+            onChange={handleChange}
+            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
+            placeholder="选填，留空为面议"
+          />
+        </div>
+        <p className="text-xs text-gray-400">面积/价格单位按资产类型自动匹配，可手动切换；价格和总价至少填一项，留空则显示「价格面议」</p>
       </div>
 
       {/* ═══ 4. 参投设置 ═══ */}
@@ -713,10 +747,12 @@ export default function AssetEditForm({
                   const shares = e.target.value;
                   const py = parseFloat(formData.price_year);
                   const s = parseInt(shares);
+                  // 仅当价格单位为「万元/年」时自动按总价均摊单价（其他单位不可直接均分）
+                  const canAuto = formData.price_unit === '万元/年';
                   setFormData((prev) => ({
                     ...prev,
                     invest_total_shares: shares,
-                    invest_share_price: py > 0 && s > 0 ? (py / s).toFixed(2) : prev.invest_share_price,
+                    invest_share_price: canAuto && py > 0 && s > 0 ? (py / s).toFixed(2) : prev.invest_share_price,
                   }));
                 }}
                 className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg outline-none focus:border-brand-green"
@@ -865,47 +901,37 @@ export default function AssetEditForm({
       {/* ═══ 7. 基建配套 ═══ */}
       <div className="bg-white rounded-xl border border-gray-100 p-6 space-y-4">
         <h3 className="font-bold text-gray-800 border-b pb-2">⚡ 基础设施配套</h3>
-        <p className="text-xs text-gray-400 -mt-2">默认全选，取消勾选表示该项不适用</p>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <p className="text-xs text-gray-400 -mt-2">为每项选择状态：已通 / 未通 / 无法开通；不选表示未填报</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {infraItems.map((item, i) => (
-            <label
-              key={item.key}
-              className={`flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-colors ${
-                item.enabled ? 'border-brand-green/30 bg-brand-green/5' : 'border-gray-200 bg-gray-50 opacity-60'
-              }`}
-            >
-              <input
-                type="checkbox"
-                checked={item.enabled}
-                onChange={() => {
-                  setInfraItems((prev) => {
-                    const arr = [...prev];
-                    arr[i] = { ...arr[i], enabled: !arr[i].enabled };
-                    return arr;
-                  });
-                }}
-                className="w-4 h-4 rounded border-gray-300 text-brand-green focus:ring-brand-green"
-              />
-              <span className="text-lg">{item.icon}</span>
-              <div className="flex-1">
+            <div key={item.key} className="p-3 rounded-lg border border-gray-200">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-lg">{item.icon}</span>
                 <span className="text-sm font-medium text-gray-700">{item.label}</span>
-                {item.enabled && (
-                  <input
-                    type="text"
-                    value={item.status}
-                    onChange={(e) => {
+              </div>
+              <div className="flex gap-1">
+                {INFRA_STATUSES.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => {
                       setInfraItems((prev) => {
                         const arr = [...prev];
-                        arr[i] = { ...arr[i], status: e.target.value };
+                        arr[i] = { ...arr[i], status: arr[i].status === s ? '' : s };
                         return arr;
                       });
                     }}
-                    className="block w-full text-xs text-gray-500 border-b border-dashed border-gray-300 bg-transparent outline-none mt-0.5"
-                    placeholder="状态"
-                  />
-                )}
+                    className={`flex-1 py-1 text-xs rounded border transition-colors ${
+                      item.status === s
+                        ? 'bg-brand-green text-white border-brand-green'
+                        : 'bg-gray-50 text-gray-600 border-gray-200 hover:border-brand-green/40'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
               </div>
-            </label>
+            </div>
           ))}
         </div>
       </div>

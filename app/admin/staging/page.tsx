@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 
 interface StagingItem {
   id: number;
@@ -217,8 +218,8 @@ export default function AdminStagingPage() {
             <div className="flex-1 overflow-auto space-y-3 text-sm bg-gray-50 rounded-lg p-3 border border-gray-100">
               <div className="flex"><span className="text-gray-500 w-16 flex-shrink-0">标题:</span> <span className="font-medium text-gray-900">{parsedData.title || '-'}</span></div>
               <div className="flex"><span className="text-gray-500 w-16 flex-shrink-0">区域:</span> <span>{[parsedData.province, parsedData.city].filter(Boolean).join(' ') || '-'}</span></div>
-              <div className="flex"><span className="text-gray-500 w-16 flex-shrink-0">面积:</span> <span>{parsedData.area_mu ? `${parsedData.area_mu} 亩` : '-'}</span></div>
-              <div className="flex"><span className="text-gray-500 w-16 flex-shrink-0">价格:</span> <span>{parsedData.price_year ? `${parsedData.price_year} 万/年` : parsedData.price_total ? `${parsedData.price_total} 万` : '-'}</span></div>
+              <div className="flex"><span className="text-gray-500 w-16 flex-shrink-0">面积:</span> <span>{formatAssetArea(parsedData.area_mu, parsedData.area_unit) || '-'}</span></div>
+              <div className="flex"><span className="text-gray-500 w-16 flex-shrink-0">价格:</span> <span>{formatAssetPrice(parsedData.price_year, parsedData.price_unit, parsedData.price_total)}</span></div>
               <div className="pt-2 border-t border-gray-200">
                 <span className="text-gray-500 text-xs">图片预览:</span>
                 <div className="flex flex-wrap gap-2 mt-1">

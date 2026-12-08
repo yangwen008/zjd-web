@@ -34,7 +34,7 @@ export async function POST() {
     const regionMap: Record<string, { province: string; city: string; specialties: string }> = {
       '浙江安吉': { province: '浙江省', city: '湖州市', specialties: '["宅基地","茶园","民宿改造"]' },
       '四川都江堰': { province: '四川省', city: '成都市', specialties: '["林地","茶园","康养项目"]' },
-      '云南大理': { province: '云南省', city: '大理州', specialties: '["古宅","民宿改造","文旅项目"]' },
+      '云南大理': { province: '云南省', city: '大理州', specialties: '["农房","民宿改造","文旅项目"]' },
       '丽水缙云': { province: '浙江省', city: '丽水市', specialties: '["宅基地","石头房","景区民宿"]' },
       '桂林阳朔': { province: '广西壮族自治区', city: '桂林市', specialties: '["宅基地","院落","法规咨询"]' },
     };
@@ -59,7 +59,7 @@ export async function POST() {
         { name: '孙秀兰', region: '贵州黔东南', province: '贵州省', city: '黔东南州', bio: '苗寨侗寨古村落保护与开发顾问', specialties: '["古村落","民族建筑","文旅项目"]', rating: 'bronze', show_count: 35, good_rate: 96 },
         { name: '钱大海', region: '广西北海', province: '广西壮族自治区', city: '北海市', bio: '北海银滩周边海景资产经纪人', specialties: '["海景资产","避寒地产","宅基地"]', rating: 'bronze', show_count: 42, good_rate: 91 },
         { name: '吴美玲', region: '湖北恩施', province: '湖北省', city: '恩施州', bio: '恩施利川苏马荡避暑地产专家', specialties: '["避暑地产","山居","民宿改造"]', rating: 'silver', show_count: 67, good_rate: 95 },
-        { name: '郑伟', region: '云南丽江', province: '云南省', city: '丽江市', bio: '丽江古城纳西族老宅流转顾问', specialties: '["古宅","民宿改造","文旅项目"]', rating: 'gold', show_count: 110, good_rate: 98 },
+        { name: '郑伟', region: '云南丽江', province: '云南省', city: '丽江市', bio: '丽江古城纳西族老宅流转顾问', specialties: '["农房","民宿改造","文旅项目"]', rating: 'gold', show_count: 110, good_rate: 98 },
         { name: '林芳', region: '福建土楼', province: '福建省', city: '龙岩市', bio: '福建土楼周边客家古村落保护开发', specialties: '["古村落","客家建筑","文旅项目"]', rating: 'bronze', show_count: 28, good_rate: 92 },
       ];
 

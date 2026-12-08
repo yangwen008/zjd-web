@@ -69,7 +69,7 @@ Page({
         const newAssets = res.data.map(item => ({
           ...item,
           firstImage: app.getFirstImage(item.images),
-          priceText: item.price_year ? '¥' + item.price_year + '万/年起' : '价格面议',
+          priceText: app.formatAssetPrice(item.price_year, item.price_unit, item.price_total),
           badge: this.getBadge(item)
         }))
         const all = reset ? newAssets : this.data.assets.concat(newAssets)

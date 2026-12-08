@@ -80,9 +80,11 @@ export class AIClient {
 要求提取的字段：
 - title: 资产标题
 - location: 完整地址
-- area_mu: 面积(亩)，数字
-- price_year: 年租金(万)，数字
-- asset_type: 资产类型(宅基地/林地/茶园/厂房/古宅等)
+- area_mu: 面积数值，数字（单位由 area_unit 决定：亩/m²）
+- area_unit: 面积单位（亩 或 m²）
+- price_year: 价格数值，数字（单位由 price_unit 决定）
+- price_unit: 价格单位（万元/年、元/亩/年、元/m²/年、元/年）
+- asset_type: 资产类型（耕地/林地/果园/荒山/养殖用地/水域/林盘/农房/厂房/商铺/商业/集体建设用地/国有建设用地/古村落/民宿群）
 - description: 资产描述(50字以内)
 - contact_hint: 联系方式提示
 

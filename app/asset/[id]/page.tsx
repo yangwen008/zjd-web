@@ -3,6 +3,7 @@ export const revalidate = 60; // 1分钟缓存
 
 import type { Metadata } from 'next';
 import { getAssetById, getAssets, getHomepageConfig, incrementViews, getProfessionalsForAsset, type Professional } from '@/lib/data';
+import { formatAssetArea, formatAssetPrice } from '@/lib/asset-config';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import MediaGallery from './media-gallery';
@@ -11,6 +12,15 @@ import BookingButton from '@/components/shared/BookingButton';
 import ShareButton from '@/components/shared/ShareButton';
 import InvestCard from '@/components/shared/InvestCard';
 import FavoriteButton from '@/components/shared/FavoriteButton';
+import AssetDistance from '@/components/shared/AssetDistance';
+
+function shareSummary(asset: any): string {
+  const area = formatAssetArea(asset?.area_mu, asset?.area_unit);
+  const price = formatAssetPrice(asset?.price_year, asset?.price_unit, asset?.price_total);
+  const lease = asset?.lease_years ? `${asset.lease_years}年` : '';
+  const parts = [asset?.province, asset?.city].filter(Boolean);
+  return [parts.join('·'), area, lease, price].filter(Boolean).join(' · ');
+}
 
 // 动态 OG 元数据 - 微信分享抓取用
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -37,9 +47,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     } catch {}
   }
 
-  const desc = asset.description
-    ? asset.description.replace(/<[^>]*>/g, '').substring(0, 100)
-    : `${asset.province || ''}·${asset.city || ''} ${asset.area_mu || ''}亩 ${asset.price_year ? asset.price_year + '万/年' : '面议'}`;
+  const baseDesc = asset.description
+    ? asset.description.replace(/<[^>]*>/g, '').substring(0, 60)
+    : '';
+  const summary = shareSummary(asset);
+  const desc = [baseDesc, summary].filter(Boolean).join(' | ') || asset.title;
 
   return {
     title: `${asset.title} - z.zjd.cn`,
@@ -155,6 +167,11 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
     }
   }
 
+  const areaText = formatAssetArea(asset.area_mu, (asset as any).area_unit);
+  const priceText = formatAssetPrice(asset.price_year, (asset as any).price_unit, asset.price_total);
+  const leaseText = asset.lease_years ? `${asset.lease_years}年` : '';
+  const summaryText = shareSummary(asset);
+
   // JSON-LD 结构化数据
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -169,8 +186,8 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
       addressRegion: asset.province || '',
       streetAddress: asset.address || '',
     },
-    ...(asset.area_mu ? { floorSize: { '@type': 'QuantitativeValue', value: asset.area_mu, unitText: '亩' } } : {}),
-    ...(asset.price_year ? { price: { '@type': 'MonetaryAmount', value: asset.price_year, currency: 'CNY', description: '万元/年' } } : {}),
+    ...(asset.area_mu ? { floorSize: { '@type': 'QuantitativeValue', value: asset.area_mu, unitText: (asset as any).area_unit || '亩' } } : {}),
+    ...(asset.price_year ? { price: { '@type': 'MonetaryAmount', value: asset.price_year, currency: 'CNY', description: (asset as any).price_unit || '万元/年' } } : {}),
     offers: {
       '@type': 'Offer',
       price: asset.price_year || 0,
@@ -236,19 +253,23 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
                 )}
               </div>
 
-              {/* Key metrics */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {/* Key metrics：类型 / 价格 / 面积 / 年限 / 距离 */}
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 {[
-                  { label: '每年首付流转价', value: asset.price_year ? `¥${asset.price_year}万/年` : '价格面议', color: 'text-brand-green' },
-                  { label: '最长流转期限', value: asset.lease_years ? `${asset.lease_years}年` : '面议', color: 'text-gray-900' },
-                  { label: '地块面积', value: asset.area_mu ? `${asset.area_mu} 亩` : '-', color: 'text-gray-900' },
-                  { label: '浏览量', value: asset.views.toLocaleString(), color: 'text-gray-500' },
+                  { label: '资产类型', value: asset.asset_type || '-', color: 'text-gray-900' },
+                  { label: '价格', value: priceText, color: 'text-brand-green' },
+                  { label: '面积', value: areaText || '-', color: 'text-gray-900' },
+                  { label: '流转期限', value: leaseText || '面议', color: 'text-gray-900' },
                 ].map((m) => (
                   <div key={m.label} className="bg-gray-50 rounded-xl p-4 text-center">
                     <div className="text-xs text-gray-400 mb-1">{m.label}</div>
                     <div className={`text-lg font-bold ${m.color}`}>{m.value}</div>
                   </div>
                 ))}
+                <div className="bg-gray-50 rounded-xl p-4 text-center">
+                  <div className="text-xs text-gray-400 mb-1">距您</div>
+                  <AssetDistance lat={asset.gps_lat} lng={asset.gps_lng} />
+                </div>
               </div>
 
               {/* 权证信息 */}
@@ -372,10 +393,10 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
                 soldShares={asset.invest_sold_shares || 0}
               />
 
-              {/* 一键分享 */}
+              {/* 一键分享：标题 + 面积 + 年限 + 价格 + 图片 */}
               <ShareButton
                 title={asset.title}
-                text={`${asset.province || ''}·${asset.city || ''} ${asset.area_mu || ''}亩 ${asset.price_year ? asset.price_year + '万/年' : '面议'}`}
+                text={summaryText}
                 url={`https://z.zjd.cn/asset/${asset.id}`}
               />
 
@@ -461,7 +482,12 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
                         <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center text-lg">🏘️</div>
                         <div>
                           <div className="text-sm font-medium text-gray-700">{s.title}</div>
-                          <div className="text-xs text-gray-400">{s.area_mu ? `${s.area_mu}亩` : ''} {s.price_year ? `¥${s.price_year}万/年` : ''}</div>
+                          <div className="text-xs text-gray-400">
+                            {[
+                              formatAssetArea((s as any).area_mu, (s as any).area_unit),
+                              formatAssetPrice((s as any).price_year, (s as any).price_unit, (s as any).price_total),
+                            ].filter(Boolean).join(' · ')}
+                          </div>
                         </div>
                       </a>
                     ))}

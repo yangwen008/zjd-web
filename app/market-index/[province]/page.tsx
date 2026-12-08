@@ -7,6 +7,7 @@ import AssetCard from '@/components/shared/AssetCard';
 import JsonLd from '@/components/seo/JsonLd';
 import { getMarketDataByProvince, getAssetsByProvince, getHomepageConfig, getProvinceEmoji } from '@/lib/data';
 import { buildPageMetadata, breadcrumbSchema } from '@/lib/seo';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 
 export async function generateMetadata({ params }: { params: Promise<{ province: string }> }): Promise<Metadata> {
   const { province } = await params;
@@ -30,11 +31,6 @@ const GRADIENTS = [
   'from-lime-800 to-lime-600',
   'from-stone-800 to-stone-600',
 ];
-
-function formatPrice(price: number | null): string {
-  if (!price) return '价格面议';
-  return `¥${price}万/年起`;
-}
 
 function getChangeStyle(pct: number): string {
   if (pct > 0) return 'text-green-500';
@@ -167,7 +163,7 @@ export default async function ProvinceMarketPage({ params }: { params: Promise<{
                   title={asset.title}
                   subtitle={asset.location || asset.asset_type || ''}
                   views={asset.views}
-                  price={formatPrice(asset.price_year)}
+                  price={formatAssetPrice(asset.price_year, (asset as any).price_unit, asset.price_total)}
                   gradient={GRADIENTS[i % GRADIENTS.length]}
                   href={`/asset/${asset.id}`}
                 />

@@ -8,6 +8,7 @@ import { getPublisherProfile, getPublisherAssets, getPublisherAssetCount, getBul
 import Pagination from '@/components/shared/Pagination';
 import JsonLd from '@/components/seo/JsonLd';
 import { buildPageMetadata, breadcrumbSchema, SITE_URL } from '@/lib/seo';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 
 const ROLE_LABELS: Record<string, string> = {
   user: '个人用户',
@@ -46,11 +47,6 @@ function getFirstImage(images: string | null): string {
   } catch {
     return 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=600&h=400&fit=crop';
   }
-}
-
-function formatPrice(price: number | null): string {
-  if (!price) return '价格面议';
-  return `¥${price}万/年`;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -239,8 +235,8 @@ export default async function PublisherPage({ params, searchParams }: { params: 
                         <h3 className="font-bold text-gray-900 text-sm mb-1 line-clamp-1">{asset.title}</h3>
                         <p className="text-xs text-gray-400 mb-2">{asset.location || [asset.province, asset.city].filter(Boolean).join(' · ')}</p>
                         <div className="flex items-center justify-between">
-                          <span className="text-sm font-bold text-brand-green">{formatPrice(asset.price_year)}</span>
-                          <span className="text-xs text-gray-400">{asset.area_mu ? `${asset.area_mu}亩` : ''}</span>
+                          <span className="text-sm font-bold text-brand-green">{formatAssetPrice(asset.price_year, (asset as any).price_unit, asset.price_total)}</span>
+                          <span className="text-xs text-gray-400">{formatAssetArea(asset.area_mu, (asset as any).area_unit)}</span>
                         </div>
                       </div>
                     </Link>

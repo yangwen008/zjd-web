@@ -67,14 +67,25 @@
       <text class="section-title">价格信息</text>
       <view class="form-row">
         <view class="form-item half">
-          <text class="form-label">面积（亩）</text>
-          <input class="form-input" type="digit" placeholder="15.6" bindinput="onInput" data-field="area_mu" value="{{form.area_mu}}" />
+          <text class="form-label">面积</text>
+          <view class="input-picker-row">
+            <input class="form-input flex-1" type="digit" placeholder="15.6" bindinput="onInput" data-field="area_mu" value="{{form.area_mu}}" />
+            <picker bindchange="onAreaUnitChange" value="{{areaUnitIndex}}" range="{{areaUnitOptions}}">
+              <view class="picker-unit">{{areaUnitOptions[areaUnitIndex]}}</view>
+            </picker>
+          </view>
         </view>
         <view class="form-item half">
-          <text class="form-label">年租金（万）</text>
-          <input class="form-input" type="digit" placeholder="2.8" bindinput="onInput" data-field="price_year" value="{{form.price_year}}" />
+          <text class="form-label">价格</text>
+          <view class="input-picker-row">
+            <input class="form-input flex-1" type="digit" placeholder="2.8" bindinput="onInput" data-field="price_year" value="{{form.price_year}}" />
+            <picker bindchange="onPriceUnitChange" value="{{priceUnitIndex}}" range="{{priceUnitOptions}}">
+              <view class="picker-unit picker-unit-wide">{{priceUnitOptions[priceUnitIndex]}}</view>
+            </picker>
+          </view>
         </view>
       </view>
+      <text class="form-hint">面积/价格单位按资产类型自动匹配（地类→亩，房类→m²），可点右侧切换</text>
       <view class="form-item">
         <text class="form-label">总价（万，留空为面议）</text>
         <input class="form-input" type="digit" placeholder="面议" bindinput="onInput" data-field="price_total" value="{{form.price_total}}" />
@@ -118,13 +129,14 @@
     <!-- 基建配套 -->
     <view class="form-section">
       <text class="section-title">🏗️ 基建配套</text>
-      <view class="infra-grid">
-        <view class="infra-item {{item.enabled ? 'on' : ''}}" wx:for="{{infraItems}}" wx:key="key" bind:tap="toggleInfra" data-index="{{index}}">
-          <text class="infra-icon">{{item.icon}}</text>
-          <text class="infra-label">{{item.label}}</text>
-          <view class="infra-check {{item.enabled ? 'checked' : ''}}">
-            <text wx:if="{{item.enabled}}">✓</text>
-          </view>
+      <text class="form-hint">每项选择状态：已通 / 未通 / 无法开通；不选表示未填报</text>
+      <view class="infra-status-list">
+        <view class="infra-status-item" wx:for="{{infraItems}}" wx:key="key">
+          <text class="infra-status-icon">{{item.icon}}</text>
+          <text class="infra-status-label">{{item.label}}</text>
+          <picker bindchange="onInfraStatusChange" data-index="{{index}}" value="{{item.statusIndex}}" range="{{infraStatusOptions}}">
+            <view class="infra-status-picker {{item.status ? 'set' : ''}}">{{item.status || '未填报'}}</view>
+          </picker>
         </view>
       </view>
     </view>

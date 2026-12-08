@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 
 interface Fav {
   id: number; asset_id: number; asset_title: string; asset_province: string;
@@ -72,9 +73,7 @@ export default function FavoritesPage() {
                     {fav.asset_title}
                   </Link>
                   <div className="text-xs text-gray-400 mt-1">
-                    {fav.asset_province || '-'}
-                    {fav.area_mu ? ` · ${fav.area_mu}亩` : ''}
-                    {fav.price_year ? ` · ¥${fav.price_year}万/年` : ''}
+                    {[fav.asset_province || '-', formatAssetArea(fav.area_mu, (fav as any).area_unit), formatAssetPrice(fav.price_year, (fav as any).price_unit, (fav as any).price_total)].filter(Boolean).join(' · ')}
                   </div>
                 </div>
                 <button

@@ -41,6 +41,8 @@ export async function POST(request: Request) {
       // 2. 处理可选字段，undefined/空字符串 → null
       const price_year = body.price_year ? parseFloat(body.price_year) : null;
       const price_total = body.price_total ? parseFloat(body.price_total) : null;
+      const area_unit = body.area_unit || '亩';
+      const price_unit = body.price_unit || '万元/年';
       const lease_years = body.lease_years ? parseInt(body.lease_years) : null;
       const gps_lat = body.gps_lat ? parseFloat(body.gps_lat) : null;
       const gps_lng = body.gps_lng ? parseFloat(body.gps_lng) : null;
@@ -85,11 +87,11 @@ export async function POST(request: Request) {
       // 9. 执行插入
       await execute(
         `INSERT INTO assets
-        (title, description, location, province, city, district, address, area_mu, price_year, price_total, lease_years,
+        (title, description, location, province, city, district, address, area_mu, area_unit, price_year, price_unit, price_total, lease_years,
          asset_type, source_type, images, video_url, infra_details, transport_info, cert_info, certification, transfer_type, gps_lat, gps_lng, contact_name, contact_phone,
          invest_enabled, invest_total_shares, invest_share_price, invest_min_shares,
          user_id, asset_code, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', datetime('now'), datetime('now'))`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', datetime('now'), datetime('now'))`,
         body.title,
         body.description || '',
         location,
@@ -98,10 +100,12 @@ export async function POST(request: Request) {
         body.district || '',
         body.address || '',
         parseFloat(body.area_mu),
+        area_unit,
         price_year,
+        price_unit,
         price_total,
         lease_years,
-        body.asset_type || '宅基地',
+        body.asset_type || '耕地',
         sourceType,
         imagesJson,
         video_url,

@@ -5,12 +5,16 @@ Page({
   data: {
     form: {
       title: '', description: '', province: '', city: '', district: '', address: '',
-      area_mu: '', lease_years: '', price_year: '', price_total: '',
+      area_mu: '', area_unit: '亩', lease_years: '', price_year: '', price_unit: '万元/年', price_total: '',
       contact_name: '', contact_phone: '', asset_type: '',
       certification: 'uncertified'
     },
-    typeOptions: ['林地', '茶园', '古宅', '种植', '集体建设用地', '国有建设用地', '集体经营性建设用地', '养殖用地', '荒山', '水域', '厂房', '宅基地'],
+    typeOptions: app.assetConfig.ASSET_TYPES.map(t => t.value),
     typeIndex: -1,
+    areaUnitOptions: app.assetConfig.AREA_UNITS,
+    areaUnitIndex: 0,
+    priceUnitOptions: app.assetConfig.PRICE_UNITS,
+    priceUnitIndex: 0,
 
     // 流转方式
     transferOptions: [
@@ -43,15 +47,9 @@ Page({
       { key: 'metro', icon: '🚇', label: '地铁', options: ['有站点', '规划中', '无地铁'], valueIndex: -1 }
     ],
 
-    // 基建配套
-    infraItems: [
-      { key: 'electricity', icon: '⚡', label: '通电', enabled: true },
-      { key: 'water', icon: '💧', label: '自来水', enabled: true },
-      { key: 'network', icon: '📶', label: '网络', enabled: true },
-      { key: 'sewage', icon: '🚽', label: '污水化粪池', enabled: false },
-      { key: 'gas', icon: '🔥', label: '天燃气', enabled: false },
-      { key: 'road', icon: '🛣️', label: '自建路', enabled: false }
-    ],
+    // 基建配套：每项三态（已通/未通/无法开通），statusIndex=-1 表示未填报
+    infraStatusOptions: app.assetConfig.INFRA_STATUSES,
+    infraItems: app.assetConfig.INFRA_ITEMS.map(i => ({ ...i, status: '', statusIndex: -1 })),
 
     // 环境指标
     envItems: [
@@ -94,7 +92,27 @@ Page({
   },
 
   onTypeChange(e) {
-    this.setData({ typeIndex: e.detail.value, 'form.asset_type': this.data.typeOptions[e.detail.value] })
+    const idx = Number(e.detail.value)
+    const type = this.data.typeOptions[idx]
+    const d = app.getDefaultUnits(type)
+    this.setData({
+      typeIndex: idx,
+      'form.asset_type': type,
+      'form.area_unit': d.area_unit,
+      'form.price_unit': d.price_unit,
+      areaUnitIndex: Math.max(0, app.assetConfig.AREA_UNITS.indexOf(d.area_unit)),
+      priceUnitIndex: Math.max(0, app.assetConfig.PRICE_UNITS.indexOf(d.price_unit))
+    })
+  },
+
+  onAreaUnitChange(e) {
+    const idx = Number(e.detail.value)
+    this.setData({ areaUnitIndex: idx, 'form.area_unit': this.data.areaUnitOptions[idx] })
+  },
+
+  onPriceUnitChange(e) {
+    const idx = Number(e.detail.value)
+    this.setData({ priceUnitIndex: idx, 'form.price_unit': this.data.priceUnitOptions[idx] })
   },
 
   onTransferChange(e) {
@@ -123,10 +141,11 @@ Page({
     this.setData({ transportFields: fields })
   },
 
-  toggleInfra(e) {
-    const idx = e.currentTarget.dataset.index
+  onInfraStatusChange(e) {
+    const idx = Number(e.currentTarget.dataset.index)
+    const val = Number(e.detail.value)
     const items = this.data.infraItems.slice()
-    items[idx].enabled = !items[idx].enabled
+    items[idx] = { ...items[idx], statusIndex: val, status: this.data.infraStatusOptions[val] }
     this.setData({ infraItems: items })
   },
 
@@ -318,7 +337,7 @@ Page({
       })
 
       // 组装基建/环境信息（带 icon，与 H5 AssetEditForm 格式对齐）
-      const infra = infraItems.filter(i => i.enabled).map(i => ({ key: i.key, icon: i.icon, label: i.label, status: '已通' }))
+      const infra = infraItems.filter(i => i.status).map(i => ({ key: i.key, icon: i.icon, label: i.label, status: i.status }))
       const env = envItems.filter(i => i.enabled).map(i => ({ key: i.key, icon: i.icon, label: i.label, value: '达标' }))
 
       // 组装权证信息

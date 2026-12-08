@@ -70,9 +70,9 @@ Page({
         assets: (assets || []).map(asset => ({
           ...asset,
           firstImage: app.getFirstImage(asset.images),
-          priceText: asset.price_year ? '¥' + asset.price_year + '万/年' : '价格面议',
+          priceText: app.formatAssetPrice(asset.price_year, asset.price_unit, asset.price_total),
           locationText: asset.location || [asset.province, asset.city].filter(Boolean).join(' · '),
-          areaText: asset.area_mu ? asset.area_mu + '亩' : '',
+          areaText: app.formatAssetArea(asset.area_mu, asset.area_unit),
           viewsText: (asset.views || 0) + ' 浏览'
         })),
         bulkProjects: (bulkProjects || []).map(project => ({

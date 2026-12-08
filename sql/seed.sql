@@ -166,18 +166,23 @@ INSERT OR IGNORE INTO regions (code, name, level, parent_code, path, province, c
   -- 福建省城市
   ('350800', '龙岩市', 'city', '350000', 'CN/FJ/LY/', '福建省', NULL, NULL, 25.08, 117.02, 1);
 
--- 8. 资产类型
+-- 8. 资产类型（与 lib/asset-config.ts 对齐；存量迁移见 sql/asset-units-and-types-migration.sql）
 INSERT OR IGNORE INTO asset_types (name, icon, description, sort_order) VALUES
-  ('宅基地', '🏠', '农村宅基地使用权流转', 1),
+  ('耕地', '🌾', '耕地承包经营权流转', 1),
   ('林地', '🌲', '林地承包经营权流转', 2),
-  ('茶园', '🍵', '茶园经营权流转', 3),
-  ('古宅', '🏘️', '传统古建筑保护性流转', 4),
-  ('厂房', '🏭', '集体建设用地厂房流转', 5),
-  ('商铺', '🏪', '沿街商铺经营权流转', 6),
+  ('果园', '🍊', '果园经营权流转', 3),
+  ('荒山', '⛰️', '荒山荒地流转', 4),
+  ('养殖用地', '🐟', '养殖用地经营权流转', 5),
+  ('水域', '🌊', '水域经营权流转', 6),
   ('林盘', '🌿', '川西林盘保护性开发', 7),
-  ('古村落', '🏚️', '整村保护性开发流转', 8),
-  ('民宿群', '🏡', '已建成民宿群整体流转', 9),
-  ('种植', '🌾', '种植用地经营权流转', 10);
+  ('农房', '🏘️', '农村闲置农房使用权流转', 8),
+  ('厂房', '🏭', '集体建设用地厂房流转', 9),
+  ('商铺', '🏪', '沿街商铺经营权流转', 10),
+  ('商业', '🏬', '商业用地经营权流转', 11),
+  ('集体建设用地', '🏗️', '集体建设用地使用权流转', 12),
+  ('国有建设用地', '🏛️', '国有建设用地使用权流转', 13),
+  ('古村落', '🏚️', '整村保护性开发流转', 14),
+  ('民宿群', '🏡', '已建成民宿群整体流转', 15);
 
 -- 9. 大宗路演项目
 INSERT OR IGNORE INTO bulk_projects (title, code, description, location, province, city, district, area_mu, area_sqm, price_start, yield_rate, lease_years, certification, planning_use, images, gps_lat, gps_lng, contact_phone, contact_name, views, status, featured, user_id) VALUES

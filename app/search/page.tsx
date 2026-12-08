@@ -27,17 +27,13 @@ const GRADIENTS = [
 ];
 
 import { getFirstImage } from '@/lib/image-compress';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 
 const SOURCE_BADGES: Record<string, string> = {
   official: '官方',
   village: '村委',
   ugc: '个人',
 };
-
-function formatPrice(price: number | null): string {
-  if (!price) return '价格面议';
-  return `¥${price}万/年起`;
-}
 
 export default function SearchPage() {
   const [source, setSource] = useState('');
@@ -194,7 +190,7 @@ export default function SearchPage() {
                     title={asset.title}
                     subtitle={asset.location || asset.asset_type || ''}
                     views={asset.views}
-                    price={formatPrice(asset.price_year)}
+                    price={formatAssetPrice(asset.price_year, (asset as any).price_unit, (asset as any).price_total)}
                     gradient={GRADIENTS[i % GRADIENTS.length]}
                     imageUrl={getFirstImage(asset.images)}
                     badge={(asset as any).source_site ? '第三方' : (((asset as any).publisher_role === 'project_publisher') ? '交易所' : SOURCE_BADGES[asset.source_type])}

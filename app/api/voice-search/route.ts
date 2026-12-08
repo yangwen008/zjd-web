@@ -29,10 +29,11 @@ interface RegionRow {
   city: string | null;
 }
 
-// 内置资产类型兜底（asset_types 表为空时使用）
+// 内置资产类型兜底（asset_types 表为空时使用），与 lib/asset-config.ts 对齐
 const BUILTIN_TYPES = [
-  '宅基地', '林地', '耕地', '茶园', '果园', '鱼塘', '厂房', '古宅',
-  '民宿', '仓库', '荒地', '草地', '养殖场', '加工厂', '商铺', '住宅',
+  '耕地', '林地', '果园', '荒山', '养殖用地', '水域', '林盘',
+  '农房', '厂房', '商铺', '商业', '集体建设用地', '国有建设用地',
+  '古村落', '民宿群',
 ];
 
 // 中文数字映射（语音转写中少量出现）
@@ -162,7 +163,7 @@ async function parseText(raw: string): Promise<ParsedQuery> {
 
 function buildReply(pq: ParsedQuery, count: number, rows: Array<{ price_year: number | null; area_mu: number | null }>): string {
   if (count === 0) {
-    return '暂时没找到符合条件的资产，换个说法试试？比如：「四川 茶园 10亩以上 3万以内」';
+    return '暂时没找到符合条件的资产，换个说法试试？比如：「四川 耕地 10亩以上 3万以内」';
   }
 
   const parts: string[] = [];

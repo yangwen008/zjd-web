@@ -24,9 +24,11 @@
     <text class="info-code" wx:if="{{asset.asset_code}}">{{asset.asset_code}}</text>
   </view>
 
-  <!-- 核心指标 -->
+  <!-- 核心指标：类型 / 价格 / 面积 / 流转期 / 距离 -->
   <view class="metrics">
-    <view class="metric-item"><text class="metric-value">{{priceText}}</text><text class="metric-label">年租金</text></view>
+    <view class="metric-item"><text class="metric-value">{{typeText}}</text><text class="metric-label">类型</text></view>
+    <view class="metric-divider"></view>
+    <view class="metric-item"><text class="metric-value">{{priceText}}</text><text class="metric-label">价格</text></view>
     <view class="metric-divider"></view>
     <view class="metric-item"><text class="metric-value">{{areaText}}</text><text class="metric-label">面积</text></view>
     <view class="metric-divider"></view>

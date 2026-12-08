@@ -92,7 +92,7 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   try {
     const body = await request.json() as any;
-    const { id, title, description, province, city, district, address, area_mu, price_year, price_total, lease_years, asset_type, contact_name, contact_phone, images, video_url, status, infra_details, certification, transport_info, cert_info } = body;
+    const { id, title, description, province, city, district, address, area_mu, area_unit, price_year, price_unit, price_total, lease_years, asset_type, contact_name, contact_phone, images, video_url, status, infra_details, certification, transport_info, cert_info } = body;
 
     if (!id) return NextResponse.json({ success: false, error: '缺少资产ID' }, { status: 400 });
 
@@ -112,10 +112,12 @@ export async function PUT(request: Request) {
     if (address !== undefined) { fields.push('address = ?'); args.push(address || ''); }
     fields.push('location = ?'); args.push(location);
     if (area_mu !== undefined) { fields.push('area_mu = ?'); args.push(area_mu ? parseFloat(area_mu) : null); }
+    if (area_unit !== undefined) { fields.push('area_unit = ?'); args.push(area_unit || '亩'); }
     if (price_year !== undefined) { fields.push('price_year = ?'); args.push(price_year ? parseFloat(price_year) : null); }
+    if (price_unit !== undefined) { fields.push('price_unit = ?'); args.push(price_unit || '万元/年'); }
     if (price_total !== undefined) { fields.push('price_total = ?'); args.push(price_total ? parseFloat(price_total) : null); }
     if (lease_years !== undefined) { fields.push('lease_years = ?'); args.push(lease_years ? parseInt(lease_years) : null); }
-    if (asset_type !== undefined) { fields.push('asset_type = ?'); args.push(asset_type || '宅基地'); }
+    if (asset_type !== undefined) { fields.push('asset_type = ?'); args.push(asset_type || '耕地'); }
     if (images !== undefined) { fields.push('images = ?'); args.push(images || '[]'); }
     if (video_url !== undefined) { fields.push('video_url = ?'); args.push(video_url || null); }
     if (contact_name !== undefined) { fields.push('contact_name = ?'); args.push(contact_name || ''); }

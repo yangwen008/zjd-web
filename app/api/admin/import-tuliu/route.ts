@@ -125,7 +125,7 @@ export async function POST(request: Request) {
           item.location || [item.province, item.city, item.district].filter(Boolean).join('/'),
           item.province || null, item.city || null, item.district || null,
           item.area_mu || null, item.price_year || null, item.price_total || null,
-          item.lease_years || null, item.asset_type || '宅基地',
+          item.lease_years || null, item.asset_type || '耕地',
           'official', item.source_url || null, images,
           item.contact_name || null, 'approved', defaultUserId,
         );

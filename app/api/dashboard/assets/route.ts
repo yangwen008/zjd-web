@@ -74,7 +74,8 @@ export async function PUT(request: Request) {
     if (!user) return NextResponse.json({ success: false, error: '未登录' }, { status: 401 });
 
     const body = await request.json() as any;
-    const { id, title, description, province, city, district, address, area_mu, price_year, price_total, lease_years, asset_type, contact_name, contact_phone, images, video_url } = body;
+    const { id, title, description, province, city, district, address, area_mu, area_unit, price_year, price_unit, price_total, lease_years, asset_type, contact_name, contact_phone, images, video_url, infra_details, transport_info, cert_info } = body;
+    const toJson = (v: any) => (v ? (typeof v === 'string' ? v : JSON.stringify(v)) : null);
 
     if (!id) return NextResponse.json({ success: false, error: '缺少资产ID' }, { status: 400 });
 
@@ -89,13 +90,17 @@ export async function PUT(request: Request) {
     await execute(
       `UPDATE assets SET
         title = ?, description = ?, location = ?, province = ?, city = ?, district = ?, address = ?,
-        area_mu = ?, price_year = ?, price_total = ?, lease_years = ?, asset_type = ?,
-        images = ?, video_url = ?, contact_name = ?, contact_phone = ?, status = 'pending', updated_at = datetime('now')
+        area_mu = ?, area_unit = ?, price_year = ?, price_unit = ?, price_total = ?, lease_years = ?, asset_type = ?,
+        images = ?, video_url = ?, contact_name = ?, contact_phone = ?,
+        infra_details = ?, transport_info = ?, cert_info = ?,
+        status = 'pending', updated_at = datetime('now')
        WHERE id = ?`,
       title, description || '', location, province, city || '', district || '', address || '',
-      area_mu ? parseFloat(area_mu) : null, price_year ? parseFloat(price_year) : null,
+      area_mu ? parseFloat(area_mu) : null, area_unit || '亩',
+      price_year ? parseFloat(price_year) : null, price_unit || '万元/年',
       price_total ? parseFloat(price_total) : null, lease_years ? parseInt(lease_years) : null,
-      asset_type || '宅基地', images || '[]', video_url || null, contact_name || '', await encryptPhone(contact_phone || ''), id
+      asset_type || '耕地', images || '[]', video_url || null, contact_name || '', await encryptPhone(contact_phone || ''),
+      toJson(infra_details), toJson(transport_info), toJson(cert_info), id
     );
 
     return NextResponse.json({ success: true, message: '修改成功，需重新审核' });

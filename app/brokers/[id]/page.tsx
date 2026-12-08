@@ -8,6 +8,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import { getBrokerById, getBrokers, getAssets, getHomepageConfig } from '@/lib/data';
 import type { Asset } from '@/lib/data';
 import { buildPageMetadata, breadcrumbSchema } from '@/lib/seo';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -38,11 +39,6 @@ const RATING_STYLES: Record<string, { label: string; className: string }> = {
   silver: { label: '认证合伙人', className: 'bg-gray-100 text-gray-600' },
   bronze: { label: '认证合伙人', className: 'bg-orange-50 text-orange-600' },
 };
-
-function formatPrice(price: number | null): string {
-  if (!price) return '价格面议';
-  return `¥${price}万/年起`;
-}
 
 function getFirstImage(images: string | null): string | undefined {
   if (!images) return undefined;
@@ -167,7 +163,7 @@ export default async function BrokerDetailPage({ params }: { params: Promise<{ i
                     title={asset.title}
                     subtitle={asset.location || asset.asset_type || ''}
                     views={asset.views}
-                    price={formatPrice(asset.price_year)}
+                    price={formatAssetPrice(asset.price_year, (asset as any).price_unit, asset.price_total)}
                     gradient={GRADIENTS[i % GRADIENTS.length]}
                     imageUrl={getFirstImage(asset.images)}
                     href={`/asset/${asset.id}`}

@@ -11,7 +11,7 @@ export async function GET(request: Request) {
 
     const results = await query(
       `SELECT f.id, f.asset_id, f.created_at, a.title as asset_title, a.province as asset_province,
-              a.price_year, a.area_mu, a.images
+              a.price_year, a.price_unit, a.price_total, a.area_mu, a.area_unit, a.images
        FROM user_favorites f
        LEFT JOIN assets a ON f.asset_id = a.id
        WHERE f.user_id = ?

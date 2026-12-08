@@ -108,7 +108,7 @@ Page({
             ...item,
             title: item.title || '未命名资产',
             firstImage: app.getFirstImage(item.images),
-            priceText: item.price_year ? '¥' + item.price_year + '万/年起' : '价格面议',
+            priceText: app.formatAssetPrice(item.price_year, item.price_unit, item.price_total),
             badge: this.getBadge(item),
             distanceText
           }
@@ -124,7 +124,8 @@ Page({
 
   getTitle(type, source) {
     if (type) {
-      const map = { '宅基地': '🏠 宅基地', '林地': '🌾 林地', '厂房': '🏭 厂房', '茶园': '🌿 茶园', '古宅': '🏡 古宅', '种植': '🌱 种植', '集体建设用地': '🏗️ 集体建设用地', '国有建设用地': '🏛️ 国有建设用地', '集体经营性建设用地': '🏭 经营性用地', '养殖用地': '🐟 养殖', '荒山': '⛰️ 荒山', '水域': '🌊 水域' }
+      const map = {}
+      app.assetConfig.ASSET_TYPES.forEach(t => { map[t.value] = t.icon + ' ' + t.value })
       return map[type] || type
     }
     if (source) {
@@ -224,7 +225,7 @@ Page({
               ...item,
               title: item.title || '未命名资产',
               firstImage: app.getFirstImage(item.images),
-              priceText: item.price_year ? '¥' + item.price_year + '万/年起' : '价格面议',
+              priceText: app.formatAssetPrice(item.price_year, item.price_unit, item.price_total),
               badge: this.getBadge(item),
               distanceText
             }
@@ -275,7 +276,7 @@ Page({
     const list = history.map(item => ({
       ...item,
       firstImage: app.getFirstImage(item.images),
-      priceText: item.price_year ? '¥' + item.price_year + '万/年起' : '价格面议',
+      priceText: app.formatAssetPrice(item.price_year, item.price_unit, item.price_total),
       locationText: [item.city, item.district].filter(Boolean).join('·') || item.province || ''
     }))
     this.setData({ historyList: list, loading: false })
@@ -288,7 +289,7 @@ Page({
         const list = res.data.map(item => ({
           ...item,
           firstImage: app.getFirstImage(item.images),
-          priceText: item.price_year ? '¥' + item.price_year + '万/年起' : '价格面议',
+          priceText: app.formatAssetPrice(item.price_year, item.price_unit, item.price_total),
           locationText: item.asset_province || ''
         }))
         this.setData({ favList: list })

@@ -159,12 +159,15 @@ function parseLocation(text) {
 function mapAssetType(landType) {
   if (!landType) return '其他';
   const t = landType.trim();
-  if (t.includes('农房') || t.includes('宅基地')) return '宅基地';
+  if (t.includes('农房') || t.includes('宅基地') || t.includes('古宅') || t.includes('住宅')) return '农房';
+  if (t.includes('国有建设用地')) return '国有建设用地';
+  if (t.includes('集体建设用地')) return '集体建设用地';
   if (t.includes('林') || t.includes('苗圃')) return '林地';
-  if (t.includes('茶') || t.includes('果园') || t.includes('桑') || t.includes('果')) return '茶园';
-  if (t.includes('蔬菜') || t.includes('粮油') || t.includes('旱地') || t.includes('水田')) return '种植';
+  if (t.includes('茶') || t.includes('果园') || t.includes('桑') || t.includes('果')) return '果园';
+  if (t.includes('蔬菜') || t.includes('粮油') || t.includes('旱地') || t.includes('水田') || t.includes('耕') || t.includes('农田')) return '耕地';
   if (t.includes('厂房') || t.includes('仓储')) return '厂房';
-  if (t.includes('商') || t.includes('铺')) return '商铺';
+  if (t.includes('养殖') || t.includes('渔') || t.includes('塘')) return '养殖用地';
+  if (t.includes('商') || t.includes('铺') || t.includes('经营性')) return '商业';
   return '其他';
 }
 

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import AssetCard from '@/components/shared/AssetCard';
 import FilterPanel from '@/components/shared/FilterPanel';
 import { getFirstImage } from '@/lib/image-compress';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 
 interface Asset {
   id: number;
@@ -29,11 +30,6 @@ const GRADIENTS = [
   'from-rose-800 to-rose-600',
   'from-indigo-800 to-indigo-600',
 ];
-
-function formatPrice(price: number | null): string {
-  if (!price) return '价格面议';
-  return `¥${price}万/年起`;
-}
 
 export default function RegionsPage() {
   // 搜索筛选状态
@@ -200,7 +196,7 @@ export default function RegionsPage() {
                     title={asset.title}
                     subtitle={asset.location || asset.asset_type || ''}
                     views={asset.views}
-                    price={formatPrice(asset.price_year)}
+                    price={formatAssetPrice(asset.price_year, (asset as any).price_unit, (asset as any).price_total)}
                     gradient={GRADIENTS[i % GRADIENTS.length]}
                     imageUrl={getFirstImage(asset.images)}
                     badge={(asset as any).source_site ? '第三方' : (((asset as any).publisher_role === 'project_publisher') ? '交易所' : (asset.source_type === 'official' ? '官方' : asset.source_type === 'village' ? '村委' : '个人'))}
@@ -259,7 +255,7 @@ export default function RegionsPage() {
                     title={asset.title}
                     subtitle={asset.location || asset.asset_type || ''}
                     views={asset.views}
-                    price={formatPrice(asset.price_year)}
+                    price={formatAssetPrice(asset.price_year, (asset as any).price_unit, (asset as any).price_total)}
                     gradient={GRADIENTS[i % GRADIENTS.length]}
                     imageUrl={getFirstImage(asset.images)}
                     badge={(asset as any).source_site ? '第三方' : (((asset as any).publisher_role === 'project_publisher') ? '交易所' : (asset.source_type === 'official' ? '官方' : asset.source_type === 'village' ? '村委' : '个人'))}

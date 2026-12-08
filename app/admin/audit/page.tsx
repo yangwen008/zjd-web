@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 
 interface PendingAsset {
   id: number;
@@ -419,8 +420,8 @@ export default function AdminAuditPage() {
               <div><span className="text-xs text-gray-400">类型</span><div>{previewAsset.asset_type || '-'}</div></div>
               <div><span className="text-xs text-gray-400">省份</span><div>{previewAsset.province || '-'}</div></div>
               <div><span className="text-xs text-gray-400">城市</span><div>{previewAsset.city || '-'}</div></div>
-              <div><span className="text-xs text-gray-400">面积</span><div>{previewAsset.area_mu ? `${previewAsset.area_mu}亩` : '-'}</div></div>
-              <div><span className="text-xs text-gray-400">年租金</span><div>{previewAsset.price_year ? `¥${previewAsset.price_year}万` : '-'}</div></div>
+              <div><span className="text-xs text-gray-400">面积</span><div>{formatAssetArea(previewAsset.area_mu, (previewAsset as any).area_unit) || '-'}</div></div>
+              <div><span className="text-xs text-gray-400">年租金</span><div>{formatAssetPrice(previewAsset.price_year, (previewAsset as any).price_unit, previewAsset.price_total)}</div></div>
               <div><span className="text-xs text-gray-400">流转年限</span><div>{previewAsset.lease_years ? `${previewAsset.lease_years}年` : '-'}</div></div>
               <div><span className="text-xs text-gray-400">确权</span><div>{previewAsset.certification === 'certified' ? '✅ 已确权' : previewAsset.certification === 'pending' ? '⏳ 待确权' : '未确权'}</div></div>
             </div>

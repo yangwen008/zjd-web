@@ -118,7 +118,7 @@ Component({
         title: '语音搜索',
         content: '请输入您想找的资产',
         editable: true,
-        placeholderText: '四川茶园，10亩以上，3万以内',
+        placeholderText: '四川耕地，10亩以上，3万以内',
         success: (res) => {
           if (res.confirm && res.content) {
             this.setData({ voiceText: res.content })
@@ -143,7 +143,7 @@ Component({
           const assets = (res.data.assets || []).map(item => ({
             ...item,
             firstImage: this.getFirstImage(item.images),
-            priceText: item.price_year ? '¥' + item.price_year + '万/年' : '价格面议'
+            priceText: app.formatAssetPrice(item.price_year, item.price_unit, item.price_total)
           }))
           this.setData({
             voiceReply: res.data.reply,

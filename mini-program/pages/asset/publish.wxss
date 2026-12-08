@@ -187,3 +187,28 @@
 .submit-btn::after { border: none; }
 .submit-btn[disabled] { background: #b9cec4; color: #ffffff; box-shadow: none; }
 .submit-hint { font-size: 22rpx; color: #a8b3ad; display: block; margin-top: 16rpx; }
+
+/* 输入框 + 单位选择器 行 */
+.input-picker-row { display: flex; align-items: center; gap: 12rpx; }
+.flex-1 { flex: 1; }
+.picker-unit {
+  min-width: 72rpx; height: 76rpx; line-height: 76rpx; text-align: center;
+  background: #f3f7f5; border: 1rpx solid #e1ebe6; border-radius: 12rpx;
+  font-size: 24rpx; color: #2f8c75; padding: 0 12rpx;
+}
+.picker-unit-wide { min-width: 150rpx; }
+
+/* 基建配套三态列表 */
+.infra-status-list { display: flex; flex-direction: column; gap: 12rpx; margin-top: 8rpx; }
+.infra-status-item {
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 16rpx 20rpx; background: #f7faf9; border-radius: 12rpx;
+}
+.infra-status-icon { font-size: 34rpx; }
+.infra-status-label { flex: 1; font-size: 28rpx; color: #33453d; }
+.infra-status-picker {
+  min-width: 150rpx; height: 60rpx; line-height: 60rpx; text-align: center;
+  background: #ffffff; border: 1rpx solid #d6e0db; border-radius: 10rpx;
+  font-size: 24rpx; color: #8a9a92; padding: 0 16rpx;
+}
+.infra-status-picker.set { color: #2f8c75; border-color: #2f8c75; background: #eaf5f1; }

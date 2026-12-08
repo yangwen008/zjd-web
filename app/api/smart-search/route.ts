@@ -2,6 +2,7 @@ export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
 import { query, queryOne } from '@/lib/db';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 
 // ============ 类型定义 ============
 
@@ -148,7 +149,7 @@ function assetToResult(r: any, userProvince: string): SearchResult {
     province: r.province,
     city: r.city,
     image,
-    price: r.price_year ? `¥${r.price_year}万/年` : '价格面议',
+    price: formatAssetPrice(r.price_year, r.price_unit, r.price_total),
     badge,
     views: r.views || 0,
     score: geoBoost + featuredBoost + viewsBoost,

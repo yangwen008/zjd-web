@@ -12,6 +12,7 @@ import CTASection from "@/components/test-home/CTASection";
 
 import { stripHtml } from '@/lib/utils';
 import { generateAssetCode } from '@/lib/pinyin';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 import { 
   getHotAssets, 
   getMarketData, 
@@ -100,12 +101,6 @@ function getBarColor(space: number): string {
   return 'bg-blue-400';
 }
 
-// 格式化价格
-function formatPrice(price: number | null): string {
-  if (!price) return '面议';
-  return `${price}万`;
-}
-
 // 格式化图片URL（fallback 从 config 读取）
 function getFirstImage(images: string | null, defaultImage: string): string {
   if (!images) return defaultImage;
@@ -126,8 +121,8 @@ function toPropertyFormat(asset: Asset, defaultImage: string) {
   return {
     id: asset.id.toString(),
     title: asset.title,
-    price: formatPrice(asset.price_year),
-    priceUnit: '年',
+    price: formatAssetPrice(asset.price_year, (asset as any).price_unit, asset.price_total),
+    priceUnit: '',
     location: asset.province ? `${asset.province}·${asset.city || ''}` : '全国',
     type: `${asset.lease_years || 20}年期${asset.asset_type || '宅基地'}使用权`,
     imageUrl: getFirstImage(asset.images, defaultImage),
@@ -143,7 +138,7 @@ function toVillageFormat(asset: Asset, defaultImage: string) {
     title: asset.title,
     contact: asset.contact_name || '村委负责人',
     description: stripHtml(asset.description) || '【村委官方直招】已完成林地及基本农田交叉排查。',
-    price: formatPrice(asset.price_year) + '/年',
+    price: formatAssetPrice(asset.price_year, (asset as any).price_unit, asset.price_total),
     imageUrl: getFirstImage(asset.images, defaultImage)
   };
 }

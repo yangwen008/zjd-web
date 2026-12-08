@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { getFirstImage } from '@/lib/image-compress';
 import { stripHtml } from '@/lib/utils';
+import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 
 interface Asset {
   id: number;
@@ -21,11 +22,6 @@ interface Asset {
   images: string | null;
   contact_name: string | null;
   certification: string;
-}
-
-function formatPrice(price: number | null): string {
-  if (!price) return '价格面议';
-  return `¥${price}万/年`;
 }
 
 export default function VillagePage() {
@@ -114,10 +110,10 @@ export default function VillagePage() {
                       <div className="flex items-center justify-between">
                         <div>
                           <div className="text-xs text-gray-400 mb-1">年租金</div>
-                          <div className="text-lg font-bold text-gray-900">{formatPrice(asset.price_year)}</div>
+                          <div className="text-lg font-bold text-gray-900">{formatAssetPrice(asset.price_year, (asset as any).price_unit, (asset as any).price_total)}</div>
                         </div>
                         <div className="text-right">
-                          <div className="text-xs text-gray-400">{asset.area_mu ? `${asset.area_mu}亩` : ''} {asset.lease_years ? `· ${asset.lease_years}年期` : ''}</div>
+                          <div className="text-xs text-gray-400">{[formatAssetArea(asset.area_mu, (asset as any).area_unit), asset.lease_years ? `${asset.lease_years}年期` : ''].filter(Boolean).join(' · ')}</div>
                           <div className="text-xs text-gray-400 mt-1">{asset.views.toLocaleString()} 次浏览</div>
                         </div>
                         <span className="bg-[#1a4731] group-hover:bg-[#2d5a45] text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors inline-block">查看详情 →</span>

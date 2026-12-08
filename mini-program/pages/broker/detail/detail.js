@@ -51,7 +51,7 @@ Page({
         const assets = res.data.map(a => ({
           ...a,
           firstImage: app.getFirstImage(a.images),
-          priceText: a.price_year ? '¥' + a.price_year + '万/年' : '价格面议',
+          priceText: app.formatAssetPrice(a.price_year, a.price_unit, a.price_total),
           locationText: [a.city, a.district].filter(Boolean).join('·') || a.province || ''
         }))
         this.setData({ brokerAssets: assets })

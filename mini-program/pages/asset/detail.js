@@ -15,6 +15,7 @@ Page({
     priceText: '',
     areaText: '',
     leaseText: '',
+    typeText: '',
     distanceText: '',
     locationText: '',
     descText: '',
@@ -161,9 +162,10 @@ Page({
         badgeClass: this.getBadgeClass(asset),
         transferLabel: tt.label,
         transferColor: tt.color,
-        priceText: asset.price_year ? '¥' + asset.price_year + '万' : '面议',
-        areaText: asset.area_mu ? asset.area_mu + '亩' : '--',
+        priceText: app.formatAssetPrice(asset.price_year, asset.price_unit, asset.price_total),
+        areaText: app.formatAssetArea(asset.area_mu, asset.area_unit) || '--',
         leaseText: asset.lease_years ? asset.lease_years + '年' : '--',
+        typeText: asset.asset_type || '--',
         distanceText,
         locationText: [asset.province, asset.city, asset.district, asset.address].filter(Boolean).join(' '),
         descText: (asset.description || '').replace(/<[^>]*>/g, '').substring(0, 300),
@@ -221,7 +223,7 @@ Page({
           .map(a => ({
             ...a,
             firstImage: app.getFirstImage(a.images),
-            priceText: a.price_year ? '¥' + a.price_year + '万/年' : '面议'
+            priceText: app.formatAssetPrice(a.price_year, a.price_unit, a.price_total)
           }))
         this.setData({ similarAssets: similar })
       }
@@ -430,21 +432,24 @@ Page({
     wx.makePhoneCall({ phoneNumber })
   },
 
-  onShareAppMessage() {
+  // 分享标题：标题 + 面积 + 年限 + 价格（+ 首图）
+  buildShareTitle() {
     const a = this.data.asset || {}
-    const parts = [a.title, this.data.locationText, this.data.priceText].filter(Boolean)
+    const parts = [a.title, this.data.areaText, this.data.leaseText, this.data.priceText].filter(Boolean)
+    return parts.join(' ｜ ') || '农村优质资源推荐'
+  },
+
+  onShareAppMessage() {
     return {
-      title: parts.join(' ｜ ') || '农村优质资源推荐',
+      title: this.buildShareTitle(),
       path: '/pages/asset/detail?id=' + this.assetId,
       imageUrl: this.data.images[0] || ''
     }
   },
 
   onShareTimeline() {
-    const a = this.data.asset || {}
-    const parts = [a.title, this.data.locationText, this.data.priceText].filter(Boolean)
     return {
-      title: parts.join(' ｜ ') || '农村优质资源推荐',
+      title: this.buildShareTitle(),
       query: 'id=' + this.assetId,
       imageUrl: this.data.images[0] || ''
     }

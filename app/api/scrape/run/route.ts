@@ -68,17 +68,16 @@ function transformRecord(record: any) {
   if (record.zcqx && parseInt(record.zcqx) > 0) leaseYears = parseInt(record.zcqx);
   else if (record.zcqxmonth && parseInt(record.zcqxmonth) > 0) leaseYears = Math.round(parseInt(record.zcqxmonth) / 12);
 
-  let assetType = '种植';
+  let assetType = '耕地';
   const title = (record.customtitle || record.title || '').toLowerCase();
-  if (title.includes('宅基地') || title.includes('住房') || title.includes('农房')) assetType = '宅基地';
-  else if (title.includes('林地') || title.includes('林木')) assetType = '林地';
-  else if (title.includes('茶园') || title.includes('茶山')) assetType = '茶园';
-  else if (title.includes('古宅') || title.includes('老宅')) assetType = '古宅';
-  else if (title.includes('厂房') || title.includes('加工房')) assetType = '厂房';
-  else if (title.includes('商铺') || title.includes('商业')) assetType = '商铺';
+  if (title.includes('宅基地') || title.includes('住房') || title.includes('农房') || title.includes('古宅') || title.includes('老宅')) assetType = '农房';
+  else if (title.includes('林地') || title.includes('林木') || title.includes('苗圃')) assetType = '林地';
+  else if (title.includes('茶园') || title.includes('茶山') || title.includes('果园') || title.includes('果林') || title.includes('桑')) assetType = '果园';
+  else if (title.includes('厂房') || title.includes('加工房') || title.includes('仓储')) assetType = '厂房';
+  else if (title.includes('商铺') || title.includes('铺')) assetType = '商铺';
+  else if (title.includes('商业') || title.includes('集体建设用地') || title.includes('经营性')) assetType = '商业';
   else if (title.includes('民宿')) assetType = '民宿群';
-  else if (title.includes('果园')) assetType = '果园';
-  else if (title.includes('土地') || title.includes('耕地') || title.includes('农田')) assetType = '种植';
+  else if (title.includes('土地') || title.includes('耕地') || title.includes('农田') || title.includes('蔬菜') || title.includes('粮油')) assetType = '耕地';
 
   return {
     title: record.customtitle || record.title || 'Untitled',
