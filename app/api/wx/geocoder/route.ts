@@ -106,11 +106,15 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const lat = parseFloat(searchParams.get('lat') || '');
   const lng = parseFloat(searchParams.get('lng') || '');
+  const debug = searchParams.get('debug') === '1';
 
   // ---- 有坐标：反查省市区 ----
   if (!isNaN(lat) && !isNaN(lng)) {
     // 1) 腾讯地图（配置了 TENCENT_MAP_KEY 时自动启用）
     const key = (process.env as any).TENCENT_MAP_KEY || '';
+    if (!key && debug) {
+      return NextResponse.json({ success: false, source: 'none', keyConfigured: false, message: 'TENCENT_MAP_KEY 未配置' });
+    }
     if (key) {
       try {
         const res = await fetch(
@@ -130,8 +134,19 @@ export async function GET(request: Request) {
             source: 'tencent',
           });
         }
-      } catch {
-        // 腾讯接口失败继续走兜底
+        if (debug) {
+          return NextResponse.json({
+            success: false,
+            source: 'tencent',
+            keyConfigured: true,
+            tencentStatus: data.status,
+            tencentMessage: data.message || '',
+          });
+        }
+      } catch (e) {
+        if (debug) {
+          return NextResponse.json({ success: false, source: 'tencent', keyConfigured: true, error: String(e) });
+        }
       }
     }
 
