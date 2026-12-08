@@ -1,5 +1,9 @@
 // lib/auth.ts — 认证与权限工具库
 import { query, queryOne, execute } from './db';
+import { ROLE_LABELS, ROLE_LEVELS } from './roles';
+import { getEffectiveRoles } from './account-group';
+
+export { ROLE_LABELS, ROLE_LEVELS };
 
 // ============ 类型定义 ============
 
@@ -196,9 +200,19 @@ export async function getUserPermissions(userId: number): Promise<string[]> {
   const user = await queryOne<{ role: string }>('SELECT role FROM users WHERE id = ?', userId);
   if (!user) return [];
 
+  // 有效角色 = 当前账号角色 + 同微信账号组内的业务角色
+  // 迁移未执行时降级为仅当前账号角色，避免权限接口整体不可用
+  let roles: string[] = [user.role];
+  try {
+    const effective = await getEffectiveRoles(userId);
+    if (effective.length > 0) roles = effective;
+  } catch (error) {
+    console.error('[auth] 账号组角色读取失败，降级为当前账号角色:', error);
+  }
+
   const perms = await query<{ permission: string }>(
-    'SELECT permission FROM role_permissions WHERE role = ?',
-    user.role
+    `SELECT DISTINCT permission FROM role_permissions WHERE role IN (${roles.map(() => '?').join(',')})`,
+    ...roles
   );
   return perms.map((p) => p.permission);
 }
@@ -246,7 +260,8 @@ export async function requirePermission(request: Request, permission: string): P
 
 export async function requireRole(request: Request, roles: string[]): Promise<User> {
   const user = await requireAuth(request);
-  if (!roles.includes(user.role)) throw new Error('Forbidden');
+  const effective = await getEffectiveRoles(user.id);
+  if (!roles.some((role) => effective.includes(role))) throw new Error('Forbidden');
   return user;
 }
 
@@ -267,32 +282,6 @@ export async function logLoginEvent(params: {
 }
 
 // ============ 角色工具 ============
-
-export const ROLE_LABELS: Record<string, string> = {
-  user: '普通用户',
-  broker: '合伙人',
-  village_org: '村集体',
-  data_editor: '数据录入员',
-  project_publisher: '项目发布者',
-  notary: '公证处',
-  lawyer: '律师',
-  fengshui: '风水师',
-  admin: '平台运营',
-  superadmin: '超级管理员',
-};
-
-export const ROLE_LEVELS: Record<string, number> = {
-  user: 10,
-  broker: 20,
-  village_org: 20,
-  data_editor: 15,
-  project_publisher: 25,
-  notary: 20,
-  lawyer: 20,
-  fengshui: 15,
-  admin: 50,
-  superadmin: 100,
-};
 
 export function canManageRole(managerRole: string, targetRole: string): boolean {
   return (ROLE_LEVELS[managerRole] || 0) > (ROLE_LEVELS[targetRole] || 0);

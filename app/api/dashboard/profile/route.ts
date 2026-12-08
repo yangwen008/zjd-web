@@ -3,13 +3,17 @@ export const runtime = 'edge';
 import { NextResponse } from 'next/server';
 import { execute } from '@/lib/db';
 import { getUserFromRequest, getUserPermissions, ROLE_LABELS } from '@/lib/auth';
+import { getAccountGroupSafe } from '@/lib/account-group';
 
 export async function GET(request: Request) {
   try {
     const user = await getUserFromRequest(request);
     if (!user) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
 
-    const permissions = await getUserPermissions(user.id);
+    const [permissions, group] = await Promise.all([
+      getUserPermissions(user.id),
+      getAccountGroupSafe(user.id),
+    ]);
 
     return NextResponse.json({
       success: true,
@@ -24,6 +28,10 @@ export async function GET(request: Request) {
         verified: user.verified,
         real_name: user.real_name,
         permissions,
+        roles: group.effective_roles,
+        capabilities: group.capabilities,
+        linked_accounts: group.linked_accounts,
+        has_multiple_accounts: group.has_multiple_accounts,
         broker_region: user.broker_region,
         broker_specialties: user.broker_specialties,
         broker_bio: user.broker_bio,

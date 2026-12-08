@@ -119,6 +119,24 @@ CREATE INDEX IF NOT EXISTS idx_users_phone ON users(phone);
 CREATE INDEX IF NOT EXISTS idx_users_wx_openid ON users(wx_openid);
 CREATE INDEX IF NOT EXISTS idx_users_wx_unionid ON users(wx_unionid);
 
+-- 2.1 微信身份表（同一账号可绑定小程序/公众号/开放平台，各自 openid 独立存储）
+CREATE TABLE IF NOT EXISTS user_identities (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL,
+  provider   TEXT NOT NULL,
+  openid     TEXT NOT NULL,
+  unionid    TEXT,
+  nickname   TEXT,
+  avatar     TEXT,
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_user_identities_provider_openid ON user_identities(provider, openid);
+CREATE INDEX IF NOT EXISTS idx_user_identities_user ON user_identities(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_identities_unionid ON user_identities(unionid);
+
 -- 3. 线索表 (买家解锁记录)
 CREATE TABLE IF NOT EXISTS leads (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -383,6 +401,25 @@ CREATE TABLE IF NOT EXISTS role_permissions (
 
 CREATE INDEX IF NOT EXISTS idx_rp_role ON role_permissions(role);
 CREATE INDEX IF NOT EXISTS idx_rp_permission ON role_permissions(permission);
+
+-- 18.1 用户多角色申请表（与 users.role 主角色并存，审核通过后叠加能力）
+CREATE TABLE IF NOT EXISTS user_roles (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id       INTEGER NOT NULL,
+  role          TEXT NOT NULL,
+  status        TEXT DEFAULT 'pending', -- pending/approved/rejected
+  apply_reason  TEXT,
+  review_note   TEXT,
+  reviewer_id   INTEGER,
+  reviewed_at   TEXT,
+  created_at    TEXT DEFAULT (datetime('now')),
+  updated_at    TEXT DEFAULT (datetime('now')),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_user_roles_user_role ON user_roles(user_id, role);
+CREATE INDEX IF NOT EXISTS idx_user_roles_user ON user_roles(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_roles_status ON user_roles(status, created_at DESC);
 
 -- 19. 用户会话表
 CREATE TABLE IF NOT EXISTS user_sessions (

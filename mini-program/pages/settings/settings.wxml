@@ -65,6 +65,64 @@
       </view>
     </view>
 
+    <!-- 账号与能力 -->
+    <view class="card" wx:if="{{capabilities.length || linkedAccounts.length}}">
+      <view class="card-title">🧩 账号与能力</view>
+      <text class="form-hint" wx:if="{{hasMultipleAccounts}}">检测到 {{linkedAccounts.length}} 个关联账号，能力已合并；资产、线索和订单仍归属各自账号。</text>
+
+      <view class="cap-list">
+        <view class="cap-item" wx:for="{{capabilities}}" wx:key="role">
+          <text class="cap-name">{{item.label}}</text>
+          <text class="cap-source {{item.source === 'current' ? '' : 'linked'}}">{{item.sourceLabel}}</text>
+        </view>
+      </view>
+
+      <view class="linked-item" wx:for="{{linkedAccounts}}" wx:key="id">
+        <view class="linked-main">
+          <view class="linked-name">
+            <text>{{item.nickname}}</text>
+            <text class="linked-current" wx:if="{{item.is_current}}">当前</text>
+          </view>
+          <text class="linked-sub">{{item.providerText}}</text>
+        </view>
+        <view class="linked-roles">
+          <text class="role-chip" wx:for="{{item.role_labels}}" wx:for-item="label" wx:key="*this">{{label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 角色申请 -->
+    <view class="card">
+      <view class="card-title">🎯 角色申请</view>
+      <text class="form-hint">审核通过后角色能力会叠加到当前账号，立即生效，不影响现有资料与数据归属。</text>
+
+      <block wx:if="{{availableRoles.length}}">
+        <view class="form-item">
+          <text class="form-label">申请角色</text>
+          <picker mode="selector" range="{{availableRoles}}" range-key="label" value="{{applyRoleIndex}}" bindchange="onApplyRoleChange">
+            <view class="form-readonly">{{applyRoleLabel || '请选择要申请的角色'}}</view>
+          </picker>
+        </view>
+        <view class="form-item">
+          <text class="form-label">申请理由</text>
+          <textarea class="form-textarea" placeholder="简要说明申请理由，便于管理员审核（选填）" value="{{applyReason}}" bindinput="onApplyReasonInput" maxlength="300" />
+        </view>
+        <view class="apply-btn {{applyingRole ? 'disabled' : ''}}" bind:tap="submitRoleApply">{{applyingRole ? '提交中...' : '提交申请'}}</view>
+      </block>
+      <view class="form-readonly" wx:else>暂无可申请的角色</view>
+
+      <view class="apply-list" wx:if="{{roleApplications.length}}">
+        <view class="apply-item" wx:for="{{roleApplications}}" wx:key="id">
+          <view class="apply-line">
+            <text class="apply-role">{{item.role_label}}</text>
+            <text class="apply-status {{item.statusClass}}">{{item.statusLabel}}</text>
+          </view>
+          <text class="apply-reason" wx:if="{{item.apply_reason}}">理由：{{item.apply_reason}}</text>
+          <text class="apply-reason" wx:if="{{item.review_note}}">审核说明：{{item.review_note}}</text>
+        </view>
+      </view>
+    </view>
+
     <!-- 合伙人信息 -->
     <view class="card" wx:if="{{isBrokerRole}}">
       <view class="card-title">🤝 合伙人信息</view>

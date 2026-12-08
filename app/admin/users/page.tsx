@@ -12,6 +12,20 @@ interface User {
   verified: number; last_login_at: string | null; created_at: string;
 }
 
+interface RoleApplication {
+  id: number;
+  user_id: number;
+  role: string;
+  role_label: string;
+  current_role_label: string;
+  status: string;
+  apply_reason: string | null;
+  review_note: string | null;
+  nickname: string | null;
+  phone: string | null;
+  created_at: string;
+}
+
 const ROLE_LABELS: Record<string, { label: string; icon: string; color: string }> = {
   user: { label: '普通用户', icon: '👤', color: 'bg-gray-100 text-gray-700' },
   broker: { label: '合伙人', icon: '🤝', color: 'bg-blue-100 text-blue-700' },
@@ -40,6 +54,16 @@ export default function AdminUsersPage() {
   const [reviewId, setReviewId] = useState<number | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [roleApps, setRoleApps] = useState<RoleApplication[]>([]);
+  const [appNotes, setAppNotes] = useState<Record<number, string>>({});
+
+  const fetchRoleApps = async () => {
+    try {
+      const res = await fetch('/api/admin/role-applications?status=pending');
+      const d = await res.json() as any;
+      setRoleApps(d.data || []);
+    } catch { setRoleApps([]); }
+  };
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -55,6 +79,7 @@ export default function AdminUsersPage() {
   };
 
   useEffect(() => { fetchUsers(); }, [filter, roleFilter]);
+  useEffect(() => { fetchRoleApps(); }, []);
 
   const show = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 3000); };
 
@@ -125,6 +150,23 @@ export default function AdminUsersPage() {
     } catch { show('❌ 操作失败'); }
   };
 
+  const reviewRoleApp = async (id: number, action: 'approve' | 'reject') => {
+    try {
+      const res = await fetch('/api/admin/role-applications', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, action, note: appNotes[id] || '' }),
+      });
+      const d = await res.json() as any;
+      if (d.success) {
+        show(`✅ ${d.message}`);
+        setAppNotes((prev) => { const next = { ...prev }; delete next[id]; return next; });
+        fetchRoleApps();
+      } else {
+        show(`❌ ${d.error}`);
+      }
+    } catch { show('❌ 操作失败'); }
+  };
+
   const pendingCount = users.filter((u) => u.status === 'pending').length;
 
   return (
@@ -140,6 +182,46 @@ export default function AdminUsersPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
           <div className={`${msg.startsWith('✅') ? 'bg-green-600 text-white' : 'bg-red-600 text-white'} px-8 py-4 rounded-xl shadow-2xl text-sm font-medium`}>
             {msg}
+          </div>
+        </div>
+      )}
+
+      {/* 角色申请审核 */}
+      {roleApps.length > 0 && (
+        <div className="bg-white rounded-xl border border-orange-100 p-4 mb-5">
+          <h2 className="font-bold text-gray-900 mb-3">
+            🎯 角色申请待审核
+            <span className="ml-2 text-xs bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full">{roleApps.length}</span>
+          </h2>
+          <div className="space-y-2">
+            {roleApps.map((app) => (
+              <div key={app.id} className="flex flex-col lg:flex-row lg:items-center gap-3 p-3 bg-orange-50/40 rounded-lg">
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm text-gray-800">
+                    <span className="font-medium">{app.nickname || `用户#${app.user_id}`}</span>
+                    <span className="text-gray-400 mx-1">·</span>
+                    <span className="text-gray-500 text-xs">{app.phone || '无手机号'}</span>
+                    <span className="text-gray-400 mx-1">·</span>
+                    <span className="text-gray-500 text-xs">当前角色：{app.current_role_label}</span>
+                  </div>
+                  <div className="text-xs text-gray-600 mt-1">
+                    申请：<span className="font-medium text-brand-green">{app.role_label}</span>
+                    {app.apply_reason ? <span className="text-gray-500"> · {app.apply_reason}</span> : null}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <input
+                    type="text"
+                    value={appNotes[app.id] || ''}
+                    onChange={(e) => setAppNotes((prev) => ({ ...prev, [app.id]: e.target.value }))}
+                    placeholder="审核备注（可选）"
+                    className="px-2 py-1.5 text-xs border border-gray-200 rounded-lg outline-none w-36"
+                  />
+                  <button onClick={() => reviewRoleApp(app.id, 'approve')} className="text-xs text-green-600 hover:underline font-medium">✓ 通过</button>
+                  <button onClick={() => reviewRoleApp(app.id, 'reject')} className="text-xs text-red-500 hover:underline">✗ 拒绝</button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}

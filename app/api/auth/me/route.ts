@@ -2,6 +2,7 @@ export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
 import { getUserFromRequest, getUserPermissions, ROLE_LABELS } from '@/lib/auth';
+import { getAccountGroupSafe } from '@/lib/account-group';
 
 export async function GET(request: Request) {
   try {
@@ -10,7 +11,10 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: false, error: '未登录' }, { status: 401 });
     }
 
-    const permissions = await getUserPermissions(user.id);
+    const [permissions, group] = await Promise.all([
+      getUserPermissions(user.id),
+      getAccountGroupSafe(user.id),
+    ]);
 
     return NextResponse.json({
       success: true,
@@ -24,6 +28,10 @@ export async function GET(request: Request) {
         avatar_url: user.avatar_url,
         verified: user.verified,
         permissions,
+        roles: group.effective_roles,
+        capabilities: group.capabilities,
+        linked_accounts: group.linked_accounts,
+        has_multiple_accounts: group.has_multiple_accounts,
       },
     });
   } catch {

@@ -2,6 +2,7 @@ export const runtime = 'edge';
 import { NextResponse } from 'next/server';
 import { query, queryOne, execute } from '@/lib/db';
 import { getUserFromRequest } from '@/lib/auth';
+import { getEffectiveRoles } from '@/lib/account-group';
 import { encryptPhone } from '@/lib/phone-crypto';
 
 function normalizeImages(images: unknown): string {
@@ -62,11 +63,12 @@ export async function POST(request: Request) {
       // 5.7 流转方式
       const transfer_type = body.transfer_type || 'lease';
 
-      // 6. source_type 按角色动态设置
+      // 6. source_type 按有效角色动态设置（兼容账号组与多角色申请）
+      const effectiveRoles = await getEffectiveRoles(user.id);
       let sourceType = 'ugc';
-      if (user.role === 'admin' || user.role === 'superadmin') {
+      if (effectiveRoles.some((r) => r === 'admin' || r === 'superadmin')) {
         sourceType = body.source_type || 'official';
-      } else if (user.role === 'village_org') {
+      } else if (effectiveRoles.includes('village_org')) {
         sourceType = 'village';
       }
 

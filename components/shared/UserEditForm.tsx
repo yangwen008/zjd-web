@@ -13,6 +13,10 @@ export interface UserInfo {
   avatar_url: string | null;
   verified?: number;
   permissions?: string[];
+  roles?: string[];
+  capabilities?: RoleCapability[];
+  linked_accounts?: LinkedAccount[];
+  has_multiple_accounts?: boolean;
   broker_region?: string | null;
   broker_specialties?: string | null;
   broker_bio?: string | null;
@@ -24,6 +28,27 @@ export interface UserInfo {
   wx_openid?: string | null;
   wx_nickname?: string | null;
   wx_avatar?: string | null;
+}
+
+export interface RoleCapability {
+  role: string;
+  label: string;
+  source: 'current' | 'linked';
+  account_id: number;
+}
+
+export interface LinkedAccount {
+  id: number;
+  nickname: string;
+  avatar_url: string | null;
+  phone_masked: string | null;
+  primary_role: string;
+  primary_role_label: string;
+  roles: string[];
+  role_labels: string[];
+  providers: string[];
+  provider_labels: string[];
+  is_current: boolean;
 }
 
 export interface UserEditFormProps {
@@ -84,14 +109,18 @@ export default function UserEditForm({ user, mode, onSave, onCancel, showMsg }: 
 
   /* ── derived flags ── */
   const currentRole = mode === 'admin' ? role : user.role;
-  const isBrokerRole = BROKER_ROLES.has(currentRole);
-  const needsLicense = ORG_ROLES.has(currentRole);
-  const needsBio = BIO_ROLES.has(currentRole);
+  // 自己编辑时按「有效角色」展示，兼容账号组/多角色申请的附加能力
+  const effectiveRoles = mode === 'admin'
+    ? [role]
+    : (user.roles && user.roles.length > 0 ? user.roles : [user.role]);
+  const isBrokerRole = effectiveRoles.some((r) => BROKER_ROLES.has(r));
+  const needsLicense = effectiveRoles.some((r) => ORG_ROLES.has(r));
+  const needsBio = effectiveRoles.some((r) => BIO_ROLES.has(r));
 
   const licenseLabel =
-    currentRole === 'village_org' ? '村委授权书' : '营业执照';
+    effectiveRoles.includes('village_org') ? '村委授权书' : '营业执照';
   const licenseHint =
-    currentRole === 'village_org'
+    effectiveRoles.includes('village_org')
       ? '上传村委盖章的授权书，管理员审核通过后即可发布「村委直发」资产'
       : '上传营业执照扫描件，有助于提升账号可信度和审核通过率';
 

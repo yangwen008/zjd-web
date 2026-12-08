@@ -1,9 +1,9 @@
 export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
-import { queryOne, execute } from '@/lib/db';
 import { getOpenOAuthToken } from '@/lib/wechat';
 import { createSession } from '@/lib/auth';
+import { resolveOrCreateUser, IdentityConflictError, type ResolvedUser } from '@/lib/user-identity';
 
 /**
  * POST /api/auth/wx/open-login
@@ -33,44 +33,21 @@ export async function POST(request: Request) {
       }
     } catch {}
 
-    // 3. 查找已有用户（优先 open_platform 的 openid，其次 unionid）
-    let user = await queryOne<{ id: number; nickname: string; role: string; status: string }>(
-      'SELECT id, nickname, role, status FROM users WHERE wx_openid = ?',
-      tokenData.openid
-    );
-
-    if (!user && tokenData.unionid) {
-      user = await queryOne<{ id: number; nickname: string; role: string; status: string }>(
-        'SELECT id, nickname, role, status FROM users WHERE wx_unionid = ?',
-        tokenData.unionid
-      );
-      if (user) {
-        await execute('UPDATE users SET wx_openid = ? WHERE id = ?', tokenData.openid, user.id);
+    // 3. PC 身份解析：本应用 openid → 历史字段 → PC 侧 unionid → 新建
+    let user: ResolvedUser;
+    try {
+      user = await resolveOrCreateUser({
+        provider: 'open',
+        openid: tokenData.openid,
+        unionid: tokenData.unionid || null,
+        nickname: wxUser?.nickname || null,
+        avatar: wxUser?.headimgurl || null,
+      });
+    } catch (e) {
+      if (e instanceof IdentityConflictError) {
+        return NextResponse.json({ success: false, error: e.message }, { status: 409 });
       }
-    }
-
-    // 4. 没有已有用户 → 自动注册
-    if (!user) {
-      const nickname = wxUser?.nickname || `微信用户${tokenData.openid.slice(-6)}`;
-      const avatarUrl = wxUser?.headimgurl || null;
-
-      const result = await execute(
-        `INSERT INTO users (wx_openid, wx_unionid, wx_nickname, wx_avatar, nickname, avatar_url, role, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, 'buyer', 'active', datetime('now'), datetime('now'))`,
-        tokenData.openid,
-        tokenData.unionid || null,
-        wxUser?.nickname || null,
-        wxUser?.headimgurl || null,
-        nickname,
-        avatarUrl
-      );
-
-      user = {
-        id: result.meta?.last_row_id || 0,
-        nickname,
-        role: 'buyer',
-        status: 'active',
-      };
+      throw e;
     }
 
     if (user.status === 'banned') {

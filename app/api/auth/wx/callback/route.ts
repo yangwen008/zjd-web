@@ -1,16 +1,16 @@
 export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
-import { queryOne, execute } from '@/lib/db';
 import { getOAuthToken, getWxUserInfo } from '@/lib/wechat';
 import { createSession } from '@/lib/auth';
+import { resolveOrCreateUser, IdentityConflictError, type ResolvedUser } from '@/lib/user-identity';
 
 /**
  * GET /api/auth/wx/callback
  * 微信 OAuth 回调处理
  * - 用 code 换 token + openid + 用户信息
- * - 查 users 表：有 wx_openid → 直接登录
- * - 没有 → 自动注册新用户
+ * - 按公众号 openid / PC 侧 unionid 匹配已有账号
+ * - 没有 → 自动注册新用户（小程序账号保持独立，不跨端并号）
  * - 写入 session cookie，跳转回原页面
  */
 export async function GET(request: Request) {
@@ -47,44 +47,21 @@ export async function GET(request: Request) {
       return NextResponse.redirect(`${siteUrl}${registerUrl}`);
     }
 
-    // 3. 查找已有用户（优先 wx_openid，其次 unionid）
-    let user = await queryOne<{ id: number; nickname: string; role: string; status: string }>(
-      'SELECT id, nickname, role, status FROM users WHERE wx_openid = ?',
-      tokenData.openid
-    );
-
-    // 如果有 unionid，也尝试匹配
-    if (!user && tokenData.unionid) {
-      user = await queryOne<{ id: number; nickname: string; role: string; status: string }>(
-        'SELECT id, nickname, role, status FROM users WHERE wx_unionid = ?',
-        tokenData.unionid
-      );
-      // 如果通过 unionid 找到了，更新 wx_openid
-      if (user) {
-        await execute('UPDATE users SET wx_openid = ? WHERE id = ?', tokenData.openid, user.id);
+    // 3. PC 身份解析：本应用 openid → 历史字段 → PC 侧 unionid → 新建
+    let user: ResolvedUser;
+    try {
+      user = await resolveOrCreateUser({
+        provider: 'gzh',
+        openid: tokenData.openid,
+        unionid: tokenData.unionid || null,
+        nickname: wxUser?.nickname || null,
+        avatar: wxUser?.headimgurl || null,
+      });
+    } catch (e) {
+      if (e instanceof IdentityConflictError) {
+        return NextResponse.redirect(`${siteUrl}/login?error=${encodeURIComponent(e.message)}`);
       }
-    }
-
-    // 4. 没有已有用户 → 自动注册
-    if (!user) {
-      const nickname = wxUser?.nickname || `微信用户${tokenData.openid.slice(-6)}`;
-      const avatarUrl = wxUser?.headimgurl || null;
-
-      const result = await execute(
-        `INSERT INTO users (wx_openid, wx_unionid, nickname, avatar_url, role, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, 'buyer', 'active', datetime('now'), datetime('now'))`,
-        tokenData.openid,
-        tokenData.unionid || null,
-        nickname,
-        avatarUrl
-      );
-
-      user = {
-        id: result.meta?.last_row_id || 0,
-        nickname,
-        role: 'buyer',
-        status: 'active',
-      };
+      throw e;
     }
 
     // 5. 检查用户状态

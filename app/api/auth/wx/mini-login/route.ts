@@ -1,8 +1,8 @@
 export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
-import { queryOne, execute } from '@/lib/db';
 import { createSession } from '@/lib/auth';
+import { resolveOrCreateUser, IdentityConflictError, type ResolvedUser } from '@/lib/user-identity';
 
 /**
  * POST /api/auth/wx/mini-login
@@ -94,35 +94,24 @@ export async function POST(request: Request) {
       }
     }
 
-    // 2. 查找已有用户（优先 wx_openid，其次 openid，手机号快捷登录时再按手机号兜底）
-    let user = await queryOne<{ id: number; nickname: string; role: string; avatar_url: string | null; phone: string | null }>(
-      'SELECT id, nickname, role, avatar_url, phone FROM users WHERE wx_openid = ? OR openid = ? LIMIT 1',
-      openid, openid
-    );
-    if (!user && phone) {
-      user = await queryOne<{ id: number; nickname: string; role: string; avatar_url: string | null; phone: string | null }>(
-        'SELECT id, nickname, role, avatar_url, phone FROM users WHERE phone = ? LIMIT 1',
-        phone
-      );
-      // 老手机号账号首次微信登录：回填 openid 绑定
-      if (user) {
-        await execute('UPDATE users SET wx_openid = ?, wx_unionid = ? WHERE id = ?', openid, unionid, user.id);
+    // 2. 小程序身份解析：只按小程序 openid 匹配，保持账号独立（不并号）
+    let user: ResolvedUser;
+    try {
+      user = await resolveOrCreateUser({
+        provider: 'mini',
+        openid,
+        unionid,
+        phone,
+      });
+    } catch (e) {
+      if (e instanceof IdentityConflictError) {
+        return NextResponse.json({ success: false, error: e.message }, { status: 409 });
       }
+      throw e;
     }
 
-    // 3. 自动创建新用户
-    if (!user) {
-      const result = await execute(
-        `INSERT INTO users (openid, wx_openid, wx_unionid, phone, phone_verified, nickname, role, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, 'buyer', 'active', datetime('now'), datetime('now'))`,
-        openid, openid, unionid, phone, phone ? 1 : 0, '微信用户'
-      );
-      const userId = result.meta?.last_row_id || 0;
-      user = { id: userId, nickname: '微信用户', role: 'buyer', avatar_url: null, phone };
-    } else if (phone && !user.phone) {
-      // 已有微信账号补绑手机号
-      await execute('UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?', phone, user.id);
-      user = { ...user, phone };
+    if (user.status === 'banned') {
+      return NextResponse.json({ success: false, error: '账号已被封禁' }, { status: 403 });
     }
 
     // 4. 创建 session

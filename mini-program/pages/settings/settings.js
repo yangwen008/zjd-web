@@ -13,6 +13,12 @@ const ROLE_LABELS = {
   admin: '平台运营', superadmin: '超级管理员'
 }
 
+const APPLY_STATUS = {
+  pending: { label: '待审核', cls: 'pending' },
+  approved: { label: '已通过', cls: 'approved' },
+  rejected: { label: '已拒绝', cls: 'rejected' }
+}
+
 Page({
   data: {
     loading: true,
@@ -48,7 +54,20 @@ Page({
     needsLicense: false,
     needsBio: false,
     licenseLabel: '营业执照',
-    licenseHint: ''
+    licenseHint: '',
+
+    // 账号组与能力
+    capabilities: [],
+    linkedAccounts: [],
+    hasMultipleAccounts: false,
+
+    // 角色申请
+    roleApplications: [],
+    availableRoles: [],
+    applyRoleIndex: 0,
+    applyRoleLabel: '',
+    applyReason: '',
+    applyingRole: false
   },
 
   onLoad() {
@@ -75,10 +94,12 @@ Page({
       }
       const d = res.data
       const role = d.role || 'user'
-      const isBrokerRole = BROKER_ROLES.indexOf(role) >= 0
-      const needsLicense = ORG_ROLES.indexOf(role) >= 0
-      const needsBio = BIO_ROLES.indexOf(role) >= 0
-      const isVillage = role === 'village_org'
+      // 按有效角色（账号组 + 已审核通过的附加角色）决定展示哪些资料项
+      const effectiveRoles = (d.roles && d.roles.length) ? d.roles : [role]
+      const isBrokerRole = effectiveRoles.some((r) => BROKER_ROLES.indexOf(r) >= 0)
+      const needsLicense = effectiveRoles.some((r) => ORG_ROLES.indexOf(r) >= 0)
+      const needsBio = effectiveRoles.some((r) => BIO_ROLES.indexOf(r) >= 0)
+      const isVillage = effectiveRoles.indexOf('village_org') >= 0
       this.setData({
         loading: false,
         phone: d.phone || '',
@@ -105,10 +126,47 @@ Page({
         licenseLabel: isVillage ? '村委授权书' : '营业执照',
         licenseHint: isVillage
           ? '上传村委盖章的授权书，管理员审核通过后即可发布「村委直发」资产'
-          : '上传营业执照扫描件，有助于提升账号可信度和审核通过率'
+          : '上传营业执照扫描件，有助于提升账号可信度和审核通过率',
+        capabilities: (d.capabilities || []).map((c) => ({
+          role: c.role,
+          label: c.label,
+          source: c.source,
+          sourceLabel: c.source === 'current' ? '当前账号' : '关联账号'
+        })),
+        linkedAccounts: (d.linked_accounts || []).map((a) => ({
+          id: a.id,
+          nickname: a.nickname,
+          role_labels: a.role_labels || [],
+          is_current: a.is_current,
+          providerText: (a.provider_labels && a.provider_labels.length ? a.provider_labels.join(' / ') : '未绑定微信')
+            + (a.phone_masked ? ' · ' + a.phone_masked : '')
+        })),
+        hasMultipleAccounts: !!d.has_multiple_accounts
       })
+      this.loadRoleData()
     } catch (e) {
       this.setData({ loading: false, loadError: (e && e.message) || '网络异常，请重试' })
+    }
+  },
+
+  // 角色申请记录与可申请角色
+  async loadRoleData() {
+    try {
+      const res = await app.request({ url: '/api/auth/role-apply' })
+      if (!res.success) return
+      const applications = (res.applications || []).map((a) => {
+        const meta = APPLY_STATUS[a.status] || { label: a.status, cls: '' }
+        return Object.assign({}, a, { statusLabel: meta.label, statusClass: meta.cls })
+      })
+      const availableRoles = res.available_roles || []
+      this.setData({
+        roleApplications: applications,
+        availableRoles,
+        applyRoleIndex: 0,
+        applyRoleLabel: availableRoles[0] ? availableRoles[0].label : ''
+      })
+    } catch (e) {
+      // 角色申请数据加载失败不影响资料编辑
     }
   },
 
@@ -125,6 +183,43 @@ Page({
   onBrokerSpecialtiesInput(e) { this.setData({ brokerSpecialties: e.detail.value }) },
   onBrokerBioInput(e) { this.setData({ brokerBio: e.detail.value }) },
   onOrgNameInput(e) { this.setData({ orgName: e.detail.value }) },
+
+  /* ── 角色申请 ── */
+  onApplyRoleChange(e) {
+    const index = Number(e.detail.value) || 0
+    const role = this.data.availableRoles[index]
+    this.setData({ applyRoleIndex: index, applyRoleLabel: role ? role.label : '' })
+  },
+
+  onApplyReasonInput(e) { this.setData({ applyReason: e.detail.value }) },
+
+  async submitRoleApply() {
+    if (this.data.applyingRole) return
+    const role = this.data.availableRoles[this.data.applyRoleIndex]
+    if (!role) {
+      wx.showToast({ title: '暂无可申请角色', icon: 'none' })
+      return
+    }
+    this.setData({ applyingRole: true })
+    try {
+      const res = await app.request({
+        url: '/api/auth/role-apply',
+        method: 'POST',
+        data: { role: role.role, reason: this.data.applyReason }
+      })
+      if (!res.success) {
+        wx.showToast({ title: res.error || '提交失败', icon: 'none' })
+        return
+      }
+      wx.showToast({ title: res.message || '已提交申请', icon: 'none' })
+      this.setData({ applyReason: '' })
+      this.loadRoleData()
+    } catch (e) {
+      wx.showToast({ title: '提交失败，请重试', icon: 'none' })
+    } finally {
+      this.setData({ applyingRole: false })
+    }
+  },
 
   /* ── 头像选择与上传 ── */
   chooseAvatar() {
