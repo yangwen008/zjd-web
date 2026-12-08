@@ -164,8 +164,19 @@
   <!-- 默认：浏览历史（点底部「看过」tab 进入） -->
   <view wx:else>
     <view class="history-header">
-      <text class="history-title">👀 看过</text>
-      <view class="header-search" bind:tap="openSearch"><text>🔍</text></view>
+      <view class="hero-glow"></view>
+      <view class="hero-glow hero-glow-sm"></view>
+      <view class="history-head">
+        <view class="history-title-row">
+          <text class="history-eyebrow">浏览足迹</text>
+          <text class="history-count" wx:if="{{historyList.length > 0}}">共 {{historyList.length}} 条</text>
+        </view>
+        <text class="history-title">最近浏览的资产都在这里</text>
+        <view class="header-search" bind:tap="openSearch">
+          <view class="search-ico"></view>
+          <text class="search-ph">搜索资产、地点、类型</text>
+        </view>
+      </view>
     </view>
     <view class="list">
       <view class="empty" wx:if="{{!loading && historyList.length === 0}}">
