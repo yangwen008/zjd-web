@@ -7,7 +7,7 @@ const ORG_ROLES = ['village_org', 'broker', 'project_publisher', 'notary', 'lawy
 const BIO_ROLES = ['village_org', 'project_publisher', 'fengshui']
 
 const ROLE_LABELS = {
-  user: '普通用户', broker: '合伙人', village_org: '村集体',
+  buyer: '普通用户', user: '普通用户', broker: '合伙人', village_org: '村集体',
   project_publisher: '项目发布者', notary: '公证处', lawyer: '律师',
   fengshui: '风水师', data_editor: '数据录入员',
   admin: '平台运营', superadmin: '超级管理员'
@@ -100,11 +100,16 @@ Page({
       const needsLicense = effectiveRoles.some((r) => ORG_ROLES.indexOf(r) >= 0)
       const needsBio = effectiveRoles.some((r) => BIO_ROLES.indexOf(r) >= 0)
       const isVillage = effectiveRoles.indexOf('village_org') >= 0
+      // 头部优先展示能力角色（如「合伙人」），没有业务角色时回退到普通用户
+      const caps = d.capabilities || []
+      const roleLabel = caps.length
+        ? caps.map((c) => c.label).join(' · ')
+        : (d.role_label || ROLE_LABELS[role] || '普通用户')
       this.setData({
         loading: false,
         phone: d.phone || '',
         role,
-        roleLabel: d.role_label || ROLE_LABELS[role] || '普通用户',
+        roleLabel,
         verified: d.verified || 0,
         wxOpenid: d.wx_openid || '',
         wxNickname: d.wx_nickname || '',

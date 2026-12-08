@@ -1,6 +1,7 @@
 // 角色常量（客户端/服务端通用，不依赖数据库）
 
 export const ROLE_LABELS: Record<string, string> = {
+  buyer: '普通用户',
   user: '普通用户',
   broker: '合伙人',
   village_org: '村集体',
@@ -14,6 +15,7 @@ export const ROLE_LABELS: Record<string, string> = {
 };
 
 export const ROLE_LEVELS: Record<string, number> = {
+  buyer: 10,
   user: 10,
   broker: 20,
   village_org: 20,

@@ -31,6 +31,7 @@ const MENU_ITEMS = [
 ];
 
 const ROLE_BADGES: Record<string, { label: string; color: string }> = {
+  buyer: { label: '普通用户', color: 'bg-gray-100 text-gray-600' },
   user: { label: '普通用户', color: 'bg-gray-100 text-gray-600' },
   broker: { label: '合伙人', color: 'bg-blue-100 text-blue-600' },
   village_org: { label: '村集体', color: 'bg-purple-100 text-purple-600' },
@@ -89,7 +90,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const effectiveRoles = user.roles && user.roles.length > 0 ? user.roles : [user.role];
   const visibleMenus = MENU_ITEMS.filter((item) => item.roles?.some((r) => effectiveRoles.includes(r)));
   const roleSummary = user.roles && user.roles.length > 0
-    ? user.roles.map((r) => ROLE_BADGES[r]?.label || r).join(' · ')
+    ? (user.roles.length > 1 ? user.roles.filter((r) => r !== 'user') : user.roles)
+        .map((r) => ROLE_BADGES[r]?.label || r).join(' · ')
     : user.role_label;
   const pageTitle = getPageTitle(pathname);
 

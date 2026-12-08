@@ -210,9 +210,11 @@ export async function getUserPermissions(userId: number): Promise<string[]> {
     console.error('[auth] 账号组角色读取失败，降级为当前账号角色:', error);
   }
 
+  // 历史基础角色 buyer 按 user 处理
+  const normalizedRoles = roles.map((r) => (r === 'buyer' ? 'user' : r));
   const perms = await query<{ permission: string }>(
-    `SELECT DISTINCT permission FROM role_permissions WHERE role IN (${roles.map(() => '?').join(',')})`,
-    ...roles
+    `SELECT DISTINCT permission FROM role_permissions WHERE role IN (${normalizedRoles.map(() => '?').join(',')})`,
+    ...normalizedRoles
   );
   return perms.map((p) => p.permission);
 }

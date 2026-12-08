@@ -106,7 +106,7 @@ export default function UserEditForm({ user, mode, onSave, onCancel, showMsg }: 
   const [orgLicense, setOrgLicense] = useState(user.org_license || '');
 
   // admin-only
-  const [role, setRole] = useState(user.role || 'user');
+  const [role, setRole] = useState(user.role === 'buyer' ? 'user' : (user.role || 'user'));
   const [dailyQuota, setDailyQuota] = useState(String(user.daily_quota ?? 3));
   const [newPassword, setNewPassword] = useState('');
 
@@ -260,9 +260,9 @@ export default function UserEditForm({ user, mode, onSave, onCancel, showMsg }: 
               </div>
             )}
             {user.verified ? (
-              <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full mt-1 inline-block">✓ 已认证</span>
+              <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full mt-1 inline-block">✓ 已实名认证</span>
             ) : (
-              <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full mt-1 inline-block">未认证</span>
+              <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full mt-1 inline-block">未实名认证</span>
             )}
           </div>
         </div>

@@ -9,6 +9,7 @@ interface UserInfo {
 }
 
 const ROLE_INFO: Record<string, { label: string; desc: string }> = {
+  buyer: { label: '普通用户', desc: '发布闲置资产、收藏感兴趣的资产' },
   user: { label: '普通用户', desc: '发布闲置资产、收藏感兴趣的资产' },
   broker: { label: '合伙人', desc: '发布房源、查看客户线索、展示专业领域' },
   village_org: { label: '村集体', desc: '发布村委直发资产、上传授权书、查看线索' },

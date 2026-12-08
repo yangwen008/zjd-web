@@ -17,6 +17,9 @@ export const PROVIDER_LABELS: Record<string, string> = {
   wechat_legacy: '微信',
 };
 
+/** 历史基础角色 buyer 统一按 user 处理 */
+const normalizeRole = (role: string) => (role === 'buyer' ? 'user' : role);
+
 export interface LinkedAccount {
   id: number;
   nickname: string;
@@ -158,17 +161,19 @@ export async function getAccountGroup(userId: number): Promise<AccountGroupInfo>
   });
 
   const linked_accounts: LinkedAccount[] = activeMembers.map((m) => {
-    const roles = unique([m.role, ...(approvedMap.get(m.id) || [])]);
+    const roles = unique([normalizeRole(m.role), ...(approvedMap.get(m.id) || []).map(normalizeRole)]);
     const providers = unique(providersMap.get(m.id) || []);
     return {
       id: m.id,
       nickname: m.nickname || `账号#${m.id}`,
       avatar_url: m.avatar_url,
       phone_masked: maskPhone(m.phone),
-      primary_role: m.role,
-      primary_role_label: ROLE_LABELS[m.role] || m.role,
+      primary_role: normalizeRole(m.role),
+      primary_role_label: ROLE_LABELS[normalizeRole(m.role)] || normalizeRole(m.role),
       roles,
-      role_labels: roles.map((r) => ROLE_LABELS[r] || r),
+      // 有业务角色时不展示基础角色，避免「普通用户 / 合伙人」同时出现
+      role_labels: (roles.length > 1 ? roles.filter((r) => r !== 'user') : roles)
+        .map((r) => ROLE_LABELS[r] || r),
       providers,
       provider_labels: providers.map((p) => PROVIDER_LABELS[p] || p),
       is_current: m.id === userId,
@@ -177,7 +182,7 @@ export async function getAccountGroup(userId: number): Promise<AccountGroupInfo>
 
   // 有效角色 = 当前账号全部角色 + 关联账号的业务角色
   const currentAccount = linked_accounts.find((m) => m.is_current);
-  const effective_roles: string[] = [...(currentAccount?.roles || [current.role])];
+  const effective_roles: string[] = [...(currentAccount?.roles || [normalizeRole(current.role)])];
   for (const account of linked_accounts) {
     if (account.is_current) continue;
     for (const role of account.roles) {
@@ -186,7 +191,10 @@ export async function getAccountGroup(userId: number): Promise<AccountGroupInfo>
     }
   }
 
-  const capabilities: RoleCapability[] = effective_roles
+  // 能力只展示业务角色；纯基础用户时才展示「普通用户」
+  const extraRoles = effective_roles.filter((r) => r !== 'user');
+  const displayRoles = extraRoles.length > 0 ? extraRoles : effective_roles;
+  const capabilities: RoleCapability[] = displayRoles
     .map((role): RoleCapability => {
       const owner = linked_accounts.find((m) => m.roles.includes(role));
       return {
