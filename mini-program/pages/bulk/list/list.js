@@ -8,20 +8,33 @@ Page({
     rightCol: [],
     loading: false,
     page: 1,
-    noMore: false
+    noMore: false,
+    provinceFallback: false
   },
 
   onLoad() { this.loadItems(true) },
 
   async loadItems(reset) {
     if (this.data.loading) return
-    if (reset) this.setData({ page: 1, noMore: false, items: [] })
+    if (reset) {
+      this.useAll = false
+      this.setData({ page: 1, noMore: false, items: [], provinceFallback: false })
+    }
     this.setData({ loading: true })
     try {
-      const loc = app.globalData.location
-      let url = '/api/bulk-projects?page=' + this.data.page + '&limit=10'
-      if (loc.province) url += '&province=' + encodeURIComponent(loc.province)
-      const res = await app.request({ url })
+      // 定位可能还没返回，不能直接读 loc.province，否则会抛错导致整页空白
+      const loc = app.globalData.location || {}
+      const baseUrl = '/api/bulk-projects?page=' + this.data.page + '&limit=10'
+      const useProvince = !!loc.province && !this.useAll
+      let url = baseUrl + (useProvince ? '&province=' + encodeURIComponent(loc.province) : '')
+      let res = await app.request({ url })
+      let fallback = false
+      // 当前省份没有大宗项目时自动回退到全国，避免从金刚区点进来是空的
+      if (reset && useProvince && res.success && Array.isArray(res.data) && res.data.length === 0) {
+        this.useAll = true
+        fallback = true
+        res = await app.request({ url: baseUrl })
+      }
       if (res.success && res.data) {
         const newItems = res.data.map(item => ({
           ...item,
@@ -34,7 +47,7 @@ Page({
         const all = reset ? newItems : this.data.items.concat(newItems)
         const leftCol = [], rightCol = []
         all.forEach((item, i) => { if (i % 2 === 0) leftCol.push(item); else rightCol.push(item) })
-        this.setData({ items: all, leftCol, rightCol, page: this.data.page + 1, noMore: newItems.length < 10 })
+        this.setData({ items: all, leftCol, rightCol, page: this.data.page + 1, noMore: newItems.length < 10, provinceFallback: fallback })
       }
     } catch (e) {}
     finally { this.setData({ loading: false }); wx.stopPullDownRefresh() }

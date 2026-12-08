@@ -1,5 +1,6 @@
 <!-- pages/bulk/list/list.wxml — 大宗路演列表（双列瀑布流） -->
 <view class="page">
+  <view class="fallback-tip" wx:if="{{provinceFallback}}">当前省份暂无大宗项目，已为你展示全国项目</view>
   <view class="waterfall">
     <view class="waterfall-col">
       <view class="bulk-card" wx:for="{{leftCol}}" wx:key="id" bind:tap="goDetail" data-id="{{item.id}}">

@@ -1,6 +1,16 @@
 /* pages/bulk/list/list.wxss — 大宗路演列表（与首页同一色板） */
 .page { min-height: 100vh; background: #f4f6f4; }
 
+.fallback-tip {
+  margin: 24rpx 24rpx 0;
+  padding: 16rpx 20rpx;
+  background: #fff8e1;
+  color: #8a6d3b;
+  font-size: 24rpx;
+  line-height: 1.5;
+  border-radius: 12rpx;
+}
+
 .waterfall { display: flex; gap: 18rpx; padding: 24rpx; }
 .waterfall-col { flex: 1; display: flex; flex-direction: column; }
 
