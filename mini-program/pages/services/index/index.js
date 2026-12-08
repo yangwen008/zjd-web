@@ -55,5 +55,13 @@ Page({
 
   goDetail(e) { wx.navigateTo({ url: '/pages/services/detail/detail?id=' + e.currentTarget.dataset.id }) },
   onPullDownRefresh() { this.loadItems(true) },
-  onReachBottom() { if (!this.data.noMore) this.loadItems(false) }
+  onReachBottom() { if (!this.data.noMore) this.loadItems(false) },
+
+  onShareAppMessage() {
+    return { title: '交易服务 · 公证/律师/风水 · 宅基点', path: '/pages/services/index/index' }
+  },
+
+  onShareTimeline() {
+    return { title: '交易服务 · 公证/律师/风水 · 宅基点' }
+  }
 })

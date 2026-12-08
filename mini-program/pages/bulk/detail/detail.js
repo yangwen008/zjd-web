@@ -155,5 +155,9 @@ Page({
 
   onShareAppMessage() {
     return { title: this.data.project.title || '宅基点 - 大宗路演', path: '/pages/bulk/detail/detail?id=' + this.projectId }
+  },
+
+  onShareTimeline() {
+    return { title: this.data.project.title || '宅基点 - 大宗路演', query: 'id=' + this.projectId }
   }
 })

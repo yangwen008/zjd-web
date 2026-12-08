@@ -92,5 +92,13 @@ Page({
   goAsset(e) { wx.navigateTo({ url: '/pages/asset/detail?id=' + e.currentTarget.dataset.id }) },
   goSearch() { wx.switchTab({ url: '/pages/search/search' }) },
   onPullDownRefresh() { this.loadAssets(true) },
-  onReachBottom() { if (!this.data.noMore) this.loadAssets(false) }
+  onReachBottom() { if (!this.data.noMore) this.loadAssets(false) },
+
+  onShareAppMessage() {
+    return { title: '按地区找农村资源 · 宅基点', path: '/pages/region/region' }
+  },
+
+  onShareTimeline() {
+    return { title: '按地区找农村资源 · 宅基点' }
+  }
 })

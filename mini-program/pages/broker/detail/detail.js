@@ -106,5 +106,21 @@ Page({
       wx.hideLoading()
       wx.showToast({ title: '获取联系方式失败', icon: 'none' })
     })
+  },
+
+  onShareAppMessage() {
+    const b = this.data.broker || {}
+    return {
+      title: (b.name || b.nickname || '合伙人') + '的主页 · 宅基点',
+      path: '/pages/broker/detail/detail?id=' + this.brokerId
+    }
+  },
+
+  onShareTimeline() {
+    const b = this.data.broker || {}
+    return {
+      title: (b.name || b.nickname || '合伙人') + '的主页 · 宅基点',
+      query: 'id=' + this.brokerId
+    }
   }
 })

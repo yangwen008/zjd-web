@@ -73,5 +73,13 @@ Page({
 
   goDetail(e) { wx.navigateTo({ url: '/pages/broker/detail/detail?id=' + e.currentTarget.dataset.id }) },
   onPullDownRefresh() { this.loadBrokers(true); wx.stopPullDownRefresh() },
-  onReachBottom() { if (!this.data.noMore) this.loadBrokers(false) }
+  onReachBottom() { if (!this.data.noMore) this.loadBrokers(false) },
+
+  onShareAppMessage() {
+    return { title: '合伙人推荐 · 宅基点', path: '/pages/broker/list/list' }
+  },
+
+  onShareTimeline() {
+    return { title: '合伙人推荐 · 宅基点' }
+  }
 })

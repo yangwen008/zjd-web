@@ -438,5 +438,15 @@ Page({
       path: '/pages/asset/detail?id=' + this.assetId,
       imageUrl: this.data.images[0] || ''
     }
+  },
+
+  onShareTimeline() {
+    const a = this.data.asset || {}
+    const parts = [a.title, this.data.locationText, this.data.priceText].filter(Boolean)
+    return {
+      title: parts.join(' ｜ ') || '农村优质资源推荐',
+      query: 'id=' + this.assetId,
+      imageUrl: this.data.images[0] || ''
+    }
   }
 })

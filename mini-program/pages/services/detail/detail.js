@@ -87,5 +87,21 @@ Page({
         }
       }
     })
+  },
+
+  onShareAppMessage() {
+    const p = this.data.prof || {}
+    return {
+      title: (p.name || this.data.typeLabel || '专业服务') + ' · 宅基点',
+      path: '/pages/services/detail/detail?id=' + this.profId
+    }
+  },
+
+  onShareTimeline() {
+    const p = this.data.prof || {}
+    return {
+      title: (p.name || this.data.typeLabel || '专业服务') + ' · 宅基点',
+      query: 'id=' + this.profId
+    }
   }
 })

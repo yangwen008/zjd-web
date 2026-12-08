@@ -42,5 +42,13 @@ Page({
 
   goDetail(e) { wx.navigateTo({ url: '/pages/bulk/detail/detail?id=' + e.currentTarget.dataset.id }) },
   onPullDownRefresh() { this.loadItems(true) },
-  onReachBottom() { if (!this.data.noMore) this.loadItems(false) }
+  onReachBottom() { if (!this.data.noMore) this.loadItems(false) },
+
+  onShareAppMessage() {
+    return { title: '大宗路演项目 · 宅基点', path: '/pages/bulk/list/list' }
+  },
+
+  onShareTimeline() {
+    return { title: '大宗路演项目 · 宅基点' }
+  }
 })

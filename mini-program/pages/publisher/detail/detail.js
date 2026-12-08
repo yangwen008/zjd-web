@@ -107,5 +107,12 @@ Page({
       title: (this.data.publisher.nickname || '发布者') + '的主页',
       path: '/pages/publisher/detail/detail?id=' + this.publisherId
     }
+  },
+
+  onShareTimeline() {
+    return {
+      title: (this.data.publisher.nickname || '发布者') + '的主页',
+      query: 'id=' + this.publisherId
+    }
   }
 })

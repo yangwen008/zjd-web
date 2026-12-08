@@ -336,5 +336,23 @@ Page({
   onPullDownRefresh() { this.loadAssets(true) },
   retryLoad() { this.loadAssets(true) },
   onReachBottom() { if (!this.data.noMore) this.loadAssets(false) },
+
+  onShareAppMessage() {
+    const first = (this.data.assets && this.data.assets[0]) || {}
+    return {
+      title: '宅基点 · 农村闲置资源与大宗项目',
+      path: '/pages/index/index',
+      imageUrl: first.firstImage || ''
+    }
+  },
+
+  onShareTimeline() {
+    const first = (this.data.assets && this.data.assets[0]) || {}
+    return {
+      title: '宅基点 · 农村闲置资源与大宗项目',
+      imageUrl: first.firstImage || ''
+    }
+  },
+
   noop() {} // 阻止城市选择器点击穿透
 })
