@@ -36,17 +36,23 @@
       <view class="form-row">
         <view class="form-item half">
           <text class="form-label">省份 *</text>
-          <input class="form-input" placeholder="四川省" bindinput="onInput" data-field="province" value="{{form.province}}" />
+          <picker bindchange="onProvinceChange" value="{{provinceIndex}}" range="{{provinceList}}">
+            <view class="form-picker">{{form.province || '请选择省份'}}</view>
+          </picker>
         </view>
         <view class="form-item half">
           <text class="form-label">城市</text>
-          <input class="form-input" placeholder="成都市" bindinput="onInput" data-field="city" value="{{form.city}}" />
+          <picker bindchange="onCityChange" value="{{cityIndex}}" range="{{cityList}}" disabled="{{!form.province}}">
+            <view class="form-picker">{{form.city || (form.province ? '请选择城市' : '请先选择省份')}}</view>
+          </picker>
         </view>
       </view>
       <view class="form-row">
         <view class="form-item half">
           <text class="form-label">区县</text>
-          <input class="form-input" placeholder="崇州市" bindinput="onInput" data-field="district" value="{{form.district}}" />
+          <picker bindchange="onDistrictChange" value="{{districtIndex}}" range="{{districtList}}" disabled="{{!form.city}}">
+            <view class="form-picker">{{form.district || (form.city ? '请选择区县' : '请先选择城市')}}</view>
+          </picker>
         </view>
         <view class="form-item half">
           <text class="form-label">详细地址</text>

@@ -61,6 +61,14 @@ Page({
       { key: 'noise', icon: '🔇', label: '噪声指数', enabled: false }
     ],
 
+    // 省市区三级联动（与 PC 端 AssetEditForm 一致，数据来自 /api/regions）
+    provinceList: [],
+    cityList: [],
+    districtList: [],
+    provinceIndex: 0,
+    cityIndex: 0,
+    districtIndex: 0,
+
     images: [],
     submitting: false
   },
@@ -75,11 +83,9 @@ Page({
     }
     const loc = app.globalData.location
     if (loc.province) {
-      this.setData({
-        'form.province': loc.province,
-        'form.city': loc.city || '',
-        'form.district': loc.district || ''
-      })
+      this.applyRegionAddress(loc)
+    } else {
+      this.fetchRegionNames('province').then((provinces) => this.setData({ provinceList: provinces }))
     }
   },
 
@@ -137,33 +143,26 @@ Page({
       success: (res) => {
         this._gpsLat = res.latitude
         this._gpsLng = res.longitude
-        // 通过后端代理反查地址（不在前端暴露地图 API Key）
+        // 通过后端代理反查地址（腾讯地图 Key 配置在服务端，不暴露到前端）
         wx.request({
-          url: getApp().globalData.baseUrl + '/api/wx/geocoder?lat=' + res.latitude + '&lng=' + res.longitude,
+          url: app.globalData.baseUrl + '/api/wx/geocoder?lat=' + res.latitude + '&lng=' + res.longitude,
           success: (addrRes) => {
             const data = addrRes.data || {}
             const addr = data.address || {}
-            if (data.success && addr.province) {
-              this.setData({
-                'form.province': addr.province || '',
-                'form.city': addr.city || '',
-                'form.district': addr.district || '',
-                'form.address': addr.detail || this.data.form.address
+            if (data.success && (addr.province || addr.city)) {
+              this.applyRegionAddress(addr).then(() => {
+                this.fillAddressDetail(addr)
+                if (addr.district) {
+                  wx.showToast({ title: '定位成功', icon: 'success' })
+                } else {
+                  wx.showToast({ title: '已定位，请选择区县', icon: 'none' })
+                }
               })
-              // 免Key反查只能到城市级，区县缺失时引导地图选点补全
-              if (!addr.district) {
-                this.pickLocation(true)
-              } else {
-                wx.showToast({ title: '定位成功', icon: 'success' })
-              }
             } else {
-              this.pickLocation(true)
+              wx.showToast({ title: '定位失败，请手动选择省市区', icon: 'none' })
             }
           },
-          fail: () => {
-            wx.showToast({ title: '地址解析失败，请在地图上选点', icon: 'none' })
-            this.pickLocation(true)
-          }
+          fail: () => wx.showToast({ title: '地址解析失败，请手动选择省市区', icon: 'none' })
         })
       },
       fail: (err) => {
@@ -171,12 +170,9 @@ Page({
         if (msg.indexOf('auth') > -1) {
           wx.showModal({
             title: '需要定位权限',
-            content: '请在设置中允许小程序获取位置信息，或直接在地图上选点',
+            content: '请在设置中允许小程序获取位置信息',
             confirmText: '去设置',
-            success: (r) => {
-              if (r.confirm) wx.openSetting()
-              else this.pickLocation(false)
-            }
+            success: (r) => { if (r.confirm) wx.openSetting() }
           })
         } else {
           wx.showToast({ title: '定位失败，请检查定位权限', icon: 'none' })
@@ -185,66 +181,101 @@ Page({
     })
   },
 
-  // 微信原生地图选点（无需地图 Key），补全区县和详细地址
-  pickLocation(auto) {
-    const opts = {
-      success: (res) => {
-        this._gpsLat = res.latitude
-        this._gpsLng = res.longitude
-        const parsed = this.parseAddress(res.address || '')
-        const patch = {}
-        if (parsed.province) patch['form.province'] = parsed.province
-        if (parsed.city) patch['form.city'] = parsed.city
-        if (parsed.district) patch['form.district'] = parsed.district
-        const detail = parsed.detail || res.address || res.name || ''
-        if (detail) patch['form.address'] = detail
-        this.setData(patch)
-        wx.showToast({ title: '地址已填好', icon: 'success' })
-      },
-      fail: () => {
-        if (!auto) wx.showToast({ title: '未选择位置', icon: 'none' })
-      }
-    }
-    if (this._gpsLat && this._gpsLng) {
-      opts.latitude = this._gpsLat
-      opts.longitude = this._gpsLng
-    }
-    wx.chooseLocation(opts)
+  // 详细地址：去掉已填的省市区前缀，只保留街道/村
+  fillAddressDetail(addr) {
+    let detail = addr.detail || ''
+    ;[addr.province, addr.city, addr.district].forEach((p) => {
+      if (p) detail = detail.replace(p, '')
+    })
+    detail = detail.trim()
+    if (detail) this.setData({ 'form.address': detail })
   },
 
-  // 解析“四川省成都市崇州市街子镇xx村”为省/市/区县/详细地址
-  parseAddress(text) {
-    let rest = (text || '').trim()
-    const result = { province: '', city: '', district: '', detail: '' }
-    if (!rest) return result
+  // 请求行政区列表
+  fetchRegionNames(level, province, city) {
+    return new Promise((resolve) => {
+      let url = app.globalData.baseUrl + '/api/regions?level=' + level
+      if (province) url += '&province=' + encodeURIComponent(province)
+      if (city) url += '&city=' + encodeURIComponent(city)
+      wx.request({
+        url,
+        success: (res) => {
+          const list = (res.data && res.data.data) || []
+          resolve(list.map((r) => r.name))
+        },
+        fail: () => resolve([])
+      })
+    })
+  },
 
-    // 直辖市：省、市相同
-    const municipality = rest.match(/^(北京市|上海市|天津市|重庆市)/)
-    if (municipality) {
-      result.province = municipality[1]
-      result.city = municipality[1]
-      rest = rest.slice(municipality[1].length)
-    } else {
-      const prov = rest.match(/^(.+?(?:省|自治区|特别行政区))/)
-      if (prov) {
-        result.province = prov[1]
-        rest = rest.slice(prov[1].length)
+  // 把定位/已有数据同步到省市区三级选择器
+  applyRegionAddress(addr) {
+    return this.fetchRegionNames('province').then((provinces) => {
+      const patch = {
+        provinceList: provinces,
+        provinceIndex: Math.max(0, provinces.indexOf(addr.province)),
+        'form.province': addr.province || ''
       }
-      const city = rest.match(/^(.+?(?:市|自治州|地区|盟))/)
-      if (city) {
-        result.city = city[1]
-        rest = rest.slice(city[1].length)
+      if (!addr.province) {
+        this.setData(patch)
+        return
       }
-    }
+      return this.fetchRegionNames('city', addr.province).then((cities) => {
+        patch.cityList = cities
+        patch.cityIndex = Math.max(0, cities.indexOf(addr.city))
+        patch['form.city'] = addr.city || ''
+        if (!addr.city) {
+          this.setData(patch)
+          return
+        }
+        return this.fetchRegionNames('district', addr.province, addr.city).then((districts) => {
+          patch.districtList = districts
+          patch.districtIndex = Math.max(0, districts.indexOf(addr.district))
+          patch['form.district'] = addr.district || ''
+          this.setData(patch)
+        })
+      })
+    })
+  },
 
-    const district = rest.match(/^(.+?(?:区|县|自治县|旗|市))/)
-    if (district) {
-      result.district = district[1]
-      rest = rest.slice(district[1].length)
+  onProvinceChange(e) {
+    const idx = Number(e.detail.value)
+    const province = this.data.provinceList[idx] || ''
+    this.setData({
+      provinceIndex: idx,
+      cityIndex: 0,
+      districtIndex: 0,
+      cityList: [],
+      districtList: [],
+      'form.province': province,
+      'form.city': '',
+      'form.district': ''
+    })
+    if (province) {
+      this.fetchRegionNames('city', province).then((cities) => this.setData({ cityList: cities }))
     }
+  },
 
-    result.detail = rest.trim()
-    return result
+  onCityChange(e) {
+    const idx = Number(e.detail.value)
+    const city = this.data.cityList[idx] || ''
+    this.setData({
+      cityIndex: idx,
+      districtIndex: 0,
+      districtList: [],
+      'form.city': city,
+      'form.district': ''
+    })
+    if (city) {
+      this.fetchRegionNames('district', this.data.form.province, city)
+        .then((districts) => this.setData({ districtList: districts }))
+    }
+  },
+
+  onDistrictChange(e) {
+    const idx = Number(e.detail.value)
+    const district = this.data.districtList[idx] || ''
+    this.setData({ districtIndex: idx, 'form.district': district })
   },
 
   chooseImage() {
