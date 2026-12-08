@@ -119,7 +119,7 @@
     <view class="form-section">
       <text class="section-title">🏗️ 基建配套</text>
       <view class="infra-grid">
-        <view class="infra-item" wx:for="{{infraItems}}" wx:key="key" bind:tap="toggleInfra" data-index="{{index}}">
+        <view class="infra-item {{item.enabled ? 'on' : ''}}" wx:for="{{infraItems}}" wx:key="key" bind:tap="toggleInfra" data-index="{{index}}">
           <text class="infra-icon">{{item.icon}}</text>
           <text class="infra-label">{{item.label}}</text>
           <view class="infra-check {{item.enabled ? 'checked' : ''}}">
@@ -133,7 +133,7 @@
     <view class="form-section">
       <text class="section-title">🌿 环境指标</text>
       <view class="infra-grid">
-        <view class="infra-item" wx:for="{{envItems}}" wx:key="key" bind:tap="toggleEnv" data-index="{{index}}">
+        <view class="infra-item {{item.enabled ? 'on' : ''}}" wx:for="{{envItems}}" wx:key="key" bind:tap="toggleEnv" data-index="{{index}}">
           <text class="infra-icon">{{item.icon}}</text>
           <text class="infra-label">{{item.label}}</text>
           <view class="infra-check {{item.enabled ? 'checked' : ''}}">
