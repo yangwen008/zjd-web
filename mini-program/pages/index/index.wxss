@@ -83,6 +83,13 @@
 .city-item { display: flex; justify-content: space-between; align-items: center; padding: 24rpx 0; border-bottom: 1rpx solid #f5f5f5; font-size: 28rpx; color: #1d2129; }
 .city-arrow { color: #c9cfcb; font-size: 24rpx; }
 .city-back { padding: 24rpx 30rpx; color: #1f6e52; font-size: 26rpx; border-bottom: 1rpx solid #f0f0f0; }
+.city-loading { padding: 40rpx 30rpx; text-align: center; font-size: 26rpx; color: #86909c; }
+
+/* 直辖市快捷选择 */
+.municipality { padding: 20rpx 30rpx 8rpx; }
+.municipality-title { font-size: 24rpx; color: #86909c; }
+.municipality-list { display: flex; flex-wrap: wrap; gap: 16rpx; margin-top: 14rpx; }
+.municipality-item { padding: 12rpx 26rpx; background: #e8f5e9; color: #1f6e52; font-size: 26rpx; border-radius: 999rpx; }
 
 /* 附近资产 */
 .section { padding: 0 24rpx; margin-bottom: 20rpx; }

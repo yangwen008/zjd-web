@@ -35,8 +35,15 @@ Page({
     page: 1,
     showCityPicker: false,
     provinces: [],
+    municipalities: [
+      { label: '北京', name: '北京市' },
+      { label: '天津', name: '天津市' },
+      { label: '上海', name: '上海市' },
+      { label: '重庆', name: '重庆市' }
+    ],
     selectedCity: '',
-    cities: []
+    cities: [],
+    citiesLoading: false
   },
 
   onShow() {
@@ -105,10 +112,13 @@ Page({
 
   updateLocation() {
     const loc = app.globalData.location
-    if (loc.city) {
-      this.setData({ locationText: loc.province.replace(/省|市/g, '') + '·' + loc.city.replace(/市/g, '') })
-    } else if (loc.province) {
-      this.setData({ locationText: loc.province.replace(/省|市/g, '') })
+    const province = (loc.province || '').replace(/(省|市)$/, '')
+    const city = (loc.city || '').replace(/市$/, '')
+    if (city && city !== province) {
+      this.setData({ locationText: province + '·' + city })
+    } else if (province) {
+      // 直辖市省市同名，只显示一次，避免出现「北京·北京」
+      this.setData({ locationText: province })
     } else {
       // 用户拒绝定位或定位失败：显示"全国"，数据接口不加 province 即返回全国
       this.setData({ locationText: '全国' })
@@ -317,18 +327,38 @@ Page({
     this.loadAssets(true)
   },
 
+  // 直辖市：省市同名，直接按「北京市/天津市/上海市/重庆市」定位
+  selectMunicipality(e) {
+    const name = e.currentTarget.dataset.name
+    app.globalData.location.province = name
+    app.globalData.location.city = name
+    app.globalData.location.district = ''
+    this._lastProvince = name
+    this.updateLocation()
+    this.setData({ showCityPicker: false, selectedCity: '', cities: [] })
+    this.loadAssets(true)
+  },
+
   async showCities(e) {
     const province = e.currentTarget.dataset.name
-    this.setData({ selectedCity: province })
+    this.setData({ selectedCity: province, citiesLoading: true, cities: [] })
     try {
       const res = await app.request({ url: '/api/regions?level=city&province=' + encodeURIComponent(province) })
       if (res.success && res.data && res.data.length > 0) {
-        this.setData({ cities: res.data })
+        // 直辖市只有一个同名「市」，直接选中，避免出现只有一个选项的空列表
+        if (res.data.length === 1 && res.data[0].name === province) {
+          this.setData({ citiesLoading: false })
+          this.selectMunicipality(e)
+          return
+        }
+        this.setData({ cities: res.data, citiesLoading: false })
       } else {
         // 该省份没有城市数据，直接选中该省份
+        this.setData({ citiesLoading: false })
         this.selectProvince(e)
       }
     } catch (e) {
+      this.setData({ citiesLoading: false })
       console.error('showCities error:', e)
       wx.showToast({ title: '加载城市失败', icon: 'none' })
     }
