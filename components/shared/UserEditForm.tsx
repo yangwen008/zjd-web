@@ -116,11 +116,17 @@ export default function UserEditForm({ user, mode, onSave, onCancel, showMsg }: 
   const [saving, setSaving] = useState(false);
 
   /* ── derived flags ── */
-  const currentRole = mode === 'admin' ? role : user.role;
   // 自己编辑时按「有效角色」展示，兼容账号组/多角色申请的附加能力
   const effectiveRoles = mode === 'admin'
     ? [role]
     : (user.roles && user.roles.length > 0 ? user.roles : [user.role]);
+  const currentRole = mode === 'admin'
+    ? role
+    : effectiveRoles.includes('village_org')
+      ? 'village_org'
+      : effectiveRoles.includes('project_publisher')
+        ? 'project_publisher'
+        : user.role;
   const isBrokerRole = effectiveRoles.some((r) => BROKER_ROLES.has(r));
   const needsLicense = effectiveRoles.some((r) => ORG_ROLES.has(r));
   const needsBio = effectiveRoles.some((r) => BIO_ROLES.has(r));
@@ -246,8 +252,12 @@ export default function UserEditForm({ user, mode, onSave, onCancel, showMsg }: 
           </div>
           <div>
             <div className="text-xl font-bold text-gray-900">{user.nickname}</div>
-            {mode === 'self' && user.role_label && (
-              <div className="text-sm text-gray-500">{user.role_label}</div>
+            {mode === 'self' && (
+              <div className="text-sm text-gray-500">
+                {user.capabilities?.length
+                  ? user.capabilities.map((c) => c.label).join(' · ')
+                  : user.role_label}
+              </div>
             )}
             {user.verified ? (
               <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full mt-1 inline-block">✓ 已认证</span>

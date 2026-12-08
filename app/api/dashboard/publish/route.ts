@@ -129,9 +129,10 @@ export async function POST(request: Request) {
     // 分支 2：发布大宗路演项目 (project_publisher / admin / superadmin)
     // ==========================================
     if (target === 'bulk_project') {
-      // 权限校验
+      // 权限校验（按有效角色：当前账号 + 已审批角色 + 关联账号业务角色）
       const allowedRoles = ['project_publisher', 'admin', 'superadmin'];
-      if (!allowedRoles.includes(user.role)) {
+      const effectiveRoles = await getEffectiveRoles(user.id);
+      if (!allowedRoles.some((r) => effectiveRoles.includes(r))) {
         return NextResponse.json({ success: false, error: '无权发布大宗项目' }, { status: 403 });
       }
 

@@ -9,6 +9,7 @@ interface UserInfo {
   phone: string;
   role: string;
   role_label: string;
+  roles?: string[];
   avatar_url: string | null;
   permissions: string[];
 }
@@ -85,7 +86,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (!user) return null;
 
   const badge = ROLE_BADGES[user.role] || ROLE_BADGES.user;
-  const visibleMenus = MENU_ITEMS.filter((item) => item.roles?.includes(user.role));
+  const effectiveRoles = user.roles && user.roles.length > 0 ? user.roles : [user.role];
+  const visibleMenus = MENU_ITEMS.filter((item) => item.roles?.some((r) => effectiveRoles.includes(r)));
+  const roleSummary = user.roles && user.roles.length > 0
+    ? user.roles.map((r) => ROLE_BADGES[r]?.label || r).join(' · ')
+    : user.role_label;
   const pageTitle = getPageTitle(pathname);
 
   return (
@@ -237,7 +242,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl border border-gray-100 shadow-lg py-1 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
                   <div className="px-4 py-2 border-b border-gray-50">
                     <p className="text-sm font-medium text-gray-900 truncate">{user.nickname}</p>
-                    <p className="text-xs text-gray-500 truncate">{user.role_label}</p>
+                    <p className="text-xs text-gray-500 truncate">{roleSummary}</p>
                   </div>
                   <Link 
                     href="/dashboard/profile" 

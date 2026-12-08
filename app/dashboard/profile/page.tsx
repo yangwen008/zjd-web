@@ -107,8 +107,11 @@ export default function ProfilePage() {
   const capabilities = user.capabilities || [];
 
   return (
-    <div className="max-w-2xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">👤 个人资料</h1>
+    <div className="max-w-6xl">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">👤 个人资料</h1>
+        <p className="text-sm text-gray-500 mt-1">管理您的资料、角色能力与账号关联</p>
+      </div>
 
       {msg && (
         <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
@@ -118,16 +121,20 @@ export default function ProfilePage() {
         </div>
       )}
 
-      <UserEditForm
-        user={user}
-        mode="self"
-        onSave={handleSave}
-        onCancel={() => {}}
-        showMsg={show}
-      />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div className="lg:col-span-2">
+          <UserEditForm
+            user={user}
+            mode="self"
+            onSave={handleSave}
+            onCancel={() => {}}
+            showMsg={show}
+          />
+        </div>
 
-      {/* 账号与能力 */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6 mt-6">
+        <div className="space-y-6">
+          {/* 账号与能力 */}
+      <div className="bg-white rounded-xl border border-gray-100 p-5">
         <div className="flex items-center justify-between mb-2">
           <h2 className="font-bold text-gray-900">🧩 账号与能力</h2>
           {linkedAccounts.length > 1 && (
@@ -186,7 +193,7 @@ export default function ProfilePage() {
       </div>
 
       {/* 角色申请 */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6 mt-6">
+      <div className="bg-white rounded-xl border border-gray-100 p-5">
         <div className="flex items-center justify-between mb-2">
           <h2 className="font-bold text-gray-900">🎯 角色申请</h2>
           <button
@@ -255,12 +262,14 @@ export default function ProfilePage() {
       </div>
 
       {/* Permissions */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6 mt-6">
+      <div className="bg-white rounded-xl border border-gray-100 p-5">
         <h2 className="font-bold text-gray-900 mb-4">🔑 我的权限</h2>
         <div className="flex flex-wrap gap-2">
           {(user.permissions || []).map((p) => (
             <span key={p} className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">{p}</span>
           ))}
+        </div>
+      </div>
         </div>
       </div>
     </div>
