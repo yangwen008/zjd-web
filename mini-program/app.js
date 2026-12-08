@@ -8,23 +8,24 @@ App({
   },
 
   // ═══ 资产统一配置（与 Web lib/asset-config.ts 保持一致） ═══
+  // priceMode 决定发布时价格怎么填：annual=年租金(万元/年)；perMu=单价(元/亩/年)自动算年租金；perSqm=单价(元/m²/年)
   assetConfig: {
     ASSET_TYPES: [
-      { value: '耕地', icon: '🌾', category: 'land' },
-      { value: '林地', icon: '🌲', category: 'land' },
-      { value: '果园', icon: '🍊', category: 'land' },
-      { value: '荒山', icon: '⛰️', category: 'land' },
-      { value: '养殖用地', icon: '🐟', category: 'land' },
-      { value: '水域', icon: '🌊', category: 'land' },
-      { value: '林盘', icon: '🌿', category: 'land' },
-      { value: '农房', icon: '🏘️', category: 'building' },
-      { value: '厂房', icon: '🏭', category: 'building' },
-      { value: '商铺', icon: '🏪', category: 'building' },
-      { value: '商业', icon: '🏬', category: 'building' },
-      { value: '集体建设用地', icon: '🏗️', category: 'building' },
-      { value: '国有建设用地', icon: '🏛️', category: 'building' },
-      { value: '古村落', icon: '🏚️', category: 'building' },
-      { value: '民宿群', icon: '🏡', category: 'building' }
+      { value: '耕地', icon: '🌾', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+      { value: '林地', icon: '🌲', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+      { value: '果园', icon: '🍊', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+      { value: '荒山', icon: '⛰️', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+      { value: '养殖用地', icon: '🐟', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+      { value: '水域', icon: '🌊', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+      { value: '林盘', icon: '🌿', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+      { value: '集体建设用地', icon: '🏗️', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+      { value: '国有建设用地', icon: '🏛️', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+      { value: '农房', icon: '🏘️', category: 'building', areaUnit: 'm²', priceMode: 'annual' },
+      { value: '古村落', icon: '🏚️', category: 'building', areaUnit: 'm²', priceMode: 'annual' },
+      { value: '民宿群', icon: '🏡', category: 'building', areaUnit: 'm²', priceMode: 'annual' },
+      { value: '厂房', icon: '🏭', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' },
+      { value: '商铺', icon: '🏪', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' },
+      { value: '商业', icon: '🏬', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' }
     ],
     AREA_UNITS: ['亩', 'm²'],
     PRICE_UNITS: ['万元/年', '元/亩/年', '元/m²/年', '元/年'],
@@ -43,12 +44,42 @@ App({
     LEGACY_INFRA_KEY_MAP: { electricity: 'power_residential', water: 'water_tap' }
   },
 
-  // 按资产类别给默认单位（地类→亩/元亩年；房类→m²/元m²年）
+  // 按资产类型决定价格信息怎么填（单位锁定，不让用户选）
+  getPriceConfig(assetType) {
+    const def = this.assetConfig.ASSET_TYPES.find(t => t.value === assetType)
+    switch (def && def.priceMode) {
+      case 'perMu':
+        return { priceUnit: '元/亩/年', areaUnit: '亩', priceMode: 'perMu', label: '单价', placeholder: '每亩每年（元）', step: '0.01', showAnnualPreview: true, previewHint: '年租金 = 单价 × 面积' }
+      case 'perSqm':
+        return { priceUnit: '元/m²/年', areaUnit: 'm²', priceMode: 'perSqm', label: '单价', placeholder: '每平米每年（元）', step: '0.01', showAnnualPreview: true, previewHint: '年租金 = 单价 × 面积' }
+      case 'annual':
+      default:
+        return { priceUnit: '万元/年', areaUnit: 'm²', priceMode: 'annual', label: '年租金', placeholder: '每年（万元）', step: '0.1', showAnnualPreview: false }
+    }
+  },
+
+  // 兼容旧调用：默认单位委托给 getPriceConfig
   getDefaultUnits(assetType) {
-    const land = this.assetConfig.ASSET_TYPES.filter(t => t.category === 'land').map(t => t.value);
-    return land.indexOf(assetType) >= 0
-      ? { area_unit: '亩', price_unit: '元/亩/年' }
-      : { area_unit: 'm²', price_unit: '元/m²/年' };
+    const c = this.getPriceConfig(assetType)
+    return { area_unit: c.areaUnit, price_unit: c.priceUnit }
+  },
+
+  // 由单价 + 面积反推年租金（万元/年），用于发布页预览
+  computeAnnualRent(priceYear, priceUnit, area) {
+    const py = parseFloat(String(priceYear == null ? '' : priceYear))
+    if (!isFinite(py) || py <= 0) return null
+    let wan
+    if (priceUnit === '元/亩/年' || priceUnit === '元/m²/年') {
+      const ar = parseFloat(String(area == null ? '' : area))
+      if (!isFinite(ar) || ar <= 0) return null
+      wan = (py * ar) / 10000
+    } else if (priceUnit === '元/年') {
+      wan = py / 10000
+    } else {
+      wan = py
+    }
+    const digits = wan >= 100 ? 0 : (wan >= 1 ? 1 : 2)
+    return { wan: wan, text: wan.toFixed(digits) + ' 万元/年' }
   },
 
   formatAssetArea(area, unit) {

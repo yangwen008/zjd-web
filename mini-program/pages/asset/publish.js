@@ -5,16 +5,15 @@ Page({
   data: {
     form: {
       title: '', description: '', province: '', city: '', district: '', address: '',
-      area_mu: '', area_unit: '亩', lease_years: '', price_year: '', price_unit: '万元/年', price_total: '',
+      area_mu: '', area_unit: 'm²', lease_years: '', price_year: '', price_unit: '万元/年', price_total: '',
       contact_name: '', contact_phone: '', asset_type: '',
       certification: 'uncertified'
     },
     typeOptions: app.assetConfig.ASSET_TYPES.map(t => t.value),
     typeIndex: -1,
-    areaUnitOptions: app.assetConfig.AREA_UNITS,
-    areaUnitIndex: 0,
-    priceUnitOptions: app.assetConfig.PRICE_UNITS,
-    priceUnitIndex: 0,
+    // 价格信息由资产类型决定（单位锁定，不让用户选），以下为初始默认，onLoad/选类型时刷新
+    priceCfg: { priceUnit: '万元/年', areaUnit: 'm²', label: '年租金', placeholder: '每年（万元）', showAnnualPreview: false },
+    annualPreview: '',
 
     // 流转方式
     transferOptions: [
@@ -85,34 +84,46 @@ Page({
     } else {
       this.fetchRegionNames('province').then((provinces) => this.setData({ provinceList: provinces }))
     }
+    // 初始化价格填法（按当前/默认资产类型锁定单位）
+    this._applyPriceConfig(this.data.form.asset_type)
   },
 
   onInput(e) {
-    this.setData({ ['form.' + e.currentTarget.dataset.field]: e.detail.value })
+    const field = e.currentTarget.dataset.field
+    const val = e.detail.value
+    this.setData({ ['form.' + field]: val })
+    // 面积或单价变化时，实时重算年租金预览
+    if (field === 'area_mu' || field === 'price_year') {
+      const f = Object.assign({}, this.data.form, { [field]: val })
+      const show = this.data.priceCfg && this.data.priceCfg.showAnnualPreview
+      const r = show ? app.computeAnnualRent(f.price_year, f.price_unit, f.area_mu) : null
+      this.setData({ annualPreview: r ? r.text : '' })
+    }
+  },
+
+  // 按资产类型刷新价格填法 + 单位 + 年租金预览
+  _applyPriceConfig(type) {
+    const c = app.getPriceConfig(type)
+    this.setData({
+      priceCfg: c,
+      'form.area_unit': c.areaUnit,
+      'form.price_unit': c.priceUnit
+    })
+    this._refreshAnnual()
+  },
+
+  _refreshAnnual() {
+    const c = this.data.priceCfg
+    if (!c || !c.showAnnualPreview) { this.setData({ annualPreview: '' }); return }
+    const r = app.computeAnnualRent(this.data.form.price_year, this.data.form.price_unit, this.data.form.area_mu)
+    this.setData({ annualPreview: r ? r.text : '' })
   },
 
   onTypeChange(e) {
     const idx = Number(e.detail.value)
     const type = this.data.typeOptions[idx]
-    const d = app.getDefaultUnits(type)
-    this.setData({
-      typeIndex: idx,
-      'form.asset_type': type,
-      'form.area_unit': d.area_unit,
-      'form.price_unit': d.price_unit,
-      areaUnitIndex: Math.max(0, app.assetConfig.AREA_UNITS.indexOf(d.area_unit)),
-      priceUnitIndex: Math.max(0, app.assetConfig.PRICE_UNITS.indexOf(d.price_unit))
-    })
-  },
-
-  onAreaUnitChange(e) {
-    const idx = Number(e.detail.value)
-    this.setData({ areaUnitIndex: idx, 'form.area_unit': this.data.areaUnitOptions[idx] })
-  },
-
-  onPriceUnitChange(e) {
-    const idx = Number(e.detail.value)
-    this.setData({ priceUnitIndex: idx, 'form.price_unit': this.data.priceUnitOptions[idx] })
+    this.setData({ typeIndex: idx, 'form.asset_type': type })
+    this._applyPriceConfig(type)
   },
 
   onTransferChange(e) {

@@ -3,28 +3,37 @@
 // 修改类型/单位时，三处需同步：本文件、mini-program/app.js、sql 迁移。
 
 /* ─── 资产类型（统一新清单） ─── */
+// priceMode 决定发布时“价格”怎么填：
+//   annual  → 填年租金总价（万元/年），如农房/古村落/民宿群
+//   perMu   → 填每亩每年单价（元/亩/年），自动算年租金，如耕地/林地/果园…及建设用地
+//   perSqm  → 填每平米每年单价（元/m²/年），自动算年租金，如厂房/商铺/商业
+// areaUnit 与 priceMode 绑定：perMu→亩，annual/perSqm→m²，保证“单价×面积”口径一致。
+export type PriceMode = 'annual' | 'perMu' | 'perSqm';
+
 export interface AssetTypeDef {
   value: string;
   icon: string;
-  category: 'land' | 'building'; // 地类→亩，房类→m²
+  category: 'land' | 'building';
+  areaUnit: '亩' | 'm²';
+  priceMode: PriceMode;
 }
 
 export const ASSET_TYPES: AssetTypeDef[] = [
-  { value: '耕地', icon: '🌾', category: 'land' },
-  { value: '林地', icon: '🌲', category: 'land' },
-  { value: '果园', icon: '🍊', category: 'land' },
-  { value: '荒山', icon: '⛰️', category: 'land' },
-  { value: '养殖用地', icon: '🐟', category: 'land' },
-  { value: '水域', icon: '🌊', category: 'land' },
-  { value: '林盘', icon: '🌿', category: 'land' },
-  { value: '农房', icon: '🏘️', category: 'building' },
-  { value: '厂房', icon: '🏭', category: 'building' },
-  { value: '商铺', icon: '🏪', category: 'building' },
-  { value: '商业', icon: '🏬', category: 'building' },
-  { value: '集体建设用地', icon: '🏗️', category: 'building' },
-  { value: '国有建设用地', icon: '🏛️', category: 'building' },
-  { value: '古村落', icon: '🏚️', category: 'building' },
-  { value: '民宿群', icon: '🏡', category: 'building' },
+  { value: '耕地', icon: '🌾', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+  { value: '林地', icon: '🌲', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+  { value: '果园', icon: '🍊', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+  { value: '荒山', icon: '⛰️', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+  { value: '养殖用地', icon: '🐟', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+  { value: '水域', icon: '🌊', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+  { value: '林盘', icon: '🌿', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+  { value: '集体建设用地', icon: '🏗️', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+  { value: '国有建设用地', icon: '🏛️', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+  { value: '农房', icon: '🏘️', category: 'building', areaUnit: 'm²', priceMode: 'annual' },
+  { value: '古村落', icon: '🏚️', category: 'building', areaUnit: 'm²', priceMode: 'annual' },
+  { value: '民宿群', icon: '🏡', category: 'building', areaUnit: 'm²', priceMode: 'annual' },
+  { value: '厂房', icon: '🏭', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' },
+  { value: '商铺', icon: '🏪', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' },
+  { value: '商业', icon: '🏬', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' },
 ];
 
 export const ASSET_TYPE_VALUES = ASSET_TYPES.map((t) => t.value);
@@ -35,8 +44,72 @@ export function isLandType(type?: string | null): boolean {
   return !!type && LAND_TYPES.has(type);
 }
 
+export function getAssetTypeDef(type?: string | null): AssetTypeDef | undefined {
+  return ASSET_TYPES.find((t) => t.value === type);
+}
+
 export function getAssetTypeIcon(type?: string | null): string {
-  return ASSET_TYPES.find((t) => t.value === type)?.icon || '🏞️';
+  return getAssetTypeDef(type)?.icon || '🏞️';
+}
+
+/* ─── 按资产类型决定价格信息怎么填 ─── */
+export interface PriceConfig {
+  priceUnit: string;
+  areaUnit: string;
+  priceMode: PriceMode;
+  label: string; // 输入框标签：年租金 / 单价
+  placeholder: string;
+  step: string;
+  showAnnualPreview: boolean;
+  previewHint?: string;
+}
+
+export function getPriceConfig(assetType?: string | null): PriceConfig {
+  const def = getAssetTypeDef(assetType);
+  switch (def?.priceMode) {
+    case 'perMu':
+      return {
+        priceUnit: '元/亩/年', areaUnit: '亩', priceMode: 'perMu',
+        label: '单价', placeholder: '每亩每年（元）', step: '0.01',
+        showAnnualPreview: true, previewHint: '年租金 = 单价 × 面积',
+      };
+    case 'perSqm':
+      return {
+        priceUnit: '元/m²/年', areaUnit: 'm²', priceMode: 'perSqm',
+        label: '单价', placeholder: '每平米每年（元）', step: '0.01',
+        showAnnualPreview: true, previewHint: '年租金 = 单价 × 面积',
+      };
+    case 'annual':
+    default:
+      return {
+        priceUnit: '万元/年', areaUnit: 'm²', priceMode: 'annual',
+        label: '年租金', placeholder: '每年（万元）', step: '0.1',
+        showAnnualPreview: false,
+      };
+  }
+}
+
+// 由单价 + 面积反推年租金（万元/年），用于表单预览与参投单价自动计算
+export function computeAnnualRent(
+  priceYear: number | string | null | undefined,
+  priceUnit?: string | null,
+  area?: number | string | null | undefined
+): { wan: number; text: string } | null {
+  const py = parseFloat(String(priceYear ?? ''));
+  if (!isFinite(py) || py <= 0) return null;
+  let wan: number;
+  if (priceUnit === '元/亩/年' || priceUnit === '元/m²/年') {
+    const ar = parseFloat(String(area ?? ''));
+    if (!isFinite(ar) || ar <= 0) return null;
+    wan = (py * ar) / 10000;
+  } else if (priceUnit === '元/年') {
+    wan = py / 10000;
+  } else {
+    // 万元/年（或空）直接即年租金
+    wan = py;
+  }
+  const digits = wan >= 100 ? 0 : wan >= 1 ? 1 : 2;
+  return { wan, text: `${wan.toFixed(digits)} 万元/年` };
 }
 
 /* ─── 单位 ─── */
@@ -46,11 +119,10 @@ export type AreaUnit = (typeof AREA_UNITS)[number];
 export const PRICE_UNITS = ['万元/年', '元/亩/年', '元/m²/年', '元/年'] as const;
 export type PriceUnit = (typeof PRICE_UNITS)[number];
 
-// 按资产类别给默认单位：地类→亩/元·亩⁻¹·年⁻¹；房类→m²/元·m⁻²·年⁻¹
+// 兼容旧调用：按资产类型给默认单位（委托给 getPriceConfig）
 export function getDefaultUnits(assetType?: string | null): { area_unit: string; price_unit: string } {
-  return isLandType(assetType)
-    ? { area_unit: '亩', price_unit: '元/亩/年' }
-    : { area_unit: 'm²', price_unit: '元/m²/年' };
+  const c = getPriceConfig(assetType);
+  return { area_unit: c.areaUnit, price_unit: c.priceUnit };
 }
 
 /* ─── 展示格式化 ─── */

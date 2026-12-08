@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { compressImage, generateThumbnail, formatFileSize } from '@/lib/image-compress';
 import RichTextEditor from '@/components/shared/RichTextEditor';
 import {
-  ASSET_TYPES, AREA_UNITS, PRICE_UNITS, getDefaultUnits,
+  ASSET_TYPES, getDefaultUnits, getPriceConfig, computeAnnualRent,
   INFRA_ITEMS, INFRA_STATUSES, LEGACY_INFRA_KEY_MAP,
 } from '@/lib/asset-config';
 
@@ -282,13 +282,13 @@ export default function AssetEditForm({
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  // 切换资产类型时，按类别自动匹配面积/价格单位（可手动再改）
+  // 切换资产类型时，由类型决定面积/价格单位与填法（不再让用户自由选单位）
   const handleTypeChange = (
     e: React.ChangeEvent<HTMLSelectElement>
   ) => {
     const t = e.target.value;
-    const d = getDefaultUnits(t);
-    setFormData((prev) => ({ ...prev, asset_type: t, area_unit: d.area_unit, price_unit: d.price_unit }));
+    const c = getPriceConfig(t);
+    setFormData((prev) => ({ ...prev, asset_type: t, area_unit: c.areaUnit, price_unit: c.priceUnit }));
   };
 
   // GPS location：走后端反查（腾讯地图优先，带缓存），自动补全省市区+详细地址
@@ -495,6 +495,12 @@ export default function AssetEditForm({
   const allImageCount = existingImages.length + newImages.length;
   const hasVideo = !!existingVideo || !!newVideo;
 
+  // 由资产类型决定的价格填法 + 实时年租金预览
+  const priceCfg = getPriceConfig(formData.asset_type);
+  const annualPreview = priceCfg.showAnnualPreview
+    ? computeAnnualRent(formData.price_year, formData.price_unit, formData.area_mu)
+    : null;
+
   /* ════════════════════════════════════════════
      Render
      ════════════════════════════════════════════ */
@@ -651,7 +657,7 @@ export default function AssetEditForm({
         </div>
       </div>
 
-      {/* ═══ 3. 价格信息 ═══ */}
+      {/* ═══ 3. 价格信息（单位由资产类型决定，无需手动选） ═══ */}
       <div className="bg-white rounded-xl border border-gray-100 p-6 space-y-4">
         <h3 className="font-bold text-gray-800 border-b pb-2">💰 价格信息</h3>
 
@@ -667,45 +673,39 @@ export default function AssetEditForm({
                 onChange={handleChange}
                 required
                 className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
-                placeholder="数值"
+                placeholder={`数值（${priceCfg.areaUnit}）`}
               />
-              <select
-                name="area_unit"
-                value={formData.area_unit}
-                onChange={handleChange}
-                className="w-24 px-2 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green bg-white"
-              >
-                {AREA_UNITS.map((u) => (
-                  <option key={u} value={u}>{u}</option>
-                ))}
-              </select>
+              <span className="w-20 flex items-center justify-center px-2 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-600">
+                {priceCfg.areaUnit}
+              </span>
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">价格</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{priceCfg.label}</label>
             <div className="flex gap-2">
               <input
                 type="number"
-                step="0.01"
+                step={priceCfg.step}
                 name="price_year"
                 value={formData.price_year}
                 onChange={handleChange}
                 className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
-                placeholder="选填"
+                placeholder={`选填 · ${priceCfg.placeholder}`}
               />
-              <select
-                name="price_unit"
-                value={formData.price_unit}
-                onChange={handleChange}
-                className="w-32 px-2 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green bg-white"
-              >
-                {PRICE_UNITS.map((u) => (
-                  <option key={u} value={u}>{u}</option>
-                ))}
-              </select>
+              <span className="w-28 flex items-center justify-center px-2 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-600">
+                {priceCfg.priceUnit}
+              </span>
             </div>
           </div>
         </div>
+
+        {annualPreview && (
+          <div className="rounded-lg bg-brand-green/5 border border-brand-green/20 px-4 py-2 text-sm text-brand-green">
+            预计年租金：<span className="font-semibold">{annualPreview.text}</span>
+            {priceCfg.previewHint && <span className="text-gray-400 ml-2 text-xs">（{priceCfg.previewHint}）</span>}
+          </div>
+        )}
+
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">总价 (万)</label>
           <input
@@ -718,7 +718,9 @@ export default function AssetEditForm({
             placeholder="选填，留空为面议"
           />
         </div>
-        <p className="text-xs text-gray-400">面积/价格单位按资产类型自动匹配，可手动切换；价格和总价至少填一项，留空则显示「价格面议」</p>
+        <p className="text-xs text-gray-400">
+          面积/价格单位由资产类型自动决定：{priceCfg.showAnnualPreview ? '土地/房产按单价（元）填写，下方自动折算年租金' : '房屋按年租金（万元）填写'}；价格和总价至少填一项，留空显示「价格面议」
+        </p>
       </div>
 
       {/* ═══ 4. 参投设置 ═══ */}
@@ -745,14 +747,13 @@ export default function AssetEditForm({
                 value={formData.invest_total_shares}
                 onChange={(e) => {
                   const shares = e.target.value;
-                  const py = parseFloat(formData.price_year);
                   const s = parseInt(shares);
-                  // 仅当价格单位为「万元/年」时自动按总价均摊单价（其他单位不可直接均分）
-                  const canAuto = formData.price_unit === '万元/年';
+                  // 年租金按当前价格口径折算成万元/年（单价模式自动乘面积），再均摊到每份
+                  const annualWan = computeAnnualRent(formData.price_year, formData.price_unit, formData.area_mu)?.wan ?? 0;
                   setFormData((prev) => ({
                     ...prev,
                     invest_total_shares: shares,
-                    invest_share_price: canAuto && py > 0 && s > 0 ? (py / s).toFixed(2) : prev.invest_share_price,
+                    invest_share_price: annualWan > 0 && s > 0 ? (annualWan / s).toFixed(2) : prev.invest_share_price,
                   }));
                 }}
                 className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg outline-none focus:border-brand-green"

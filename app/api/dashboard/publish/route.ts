@@ -4,6 +4,7 @@ import { query, queryOne, execute } from '@/lib/db';
 import { getUserFromRequest } from '@/lib/auth';
 import { getEffectiveRoles } from '@/lib/account-group';
 import { encryptPhone } from '@/lib/phone-crypto';
+import { getDefaultUnits } from '@/lib/asset-config';
 
 function normalizeImages(images: unknown): string {
   if (!images) return '[]';
@@ -41,8 +42,10 @@ export async function POST(request: Request) {
       // 2. 处理可选字段，undefined/空字符串 → null
       const price_year = body.price_year ? parseFloat(body.price_year) : null;
       const price_total = body.price_total ? parseFloat(body.price_total) : null;
-      const area_unit = body.area_unit || '亩';
-      const price_unit = body.price_unit || '万元/年';
+      // 单位按资产类型推导（前端会传，爬虫/导入等不传时兜底保证口径正确）
+      const _du = getDefaultUnits(body.asset_type);
+      const area_unit = body.area_unit || _du.area_unit;
+      const price_unit = body.price_unit || _du.price_unit;
       const lease_years = body.lease_years ? parseInt(body.lease_years) : null;
       const gps_lat = body.gps_lat ? parseFloat(body.gps_lat) : null;
       const gps_lng = body.gps_lng ? parseFloat(body.gps_lng) : null;

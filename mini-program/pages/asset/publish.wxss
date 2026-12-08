@@ -198,6 +198,14 @@
 }
 .picker-unit-wide { min-width: 150rpx; }
 
+/* 年租金预览 */
+.annual-preview {
+  margin-top: 8rpx; padding: 14rpx 20rpx;
+  background: rgba(47, 140, 117, 0.08); border: 1rpx solid rgba(47, 140, 117, 0.25);
+  border-radius: 12rpx; font-size: 24rpx; color: #2f8c75;
+}
+.annual-preview-num { font-weight: 600; }
+
 /* 基建配套三态列表 */
 .infra-status-list { display: flex; flex-direction: column; gap: 12rpx; margin-top: 8rpx; }
 .infra-status-item {
