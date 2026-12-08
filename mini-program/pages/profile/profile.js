@@ -119,5 +119,20 @@ Page({
         }
       }
     })
+  },
+
+  // 分享给朋友：分享小程序首页，避免把个人资料页转发出去
+  onShareAppMessage() {
+    return {
+      title: '宅基点 · 农村闲置资源与大宗项目',
+      path: '/pages/index/index'
+    }
+  },
+
+  // 分享到朋友圈：微信只支持分享当前页面，分享后以单页模式打开
+  onShareTimeline() {
+    return {
+      title: '宅基点 · 农村闲置资源与大宗项目'
+    }
   }
 })

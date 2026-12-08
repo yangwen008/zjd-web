@@ -46,6 +46,15 @@
 .menu-text { flex: 1; font-size: 28rpx; color: #1d2129; }
 .menu-arrow { font-size: 24rpx; color: #c9cfcb; }
 
+/* 分享按钮：重置 button 默认样式，保持和菜单项一致 */
+.share-btn {
+  width: 100%; margin: 0; padding: 28rpx 24rpx;
+  display: flex; align-items: center;
+  background: transparent; border-radius: 0;
+  text-align: left; line-height: normal; font-size: inherit; color: inherit;
+}
+.share-btn::after { border: none; }
+
 /* 退出 */
 .logout-btn {
   margin: 40rpx 24rpx; padding: 24rpx; text-align: center;
