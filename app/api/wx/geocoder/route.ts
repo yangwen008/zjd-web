@@ -1,11 +1,12 @@
 export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { query, queryOne, execute } from '@/lib/db';
 
 // ============ /api/wx/geocoder — 坐标 → 省市区 / IP 定位 ============
 //
 // 反查优先级：
+//   0) 本地缓存（geocode_cache，按约110米格点，省腾讯配额）
 //   1) 腾讯地图 API（需配置 TENCENT_MAP_KEY 环境变量，最精确，配了自动启用）
 //   2) 自家 regions 表最近点反查（免Key、稳定，区县精度，覆盖自动定位需求）
 //   3) Cloudflare 请求地理信息（IP 兜底）
@@ -101,6 +102,63 @@ function fallbackByCF(request: Request) {
   return NextResponse.json({ success: false, error: '无法获取位置信息' });
 }
 
+// ============ 反查结果缓存（按约110米格点），减少腾讯地图调用 ============
+interface GeocodeAddress {
+  province: string;
+  city: string;
+  district: string;
+  detail: string;
+}
+
+interface CacheRow {
+  province: string | null;
+  city: string | null;
+  district: string | null;
+  detail: string | null;
+}
+
+function gridKey(lat: number, lng: number): string {
+  return lat.toFixed(3) + ',' + lng.toFixed(3);
+}
+
+async function readCache(key: string): Promise<GeocodeAddress | null> {
+  try {
+    const row = await queryOne<CacheRow>(
+      `SELECT province, city, district, detail FROM geocode_cache
+       WHERE grid_key = ? AND updated_at >= datetime('now', '-30 days')`,
+      key
+    );
+    if (!row) return null;
+    return {
+      province: row.province || '',
+      city: row.city || '',
+      district: row.district || '',
+      detail: row.detail || '',
+    };
+  } catch {
+    // 表未创建等异常时静默降级，不影响反查
+    return null;
+  }
+}
+
+async function writeCache(key: string, addr: GeocodeAddress): Promise<void> {
+  try {
+    await execute(
+      `INSERT INTO geocode_cache (grid_key, province, city, district, detail, updated_at)
+       VALUES (?, ?, ?, ?, ?, datetime('now'))
+       ON CONFLICT(grid_key) DO UPDATE SET
+         province = excluded.province,
+         city = excluded.city,
+         district = excluded.district,
+         detail = excluded.detail,
+         updated_at = datetime('now')`,
+      key, addr.province, addr.city, addr.district, addr.detail
+    );
+  } catch {
+    // 写入失败不影响本次返回
+  }
+}
+
 // ============ Handler ============
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -110,6 +168,13 @@ export async function GET(request: Request) {
 
   // ---- 有坐标：反查省市区 ----
   if (!isNaN(lat) && !isNaN(lng)) {
+    // 0) 先查本地缓存（省腾讯配额）
+    const gk = gridKey(lat, lng);
+    const cached = await readCache(gk);
+    if (cached) {
+      return NextResponse.json({ success: true, address: cached, source: 'cache' });
+    }
+
     // 1) 腾讯地图（配置了 TENCENT_MAP_KEY 时自动启用）
     const key = (process.env as any).TENCENT_MAP_KEY || '';
     if (!key && debug) {
@@ -123,16 +188,14 @@ export async function GET(request: Request) {
         const data = await res.json() as any;
         if (data.status === 0 && data.result?.address_component) {
           const addr = data.result.address_component;
-          return NextResponse.json({
-            success: true,
-            address: {
-              province: addr.province || '',
-              city: addr.city || '',
-              district: addr.district || '',
-              detail: data.result?.address || '',
-            },
-            source: 'tencent',
-          });
+          const address: GeocodeAddress = {
+            province: addr.province || '',
+            city: addr.city || '',
+            district: addr.district || '',
+            detail: data.result?.address || '',
+          };
+          await writeCache(gk, address);
+          return NextResponse.json({ success: true, address, source: 'tencent' });
         }
         if (debug) {
           return NextResponse.json({
