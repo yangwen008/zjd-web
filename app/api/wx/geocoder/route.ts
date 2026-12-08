@@ -2,6 +2,7 @@ export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
 import { query, queryOne, execute } from '@/lib/db';
+import { md5 } from '@/lib/md5';
 
 // ============ /api/wx/geocoder — 坐标 → 省市区 / IP 定位 ============
 //
@@ -177,14 +178,20 @@ export async function GET(request: Request) {
 
     // 1) 腾讯地图（配置了 TENCENT_MAP_KEY 时自动启用）
     const key = (process.env as any).TENCENT_MAP_KEY || '';
+    const sk = (process.env as any).TENCENT_MAP_SK || '';
     if (!key && debug) {
       return NextResponse.json({ success: false, source: 'none', keyConfigured: false, message: 'TENCENT_MAP_KEY 未配置' });
     }
     if (key) {
       try {
-        const res = await fetch(
-          'https://apis.map.qq.com/ws/geocoder/v1/?location=' + lat + ',' + lng + '&key=' + key
-        );
+        // 签名校验（控制台开启后必须带 sig）：md5(路径 + "?" + 参数升序拼接 + SK)
+        const path = '/ws/geocoder/v1/';
+        const params: Record<string, string> = { key, location: `${lat},${lng}` };
+        const paramStr = Object.keys(params).sort().map((k) => `${k}=${params[k]}`).join('&');
+        const sig = sk ? md5(path + '?' + paramStr + sk) : '';
+        const tencentUrl = `https://apis.map.qq.com${path}?${paramStr}${sig ? `&sig=${sig}` : ''}`;
+
+        const res = await fetch(tencentUrl);
         const data = await res.json() as any;
         if (data.status === 0 && data.result?.address_component) {
           const addr = data.result.address_component;
@@ -202,13 +209,15 @@ export async function GET(request: Request) {
             success: false,
             source: 'tencent',
             keyConfigured: true,
+            keyTail: key.slice(-4),
+            signMode: sk ? 'sig' : 'key',
             tencentStatus: data.status,
             tencentMessage: data.message || '',
           });
         }
       } catch (e) {
         if (debug) {
-          return NextResponse.json({ success: false, source: 'tencent', keyConfigured: true, error: String(e) });
+          return NextResponse.json({ success: false, source: 'tencent', keyConfigured: true, keyTail: key.slice(-4), signMode: sk ? 'sig' : 'key', error: String(e) });
         }
       }
     }

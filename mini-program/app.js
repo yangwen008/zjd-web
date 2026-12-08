@@ -124,6 +124,7 @@ App({
         method: options.method || 'GET',
         data: options.data,
         header,
+        timeout: 15000,
         success: (res) => {
           if (res.statusCode === 401) {
             // 只清除 token，不强制跳转（避免登录后立即被踢回）

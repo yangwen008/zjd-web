@@ -30,6 +30,7 @@ Page({
     rightCol: [],
     loading: true,
     locating: true,
+    loadError: false,
     noMore: false,
     page: 1,
     showCityPicker: false,
@@ -126,7 +127,7 @@ Page({
     if (reset) {
       this.setData({ page: 1, noMore: false, assets: [] })
     }
-    this.setData({ loading: true })
+    this.setData({ loading: true, loadError: false })
     try {
       const loc = app.globalData.location
       let url = '/api/assets?page=' + this.data.page + '&limit=10&sort=views'
@@ -174,7 +175,9 @@ Page({
         })
         this._dataLoaded = true
       }
-    } catch (e) {}
+    } catch (e) {
+      this.setData({ loadError: true })
+    }
     finally {
       this._requesting = false
       this.setData({ loading: false })
@@ -331,6 +334,7 @@ Page({
     }
   },
   onPullDownRefresh() { this.loadAssets(true) },
+  retryLoad() { this.loadAssets(true) },
   onReachBottom() { if (!this.data.noMore) this.loadAssets(false) },
   noop() {} // 阻止城市选择器点击穿透
 })
