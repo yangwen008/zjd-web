@@ -13,6 +13,11 @@ App({
     const user = wx.getStorageSync('user')
     if (token) this.globalData.token = token
     if (user) this.globalData.user = user
+    // 恢复上次定位：先让首页用缓存地区立即出数据，GPS 出来后再校正
+    const cachedLoc = wx.getStorageSync('location_cache')
+    if (cachedLoc && cachedLoc.province) {
+      this.globalData.location = { ...this.globalData.location, ...cachedLoc }
+    }
     // 自动定位
     this.locate()
   },
@@ -45,6 +50,7 @@ App({
           this.globalData.location.province = addr.province || ''
           this.globalData.location.city = addr.city || ''
           this.globalData.location.district = addr.district || ''
+          this.saveLocationCache()
           console.log('定位成功:', addr.province, addr.city)
         } else {
           console.warn('反向地理编码失败，展示全国数据')
@@ -59,9 +65,25 @@ App({
   },
     // 定位就绪后通知当前页面刷新
   notifyLocation() {
+    this.globalData.locationDone = true
     if (typeof this.locationReadyCallback === 'function') {
       this.locationReadyCallback(this.globalData.location)
     }
+  },
+
+  // 持久化定位结果：下次启动先用缓存地区加载，避免等 GPS
+  saveLocationCache() {
+    const loc = this.globalData.location
+    if (!loc.province) return
+    try {
+      wx.setStorageSync('location_cache', {
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        province: loc.province,
+        city: loc.city,
+        district: loc.district
+      })
+    } catch (e) {}
   },
 
   // 获取图片URL（R2代理处理）

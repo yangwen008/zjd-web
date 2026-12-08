@@ -358,11 +358,24 @@ Page({
     }
   },
 
+  // 上传前压缩：降低图片体积，加快首页/详情页加载（失败则用原图）
+  compressImage(filePath) {
+    return new Promise((resolve) => {
+      wx.compressImage({
+        src: filePath,
+        quality: 72,
+        success: (res) => resolve(res.tempFilePath || filePath),
+        fail: () => resolve(filePath)
+      })
+    })
+  },
+
   // 图片上传：两步走（与 H5 AssetEditForm 同流程）
   // 1) POST /api/upload/r2 换取带 key 的 uploadUrl（服务端生成 key 并拼进 uploadUrl）
   // 2) wx.uploadFile 直传 R2
   // 修复 Bug：此前直传 /api/upload/r2/direct 没带 key 查询参数，服务端返回 400「缺少 key」
-  uploadImage(filePath) {
+  async uploadImage(originalPath) {
+    const filePath = await this.compressImage(originalPath)
     return new Promise((resolve, reject) => {
       // 根据临时文件推断扩展名和 MIME 类型
       const rawName = filePath.split('/').pop() || 'image.jpg'

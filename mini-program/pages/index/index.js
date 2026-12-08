@@ -28,7 +28,8 @@ Page({
     assets: [],
     leftCol: [],
     rightCol: [],
-    loading: false,
+    loading: true,
+    locating: true,
     noMore: false,
     page: 1,
     showCityPicker: false,
@@ -43,6 +44,8 @@ Page({
     }
     // 从搜索页返回时清空搜索框（避免残留旧关键词）
     this.setData({ homeSearchKeyword: '' })
+    // onLoad 之后的首次 onShow 不重复请求，避免和首屏加载打架
+    if (!this._shownOnce) { this._shownOnce = true; return }
     const loc = app.globalData.location
     if (loc.province && loc.province !== this._lastProvince) {
       this._lastProvince = loc.province
@@ -52,32 +55,49 @@ Page({
   },
 
   onLoad() {
+    this._lastProvince = app.globalData.location.province || ''
     this.loadDataWithLocation()
   },
 
-    loadDataWithLocation() {
+  loadDataWithLocation() {
     const loc = app.globalData.location
+    // 有缓存定位：立即加载，不再等 GPS
     if (loc.province) {
+      this.setData({ locating: false })
       this.updateLocation()
       this.loadAssets(true)
-      return
-    }
-    // 定位还没好：注册回调，app.js 定位流程结束（成功/失败/拒绝）后通知
-    app.locationReadyCallback = () => {
-      // 定位出结果了：清掉兜底 timer，按定位结果加载（成功=本地，失败/拒绝=全国）
-      if (this._locTimer) { clearTimeout(this._locTimer); this._locTimer = null }
+    } else if (app.globalData.locationDone) {
+      // 定位流程已结束（失败/拒绝）：直接按全国加载
+      this.setData({ locating: false })
       this.updateLocation()
       this.loadAssets(true)
     }
-    // 兜底：8秒定位仍未返回才强制加载（GPS 正常 3-5秒出结果，8秒足以覆盖），
-    // 兜底触发后取消监听，避免定位后来又把全国数据覆盖成本地（造成跳动）
-    this._locTimer = setTimeout(() => {
-      app.locationReadyCallback = null
-      this.updateLocation()
-      this.loadAssets(true)
-    }, 8000)
+    // 注册定位回调：GPS/反查回来时，地区变化才刷新，避免重复请求
+    app.locationReadyCallback = () => this.onLocationReady()
+    // 无缓存且定位未结束时才需要兜底：8 秒仍没结果就按全国加载
+    if (!loc.province && !app.globalData.locationDone) {
+      this._locTimer = setTimeout(() => {
+        app.locationReadyCallback = null
+        this.setData({ locating: false })
+        this.updateLocation()
+        this.loadAssets(true)
+      }, 8000)
+    }
   },
-    onUnload() {
+
+  onLocationReady() {
+    if (this._locTimer) { clearTimeout(this._locTimer); this._locTimer = null }
+    const nextProvince = app.globalData.location.province || ''
+    this.setData({ locating: false })
+    this.updateLocation()
+    // 首次加载失败（如定位失败走全国）或地区变化时才重新请求
+    if (!this._dataLoaded || nextProvince !== this._lastProvince) {
+      this._lastProvince = nextProvince
+      this.loadAssets(true)
+    }
+  },
+
+  onUnload() {
     if (this._locTimer) clearTimeout(this._locTimer)
     app.locationReadyCallback = null
   },
@@ -97,7 +117,12 @@ Page({
 
 
   async loadAssets(reset) {
-    if (this.data.loading) return
+    // 请求中又来了一次刷新：记下来，等当前请求结束后补一次，避免丢更新
+    if (this._requesting) {
+      this._pendingReset = reset
+      return
+    }
+    this._requesting = true
     if (reset) {
       this.setData({ page: 1, noMore: false, assets: [] })
     }
@@ -147,11 +172,19 @@ Page({
           page: this.data.page + 1,
           noMore: newAssets.length < 10
         })
+        this._dataLoaded = true
       }
     } catch (e) {}
     finally {
+      this._requesting = false
       this.setData({ loading: false })
       wx.stopPullDownRefresh()
+      // 处理请求期间被合并掉的刷新
+      if (this._pendingReset !== undefined) {
+        const pending = this._pendingReset
+        this._pendingReset = undefined
+        this.loadAssets(pending)
+      }
     }
   },
 
@@ -257,6 +290,7 @@ Page({
     const province = e.currentTarget.dataset.name
     app.globalData.location.province = province
     app.globalData.location.city = ''
+    this._lastProvince = province
     this.updateLocation()
     this.setData({ showCityPicker: false, selectedCity: '' })
     this.loadAssets(true)
@@ -274,6 +308,7 @@ Page({
     if (this.data.selectedCity) {
       app.globalData.location.province = this.data.selectedCity
     }
+    this._lastProvince = app.globalData.location.province || ''
     this.updateLocation()
     this.setData({ showCityPicker: false, selectedCity: '' })
     this.loadAssets(true)

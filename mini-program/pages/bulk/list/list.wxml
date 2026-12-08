@@ -4,7 +4,7 @@
     <view class="waterfall-col">
       <view class="bulk-card" wx:for="{{leftCol}}" wx:key="id" bind:tap="goDetail" data-id="{{item.id}}">
         <view class="card-image">
-          <image class="card-img" src="{{item.firstImage}}" mode="aspectFill" />
+          <image class="card-img" src="{{item.firstImage}}" mode="aspectFill" lazy-load fade-in />
           <view class="card-overlay">
             <text class="overlay-code">{{item.code}}</text>
           </view>
@@ -25,7 +25,7 @@
     <view class="waterfall-col">
       <view class="bulk-card" wx:for="{{rightCol}}" wx:key="id" bind:tap="goDetail" data-id="{{item.id}}">
         <view class="card-image">
-          <image class="card-img" src="{{item.firstImage}}" mode="aspectFill" />
+          <image class="card-img" src="{{item.firstImage}}" mode="aspectFill" lazy-load fade-in />
           <view class="card-overlay">
             <text class="overlay-code">{{item.code}}</text>
           </view>

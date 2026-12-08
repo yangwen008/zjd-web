@@ -156,6 +156,44 @@
 .card-price { font-size: 30rpx; font-weight: 700; color: #d96b27; }
 .card-views { font-size: 20rpx; color: #86909c; }
 
+/* 首屏骨架屏 */
+.locating-tip {
+  padding: 20rpx 0 0;
+  font-size: 24rpx;
+  color: #86909c;
+}
+.skeleton { display: flex; gap: 18rpx; margin-top: 20rpx; }
+.skeleton-col { flex: 1; display: flex; flex-direction: column; }
+.skeleton-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  overflow: hidden;
+  border: 1rpx solid #eceeeb;
+  margin-bottom: 18rpx;
+}
+.skeleton-img {
+  width: 100%;
+  height: 210rpx;
+  background: linear-gradient(90deg, #eef1ee 25%, #f7f9f7 37%, #eef1ee 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.3s ease infinite;
+}
+.skeleton-body { padding: 18rpx; }
+.skeleton-line {
+  height: 24rpx;
+  border-radius: 8rpx;
+  margin-bottom: 12rpx;
+  background: linear-gradient(90deg, #eef1ee 25%, #f7f9f7 37%, #eef1ee 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.3s ease infinite;
+}
+.skeleton-line-md { width: 70%; }
+.skeleton-line-sm { width: 40%; height: 22rpx; margin-bottom: 0; }
+@keyframes skeleton-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
 /* 状态 */
 .loading, .empty, .no-more { text-align: center; padding: 48rpx 0; color: #86909c; font-size: 26rpx; }
 .empty-icon { font-size: 64rpx; display: block; margin-bottom: 16rpx; }

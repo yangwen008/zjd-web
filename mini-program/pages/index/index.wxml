@@ -105,11 +105,35 @@
         <template is="assetCard" wx:for="{{rightCol}}" wx:key="id" data="{{...item}}" />
       </view>
     </view>
-    <view class="loading" wx:if="{{loading}}">加载中...</view>
-    <view class="empty" wx:if="{{!loading && assets.length === 0}}">
+    <!-- 首屏骨架屏：定位/加载期间先占位，避免误以为没有数据 -->
+    <view class="locating-tip" wx:if="{{locating}}">📍 正在定位，马上为你加载附近资产…</view>
+    <view class="skeleton" wx:if="{{loading && assets.length === 0}}">
+      <view class="skeleton-col">
+        <view class="skeleton-card" wx:for="{{[1,2]}}" wx:key="*this">
+          <view class="skeleton-img"></view>
+          <view class="skeleton-body">
+            <view class="skeleton-line"></view>
+            <view class="skeleton-line skeleton-line-md"></view>
+            <view class="skeleton-line skeleton-line-sm"></view>
+          </view>
+        </view>
+      </view>
+      <view class="skeleton-col">
+        <view class="skeleton-card" wx:for="{{[3,4]}}" wx:key="*this">
+          <view class="skeleton-img"></view>
+          <view class="skeleton-body">
+            <view class="skeleton-line"></view>
+            <view class="skeleton-line skeleton-line-md"></view>
+            <view class="skeleton-line skeleton-line-sm"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="loading" wx:if="{{loading && assets.length > 0}}">加载中...</view>
+    <view class="empty" wx:if="{{!loading && !locating && assets.length === 0}}">
       <text class="empty-icon">🏘️</text>
       <text class="empty-text">暂无资产</text>
     </view>
-    <view class="no-more" wx:if="{{!loading && noMore}}">没有更多了</view>
+    <view class="no-more" wx:if="{{!loading && noMore && assets.length > 0}}">没有更多了</view>
   </view>
 </view>

@@ -89,7 +89,7 @@
         <text class="empty-text">还没有收藏</text>
       </view>
       <view class="history-item" wx:for="{{favList}}" wx:key="id" bind:tap="goAsset" data-id="{{item.id || item.asset_id}}">
-        <image class="item-img" src="{{item.firstImage}}" mode="aspectFill" />
+        <image class="item-img" src="{{item.firstImage}}" mode="aspectFill" lazy-load fade-in />
         <view class="item-info">
           <text class="item-title">{{item.title || item.asset_title}}</text>
           <text class="item-price">{{item.priceText}}</text>
@@ -184,7 +184,7 @@
         <text class="empty-text">还没有浏览记录</text>
       </view>
       <view class="history-item" wx:for="{{historyList}}" wx:key="id" bind:tap="goAsset" data-id="{{item.id}}">
-        <image class="item-img" src="{{item.firstImage}}" mode="aspectFill" />
+        <image class="item-img" src="{{item.firstImage}}" mode="aspectFill" lazy-load fade-in />
         <view class="item-info">
           <text class="item-title">{{item.title}}</text>
           <text class="item-price">{{item.priceText}}</text>

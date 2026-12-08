@@ -32,7 +32,7 @@
     <view class="waterfall-col">
       <view class="asset-card" wx:for="{{leftCol}}" wx:key="id" bind:tap="goAsset" data-id="{{item.id}}">
         <view class="card-image">
-          <image class="card-img" src="{{item.firstImage}}" mode="aspectFill" />
+          <image class="card-img" src="{{item.firstImage}}" mode="aspectFill" lazy-load fade-in />
           <view class="card-overlay">
             <text class="overlay-type">{{item.asset_type || '资产'}}</text>
           </view>
@@ -52,7 +52,7 @@
     <view class="waterfall-col">
       <view class="asset-card" wx:for="{{rightCol}}" wx:key="id" bind:tap="goAsset" data-id="{{item.id}}">
         <view class="card-image">
-          <image class="card-img" src="{{item.firstImage}}" mode="aspectFill" />
+          <image class="card-img" src="{{item.firstImage}}" mode="aspectFill" lazy-load fade-in />
           <view class="card-overlay">
             <text class="overlay-type">{{item.asset_type || '资产'}}</text>
           </view>

@@ -3,7 +3,7 @@
   <view class="asset-card" bind:tap="goAsset" data-id="{{id}}">
     <!-- 图片区 -->
     <view class="card-image">
-      <image class="card-img" src="{{firstImage || '/static/logo.png'}}" mode="aspectFill" />
+      <image class="card-img" src="{{firstImage || '/static/logo.png'}}" mode="aspectFill" lazy-load fade-in />
       <!-- 左下角叠加：资产类型 + 距离 -->
       <view class="card-overlay">
         <text class="overlay-type">{{asset_type || '资产'}}</text>
