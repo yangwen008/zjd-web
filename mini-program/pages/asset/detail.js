@@ -17,6 +17,7 @@ Page({
     leaseText: '',
     typeText: '',
     distanceText: '',
+    distanceKmText: '',
     locationText: '',
     descText: '',
     certInfo: null,
@@ -68,9 +69,11 @@ Page({
 
       // 距离
       let distanceText = '--'
+      let distanceKmText = ''
       if (asset.gps_lat && asset.gps_lng && loc.latitude) {
         const km = this.calcDistance(loc.latitude, loc.longitude, asset.gps_lat, asset.gps_lng)
         distanceText = km < 1 ? Math.round(km * 1000) + 'm' : km.toFixed(1) + 'km'
+        distanceKmText = km.toFixed(1) + ' 公里'
       }
 
       // 权证信息
@@ -167,6 +170,7 @@ Page({
         leaseText: asset.lease_years ? asset.lease_years + '年' : '--',
         typeText: asset.asset_type || '--',
         distanceText,
+        distanceKmText,
         locationText: [asset.province, asset.city, asset.district, asset.address].filter(Boolean).join(' '),
         descText: (asset.description || '').replace(/<[^>]*>/g, '').substring(0, 300),
         certInfo,

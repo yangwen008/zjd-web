@@ -119,6 +119,7 @@
   <!-- 腾讯地图 -->
   <view class="section map-section" wx:if="{{asset.gps_lat && asset.gps_lng}}">
     <text class="section-title">🗺️ 位置地图</text>
+    <text class="map-distance" wx:if="{{distanceKmText}}">📍 该资产距离您 {{distanceKmText}}</text>
     <map class="mini-map" latitude="{{asset.gps_lat}}" longitude="{{asset.gps_lng}}" markers="{{[{latitude: asset.gps_lat, longitude: asset.gps_lng, title: asset.title}]}}" show-location scale="14" bindtap="openMap" />
     <view class="map-navigate" bind:tap="openMap">📍 点击导航到这里</view>
   </view>
