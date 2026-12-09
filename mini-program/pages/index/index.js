@@ -42,6 +42,17 @@ function buildKingkongPages(types, services) {
     entries[iHill] = entries[iPartner]
     entries[iPartner] = tmp
   }
+  // 运营要求：养殖用地/集体建设用地/国有建设用地 与 服务/大宗/热门 两组整体互换位置
+  const GROUP_TYPES = ['养殖用地', '集体建设用地', '国有建设用地']
+  const GROUP_SERVICES = ['/pages/services/index/index', '/pages/bulk/list/list', '/pages/region/region'] // 服务/大宗/热门
+  const idxTypes = GROUP_TYPES.map(v => entries.findIndex(e => e.type === v)).filter(i => i >= 0)
+  const idxServices = GROUP_SERVICES.map(u => entries.findIndex(e => e.url === u)).filter(i => i >= 0)
+  const swapCount = Math.min(idxTypes.length, idxServices.length)
+  for (let k = 0; k < swapCount; k++) {
+    const tmp = entries[idxTypes[k]]
+    entries[idxTypes[k]] = entries[idxServices[k]]
+    entries[idxServices[k]] = tmp
+  }
   const pages = []
   for (let i = 0; i < entries.length; i += KINGKONG_PAGE_SIZE) {
     pages.push(entries.slice(i, i + KINGKONG_PAGE_SIZE))
