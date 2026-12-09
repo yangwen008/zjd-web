@@ -7,6 +7,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const source = searchParams.get('source') || undefined;
   const province = searchParams.get('province') || undefined;
+  const prior_province = searchParams.get('prior_province') || undefined;
   const asset_type = searchParams.get('asset_type') || undefined;
   const search = searchParams.get('search') || undefined;
   const sort = searchParams.get('sort') || 'views';
@@ -15,7 +16,7 @@ export async function GET(request: Request) {
 
   try {
     const [results, total] = await Promise.all([
-      getAssets({ source, province, asset_type, search, sort, page, limit }),
+      getAssets({ source, province, prior_province, asset_type, search, sort, page, limit }),
       getAssetsCount({ source, province, asset_type, search }),
     ]);
 

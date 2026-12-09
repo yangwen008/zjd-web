@@ -68,6 +68,7 @@ async function maskAssets(rows: Asset[]): Promise<Asset[]> {
 export interface AssetFilters {
   source?: string;
   province?: string;
+  prior_province?: string;
   asset_type?: string;
   areaMin?: number;
   areaMax?: number;
@@ -159,7 +160,7 @@ export function buildSearchBigrams(q: string): string[] {
 
 function buildAssetQuery(params: AssetFilters, countOnly = false) {
   const {
-    source, province, asset_type, areaMin, areaMax,
+    source, province, prior_province, asset_type, areaMin, areaMax,
     priceMin, priceMax, search, sort,
     page = 1, limit = 20, featured,
   } = params;
@@ -241,7 +242,10 @@ function buildAssetQuery(params: AssetFilters, countOnly = false) {
 
   if (!countOnly) {
     const orderBy = sort === 'price' ? 'price_year ASC' : sort === 'newest' ? 'created_at DESC' : 'views DESC';
-    sql += ` ORDER BY featured DESC, ${orderBy} LIMIT ? OFFSET ?`;
+    // prior_province：定位范围内资源排前面，全国资源排后面（不做过滤）
+    const priorOrder = prior_province ? '(assets.province = ?) DESC, ' : '';
+    sql += ` ORDER BY ${priorOrder}featured DESC, ${orderBy} LIMIT ? OFFSET ?`;
+    if (prior_province) args.push(prior_province);
     args.push(limitNum, (page - 1) * limitNum);
   }
 

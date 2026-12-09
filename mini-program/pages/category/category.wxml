@@ -12,8 +12,6 @@
     </view>
   </view>
 
-  <view class="fallback-notice" wx:if="{{fallbackNotice && assets.length > 0}}">{{fallbackNotice}}</view>
-
   <view class="filter-bar">
     <view class="filter-btn {{sort === 'views' ? 'active' : ''}}" bind:tap="changeSort" data-sort="views">最热</view>
     <view class="filter-btn {{sort === 'newest' ? 'active' : ''}}" bind:tap="changeSort" data-sort="newest">最新</view>
@@ -37,7 +35,7 @@
   </view>
   <view class="empty" wx:if="{{!loading && !loadError && assets.length === 0}}">
     <text class="empty-icon">{{icon}}</text>
-    <text class="empty-text">{{fallbackApplied ? '全国暂无该类型资产' : '暂无匹配的资产'}}</text>
+    <text class="empty-text">暂无该类型资产</text>
   </view>
   <view class="no-more" wx:if="{{!loading && noMore && assets.length > 0}}">没有更多了</view>
 </view>

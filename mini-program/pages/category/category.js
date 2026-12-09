@@ -23,9 +23,7 @@ Page({
     page: 1,
     noMore: false,
     loading: false,
-    loadError: false,
-    fallbackApplied: false,
-    fallbackNotice: ''
+    loadError: false
   },
 
   onLoad(options) {
@@ -46,52 +44,38 @@ Page({
     if (this.data.loading) return
     if (reset) this.setData({ page: 1, noMore: false, assets: [], leftCol: [], rightCol: [] })
     this.setData({ loading: true, loadError: false })
-    let shouldFallback = false
     try {
       const loc = app.globalData.location || {}
       let url = '/api/assets?page=' + this.data.page + '&limit=10&sort=' + this.data.sort
       if (this.data.assetType) {
         const types = [this.data.assetType].concat(TYPE_EXTRA[this.data.assetType] || [])
         url += '&asset_type=' + encodeURIComponent(types.join(','))
-      }
-      // 「全部资产」直接展示全国；具体栏目遵循定位优先、无结果回退全国
-      if (this.data.assetType && !this.data.fallbackApplied && loc.province) {
-        url += '&province=' + encodeURIComponent(loc.province)
+        // 定位范围内的资源优先展示，全国资源排在后面（不过滤）
+        if (loc.province) url += '&prior_province=' + encodeURIComponent(loc.province)
       }
       const res = await app.request({ url })
       if (!res.success || !Array.isArray(res.data)) throw new Error(res.error || '资产加载失败')
 
-      shouldFallback = reset && !!this.data.assetType && !this.data.fallbackApplied && !!loc.province && res.data.length === 0
-      if (!shouldFallback) {
-        const newAssets = this.formatAssets(res.data)
-        const allAssets = reset ? newAssets : this.data.assets.concat(newAssets)
-        const leftCol = []
-        const rightCol = []
-        allAssets.forEach((item, index) => {
-          if (index % 2 === 0) leftCol.push(item)
-          else rightCol.push(item)
-        })
-        this.setData({
-          assets: allAssets,
-          leftCol,
-          rightCol,
-          page: this.data.page + 1,
-          noMore: newAssets.length < 10
-        })
-      }
+      const newAssets = this.formatAssets(res.data)
+      const allAssets = reset ? newAssets : this.data.assets.concat(newAssets)
+      const leftCol = []
+      const rightCol = []
+      allAssets.forEach((item, index) => {
+        if (index % 2 === 0) leftCol.push(item)
+        else rightCol.push(item)
+      })
+      this.setData({
+        assets: allAssets,
+        leftCol,
+        rightCol,
+        page: this.data.page + 1,
+        noMore: newAssets.length < 10
+      })
     } catch (e) {
       this.setData({ loadError: true })
     } finally {
       this.setData({ loading: false })
       wx.stopPullDownRefresh()
-    }
-
-    if (shouldFallback) {
-      this.setData({
-        fallbackApplied: true,
-        fallbackNotice: '定位范围暂无' + this.data.assetType + '，已为你展示全国' + this.data.assetType
-      })
-      this.loadAssets(true)
     }
   },
 
@@ -135,7 +119,7 @@ Page({
 
   changeSort(e) {
     if (this.data.loading) return
-    this.setData({ sort: e.currentTarget.dataset.sort, fallbackApplied: false, fallbackNotice: '' })
+    this.setData({ sort: e.currentTarget.dataset.sort })
     this.loadAssets(true)
   },
 
@@ -148,7 +132,6 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.setData({ fallbackApplied: false, fallbackNotice: '' })
     this.loadAssets(true)
   },
 
