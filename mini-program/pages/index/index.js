@@ -34,6 +34,14 @@ function buildKingkongPages(types, services) {
   const entries = ordered
     .map(t => ({ key: 'type-' + t.type, kind: 'type', type: t.type, icon: t.icon, label: t.label, bg: t.bg }))
     .concat(services.map(s => ({ key: 'page-' + s.path, kind: 'page', url: s.path, icon: s.icon, label: s.label, bg: s.bg })))
+  // 运营要求：荒山与合伙人互换位置（荒山移到第三页首位，合伙人补到第一页第二排末位）
+  const iHill = entries.findIndex(e => e.type === '荒山')
+  const iPartner = entries.findIndex(e => e.url === '/pages/broker/list/list')
+  if (iHill >= 0 && iPartner >= 0) {
+    const tmp = entries[iHill]
+    entries[iHill] = entries[iPartner]
+    entries[iPartner] = tmp
+  }
   const pages = []
   for (let i = 0; i < entries.length; i += KINGKONG_PAGE_SIZE) {
     pages.push(entries.slice(i, i + KINGKONG_PAGE_SIZE))
