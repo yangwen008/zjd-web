@@ -566,7 +566,73 @@ export default function AssetEditForm({
         </div>
       </div>
 
-      {/* ═══ 2. 地址信息 ═══ */}
+      {/* ═══ 2. 价格信息（紧跟资产类型，单位由资产类型决定） ═══ */}
+      <div className="bg-white rounded-xl border border-gray-100 p-6 space-y-4">
+        <h3 className="font-bold text-gray-800 border-b pb-2">💰 价格信息</h3>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">面积 *</label>
+            <div className="flex gap-2">
+              <input
+                type="number"
+                step="0.01"
+                name="area_mu"
+                value={formData.area_mu}
+                onChange={handleChange}
+                required
+                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
+                placeholder={`数值（${priceCfg.areaUnit}）`}
+              />
+              <span className="w-20 flex items-center justify-center px-2 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-600">
+                {priceCfg.areaUnit}
+              </span>
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{priceCfg.label}</label>
+            <div className="flex gap-2">
+              <input
+                type="number"
+                step={priceCfg.step}
+                name="price_year"
+                value={formData.price_year}
+                onChange={handleChange}
+                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
+                placeholder={`选填 · ${priceCfg.placeholder}`}
+              />
+              <span className="w-28 flex items-center justify-center px-2 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-600">
+                {priceCfg.priceUnit}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {annualPreview && (
+          <div className="rounded-lg bg-brand-green/5 border border-brand-green/20 px-4 py-2 text-sm text-brand-green">
+            预计年租金：<span className="font-semibold">{annualPreview.text}</span>
+            {priceCfg.previewHint && <span className="text-gray-400 ml-2 text-xs">（{priceCfg.previewHint}）</span>}
+          </div>
+        )}
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">总价 (万)</label>
+          <input
+            type="number"
+            step="0.1"
+            name="price_total"
+            value={formData.price_total}
+            onChange={handleChange}
+            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
+            placeholder="选填，留空为面议"
+          />
+        </div>
+        <p className="text-xs text-gray-400">
+          面积/价格单位由资产类型自动决定：{priceCfg.showAnnualPreview ? '土地/房产按单价（元）填写，下方自动折算年租金' : '房屋按年租金（万元）填写'}；价格和总价至少填一项，留空显示「价格面议」
+        </p>
+      </div>
+
+      {/* ═══ 3. 地址信息 ═══ */}
       <div className="bg-white rounded-xl border border-gray-100 p-6 space-y-4">
         <h3 className="font-bold text-gray-800 border-b pb-2">📍 地址信息</h3>
 
@@ -655,72 +721,6 @@ export default function AssetEditForm({
           </div>
           <p className="text-xs text-gray-400 mt-2">填写GPS坐标后，买家可在地图上精确查看地块位置</p>
         </div>
-      </div>
-
-      {/* ═══ 3. 价格信息（单位由资产类型决定，无需手动选） ═══ */}
-      <div className="bg-white rounded-xl border border-gray-100 p-6 space-y-4">
-        <h3 className="font-bold text-gray-800 border-b pb-2">💰 价格信息</h3>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">面积 *</label>
-            <div className="flex gap-2">
-              <input
-                type="number"
-                step="0.01"
-                name="area_mu"
-                value={formData.area_mu}
-                onChange={handleChange}
-                required
-                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
-                placeholder={`数值（${priceCfg.areaUnit}）`}
-              />
-              <span className="w-20 flex items-center justify-center px-2 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-600">
-                {priceCfg.areaUnit}
-              </span>
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{priceCfg.label}</label>
-            <div className="flex gap-2">
-              <input
-                type="number"
-                step={priceCfg.step}
-                name="price_year"
-                value={formData.price_year}
-                onChange={handleChange}
-                className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
-                placeholder={`选填 · ${priceCfg.placeholder}`}
-              />
-              <span className="w-28 flex items-center justify-center px-2 py-2 border border-gray-200 rounded-lg bg-gray-50 text-sm text-gray-600">
-                {priceCfg.priceUnit}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {annualPreview && (
-          <div className="rounded-lg bg-brand-green/5 border border-brand-green/20 px-4 py-2 text-sm text-brand-green">
-            预计年租金：<span className="font-semibold">{annualPreview.text}</span>
-            {priceCfg.previewHint && <span className="text-gray-400 ml-2 text-xs">（{priceCfg.previewHint}）</span>}
-          </div>
-        )}
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">总价 (万)</label>
-          <input
-            type="number"
-            step="0.1"
-            name="price_total"
-            value={formData.price_total}
-            onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-green"
-            placeholder="选填，留空为面议"
-          />
-        </div>
-        <p className="text-xs text-gray-400">
-          面积/价格单位由资产类型自动决定：{priceCfg.showAnnualPreview ? '土地/房产按单价（元）填写，下方自动折算年租金' : '房屋按年租金（万元）填写'}；价格和总价至少填一项，留空显示「价格面议」
-        </p>
       </div>
 
       {/* ═══ 4. 参投设置 ═══ */}

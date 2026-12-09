@@ -30,6 +30,33 @@
       </view>
     </view>
 
+    <!-- 价格信息（紧跟资产类型） -->
+    <view class="form-section">
+      <text class="section-title">价格信息</text>
+      <view class="form-row">
+        <view class="form-item half">
+          <text class="form-label">面积</text>
+          <view class="input-picker-row">
+            <input class="form-input flex-1" type="digit" placeholder="数值（{{priceCfg.areaUnit}}）" bindinput="onInput" data-field="area_mu" value="{{form.area_mu}}" />
+            <view class="picker-unit">{{priceCfg.areaUnit}}</view>
+          </view>
+        </view>
+        <view class="form-item half">
+          <text class="form-label">{{priceCfg.label}}</text>
+          <view class="input-picker-row">
+            <input class="form-input flex-1" type="digit" placeholder="{{priceCfg.placeholder}}" bindinput="onInput" data-field="price_year" value="{{form.price_year}}" />
+            <view class="picker-unit picker-unit-wide">{{priceCfg.priceUnit}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="annual-preview" wx:if="{{annualPreview}}">预计年租金：<text class="annual-preview-num">{{annualPreview}}</text></view>
+      <text class="form-hint">面积/价格单位由资产类型自动决定；土地/房产按单价填写时自动折算年租金，价格和总价至少填一项</text>
+      <view class="form-item">
+        <text class="form-label">总价（万，留空为面议）</text>
+        <input class="form-input" type="digit" placeholder="面议" bindinput="onInput" data-field="price_total" value="{{form.price_total}}" />
+      </view>
+    </view>
+
     <!-- 位置信息 -->
     <view class="form-section">
       <text class="section-title">位置信息</text>
@@ -60,33 +87,6 @@
         </view>
       </view>
       <button class="gps-btn" bind:tap="getGPS" type="button">📍 自动定位获取地址</button>
-    </view>
-
-    <!-- 价格信息 -->
-    <view class="form-section">
-      <text class="section-title">价格信息</text>
-      <view class="form-row">
-        <view class="form-item half">
-          <text class="form-label">面积</text>
-          <view class="input-picker-row">
-            <input class="form-input flex-1" type="digit" placeholder="数值（{{priceCfg.areaUnit}}）" bindinput="onInput" data-field="area_mu" value="{{form.area_mu}}" />
-            <view class="picker-unit">{{priceCfg.areaUnit}}</view>
-          </view>
-        </view>
-        <view class="form-item half">
-          <text class="form-label">{{priceCfg.label}}</text>
-          <view class="input-picker-row">
-            <input class="form-input flex-1" type="digit" placeholder="{{priceCfg.placeholder}}" bindinput="onInput" data-field="price_year" value="{{form.price_year}}" />
-            <view class="picker-unit picker-unit-wide">{{priceCfg.priceUnit}}</view>
-          </view>
-        </view>
-      </view>
-      <view class="annual-preview" wx:if="{{annualPreview}}">预计年租金：<text class="annual-preview-num">{{annualPreview}}</text></view>
-      <text class="form-hint">面积/价格单位由资产类型自动决定；土地/房产按单价填写时自动折算年租金，价格和总价至少填一项</text>
-      <view class="form-item">
-        <text class="form-label">总价（万，留空为面议）</text>
-        <input class="form-input" type="digit" placeholder="面议" bindinput="onInput" data-field="price_total" value="{{form.price_total}}" />
-      </view>
     </view>
 
     <!-- 权证信息 -->
