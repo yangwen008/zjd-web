@@ -1,138 +1,12 @@
-// pages/search/search.js — 搜索 + 看过/收藏 + 资产筛选
+// pages/search/search.js — 「看过」浏览历史 + 从「我的」进入的收藏视图
 const app = getApp()
 
 Page({
   data: {
-    // 搜索模式
-    searchMode: false,
-    searchKeyword: '',
-    searchAssets: [],
-    autoFocus: false,
-
-    // 筛选模式
-    filterMode: false,
-    filterTitle: '',
-    filterType: '',
-    filterSource: '',
-    sort: 'views',
-    filterAssets: [],
-    leftCol: [],
-    rightCol: [],
-    page: 1,
-    noMore: false,
-
-    // 看过/收藏模式
-    activeTab: 'history',
-    showFavorites: false, // 从「我的」页进入的收藏独立视图
+    showFavorites: false,
     historyList: [],
     favList: [],
-    filterAll: false,
-    fallbackEnabled: false,
-    fallbackApplied: false,
-    fallbackNotice: '',
-
     loading: false
-  },
-
-  onLoad(options) {
-    // 判断是筛选模式还是默认模式
-    if (options.type || options.source) {
-      this.setData({
-        filterMode: true,
-        filterType: options.type || '',
-        filterSource: options.source || '',
-        filterTitle: this.getTitle(options.type, options.source)
-      })
-      this.loadFilterAssets(true)
-    }
-    // 从首页跳过来带搜索关键词
-    if (options.q) {
-      this.setData({ searchKeyword: options.q, searchMode: true, autoFocus: false })
-      this.loadSearchAssets(true)
-    }
-  },
-
-  // ===== 搜索模式 =====
-  onSearchInput(e) {
-    this.setData({ searchKeyword: e.detail.value })
-  },
-
-  doSearch() {
-    const keyword = this.data.searchKeyword.trim()
-    if (!keyword) {
-      this.setData({ searchMode: false, searchAssets: [], leftCol: [], rightCol: [] })
-      return
-    }
-    this.setData({ searchMode: true, filterMode: false })
-    this.loadSearchAssets(true)
-  },
-
-  clearSearch() {
-    this.setData({ searchKeyword: '', searchMode: false, searchAssets: [], leftCol: [], rightCol: [] })
-  },
-
-  // 从历史页头部点击搜索图标：进入搜索模式并聚焦
-  openSearch() {
-    this.setData({ searchMode: true, filterMode: false, showFavorites: false, autoFocus: true, searchAssets: [], leftCol: [], rightCol: [] })
-  },
-
-  // 退出搜索模式：回到浏览历史
-  closeSearch() {
-    this.setData({ searchMode: false, searchKeyword: '', autoFocus: false, searchAssets: [], leftCol: [], rightCol: [] })
-    this.loadHistory()
-  },
-
-  // 收藏视图返回「我的」页
-  goBackProfile() {
-    wx.switchTab({ url: '/pages/profile/profile' })
-  },
-
-  async loadSearchAssets(reset) {
-    if (this.data.loading) return
-    if (reset) this.setData({ page: 1, noMore: false, searchAssets: [] })
-    this.setData({ loading: true })
-    try {
-      const loc = app.globalData.location
-      let url = '/api/assets?page=' + this.data.page + '&limit=10&sort=' + this.data.sort
-      url += '&search=' + encodeURIComponent(this.data.searchKeyword)
-      // 全局关键词搜索，不叠加定位/类型筛选
-      const res = await app.request({ url })
-      if (res.success && res.data) {
-        const newAssets = res.data.map(item => {
-          let distanceText = ''
-          if (item.gps_lat && item.gps_lng && loc.latitude) {
-            const km = this.calcDistance(loc.latitude, loc.longitude, item.gps_lat, item.gps_lng)
-            distanceText = km < 1 ? Math.round(km * 1000) + 'm' : km.toFixed(1) + 'km'
-          }
-          return {
-            ...item,
-            title: item.title || '未命名资产',
-            firstImage: app.getFirstImage(item.images),
-            priceText: app.formatAssetPrice(item.price_year, item.price_unit, item.price_total),
-            badge: this.getBadge(item),
-            distanceText
-          }
-        })
-        const all = reset ? newAssets : this.data.searchAssets.concat(newAssets)
-        const leftCol = [], rightCol = []
-        all.forEach((item, i) => { if (i % 2 === 0) leftCol.push(item); else rightCol.push(item) })
-        this.setData({ searchAssets: all, leftCol, rightCol, page: this.data.page + 1, noMore: newAssets.length < 10 })
-      }
-    } catch (e) {}
-    finally { this.setData({ loading: false }); wx.stopPullDownRefresh() }
-  },
-
-  getTitle(type, source) {
-    if (type) {
-      const map = {}
-      app.assetConfig.ASSET_TYPES.forEach(t => { map[t.value] = t.icon + ' ' + t.value })
-      return map[type] || type
-    }
-    if (source) {
-      const map = { 'official': '⚖️ 官方资产', 'village': '🏛️ 村委资产', 'ugc': '👤 个人资产' }
-      return map[source] || '资产列表'
-    }
-    return '资产列表'
   },
 
   onShow() {
@@ -141,134 +15,21 @@ Page({
     }
     if (app.globalData._openFavorites) {
       app.globalData._openFavorites = false
-      this.setData({ filterMode: false, searchMode: false, showFavorites: true, activeTab: 'fav' })
+      this.setData({ showFavorites: true })
       this.loadFavorites()
       return
     }
-    // 检查全局筛选参数（从金刚区跳转过来）
-    const filterType = app.globalData._filterType
-    const filterSource = app.globalData._filterSource
-    if (filterType || filterSource) {
-      const fallbackEnabled = app.globalData._filterFallback === true
-      app.globalData._filterType = ''
-      app.globalData._filterSource = ''
-      app.globalData._filterFallback = false
-      this.setData({
-        filterMode: true,
-        searchMode: false,
-        showFavorites: false,
-        filterType: filterType || '',
-        filterSource: filterSource || '',
-        filterAll: false,
-        fallbackEnabled,
-        fallbackApplied: false,
-        fallbackNotice: '',
-        filterTitle: this.getTitle(filterType, filterSource)
-      })
-      this.loadFilterAssets(true)
-    } else if (app.globalData._showAll) {
-      // 首页“查看全部”入口：显示全部资产（不按省份过滤）
-      app.globalData._showAll = false
-      this.setData({
-        filterMode: true,
-        searchMode: false,
-        showFavorites: false,
-        filterType: '',
-        filterSource: '',
-        filterAll: true,
-        fallbackEnabled: false,
-        fallbackApplied: false,
-        fallbackNotice: '',
-        filterTitle: '📋 全部资产'
-      })
-      this.loadFilterAssets(true)
-    } else if (app.globalData._openSearchKeyword) {
-      // 首页顶栏搜索框输入回车：带着关键词进入搜索模式并立即搜索
-      const kw = app.globalData._openSearchKeyword
-      app.globalData._openSearchKeyword = ''
-      this.openSearch()
-      this.setData({ searchKeyword: kw, autoFocus: false })
-      this.loadSearchAssets(true)
-    } else {
-      // 点底部「看过」tab 默认进入：只显示浏览历史
-      this.setData({ filterMode: false, searchMode: false, showFavorites: false })
-      this.loadHistory()
-    }
+    // 底部「看过」tab 永远只展示浏览历史，不再承接搜索和栏目筛选
+    this.setData({ showFavorites: false })
+    this.loadHistory()
   },
 
-  // ===== 筛选模式 =====
-  async loadFilterAssets(reset) {
-    if (this.data.loading) return
-    if (reset) this.setData({ page: 1, noMore: false, filterAssets: [] })
-    this.setData({ loading: true })
-    let shouldFallback = false
-    try {
-      const loc = app.globalData.location
-      let url = '/api/assets?page=' + this.data.page + '&limit=10&sort=' + this.data.sort
-      if (this.data.filterType) url += '&asset_type=' + encodeURIComponent(this.data.filterType)
-      if (this.data.filterSource) url += '&source=' + encodeURIComponent(this.data.filterSource)
-      if (!this.data.filterAll && !this.data.fallbackApplied && loc.province) {
-        url += '&province=' + encodeURIComponent(loc.province)
-      }
-      const res = await app.request({ url })
-      if (res.success && res.data) {
-        shouldFallback = reset && this.data.fallbackEnabled && !this.data.filterAll &&
-          !this.data.fallbackApplied && !!loc.province && res.data.length === 0
-        if (!shouldFallback) {
-          const newAssets = res.data.map(item => {
-            let distanceText = ''
-            if (item.gps_lat && item.gps_lng && loc.latitude) {
-              const km = this.calcDistance(loc.latitude, loc.longitude, item.gps_lat, item.gps_lng)
-              distanceText = km < 1 ? Math.round(km * 1000) + 'm' : km.toFixed(1) + 'km'
-            }
-            return {
-              ...item,
-              title: item.title || '未命名资产',
-              firstImage: app.getFirstImage(item.images),
-              priceText: app.formatAssetPrice(item.price_year, item.price_unit, item.price_total),
-              badge: this.getBadge(item),
-              distanceText
-            }
-          })
-          const all = reset ? newAssets : this.data.filterAssets.concat(newAssets)
-          const leftCol = [], rightCol = []
-          all.forEach((item, i) => { if (i % 2 === 0) leftCol.push(item); else rightCol.push(item) })
-          this.setData({ filterAssets: all, leftCol, rightCol, page: this.data.page + 1, noMore: newAssets.length < 10 })
-        }
-      }
-    } catch (e) {}
-    finally { this.setData({ loading: false }); wx.stopPullDownRefresh() }
-
-    if (shouldFallback) {
-      const typeText = this.data.filterType || '资产'
-      this.setData({
-        fallbackApplied: true,
-        fallbackNotice: '定位范围暂无' + typeText + '，已为你展示全国' + typeText
-      })
-      wx.showToast({ title: '已扩大至全国范围', icon: 'none' })
-      return this.loadFilterAssets(true)
-    }
+  openSearch() {
+    wx.navigateTo({ url: '/pages/search-result/search-result' })
   },
 
-  changeSort(e) {
-    this.setData({ sort: e.currentTarget.dataset.sort })
-    if (this.data.searchMode) {
-      this.loadSearchAssets(true)
-    } else if (this.data.filterMode) {
-      this.loadFilterAssets(true)
-    }
-  },
-
-  // ===== 看过/收藏模式 =====
-  switchTab(e) {
-    this.setData({ activeTab: e.currentTarget.dataset.tab })
-    this.loadData()
-  },
-
-  loadData() {
-    this.setData({ loading: true })
-    if (this.data.activeTab === 'history') this.loadHistory()
-    else this.loadFavorites()
+  goBackProfile() {
+    wx.switchTab({ url: '/pages/profile/profile' })
   },
 
   loadHistory() {
@@ -283,6 +44,7 @@ Page({
   },
 
   async loadFavorites() {
+    this.setData({ loading: true })
     try {
       const res = await app.request({ url: '/api/dashboard/favorites' })
       if (res.success && res.data) {
@@ -298,50 +60,27 @@ Page({
       }
     } catch (e) {
       wx.showToast({ title: '网络异常，收藏加载失败', icon: 'none' })
+    } finally {
+      this.setData({ loading: false })
     }
-    finally { this.setData({ loading: false }) }
   },
 
   async removeFav(e) {
     const assetId = e.currentTarget.dataset.id
     try {
       const res = await app.request({ url: '/api/dashboard/favorites', method: 'POST', data: { assetId } })
-      if (!res.success) { wx.showToast({ title: res.error || '操作失败', icon: 'none' }); return }
-      this.setData({ favList: this.data.favList.filter(f => f.asset_id !== assetId) })
+      if (!res.success) {
+        wx.showToast({ title: res.error || '操作失败', icon: 'none' })
+        return
+      }
+      this.setData({ favList: this.data.favList.filter(item => item.asset_id !== assetId) })
       wx.showToast({ title: '已取消收藏', icon: 'none' })
     } catch (e) {
       wx.showToast({ title: '网络异常，请重试', icon: 'none' })
     }
   },
 
-  // ===== 通用 =====
-
-  getBadge(item) {
-    if (item.source_site) return '第三方'
-    if (item.publisher_role === 'project_publisher') return '交易所'
-    if (item.source_type === 'official') return '官方'
-    if (item.source_type === 'village') return '村委'
-    return '个人'
-  },
-
-  calcDistance(lat1, lng1, lat2, lng2) {
-    const R = 6371, dLat = (lat2-lat1)*Math.PI/180, dLng = (lng2-lng1)*Math.PI/180
-    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))
-  },
-
-  goAsset(e) { wx.navigateTo({ url: '/pages/asset/detail?id=' + e.currentTarget.dataset.id }) },
-  goBack() {
-    // 金刚区进入的列表页，返回首页
-    wx.switchTab({ url: '/pages/index/index' })
-  },
-  onPullDownRefresh() {
-    if (this.data.searchMode) this.loadSearchAssets(true)
-    else if (this.data.filterMode) this.loadFilterAssets(true)
-    else wx.stopPullDownRefresh()
-  },
-  onReachBottom() {
-    if (this.data.searchMode && !this.data.noMore) this.loadSearchAssets(false)
-    else if (this.data.filterMode && !this.data.noMore) this.loadFilterAssets(false)
+  goAsset(e) {
+    wx.navigateTo({ url: '/pages/asset/detail?id=' + e.currentTarget.dataset.id })
   }
 })

@@ -292,26 +292,20 @@ Page({
   },
 
   goSearch() {
-    // 标记"查看全部"入口：到 search 页显示全部资产（不按省份过滤）
-    app.globalData._showAll = true
-    wx.switchTab({ url: '/pages/search/search' })
+    wx.navigateTo({ url: '/pages/category/category' })
   },
-  // 顶栏搜索框：就地输入，回车才跳转 search 页
+  // 顶栏搜索框：就地输入，回车进入独立搜索结果页
   onHomeSearchInput(e) {
     this.setData({ homeSearchKeyword: e.detail.value })
   },
   onHomeSearchConfirm() {
     const kw = this.data.homeSearchKeyword.trim()
     if (!kw) return
-    app.globalData._openSearchKeyword = kw
-    wx.switchTab({ url: '/pages/search/search' })
+    wx.navigateTo({ url: '/pages/search-result/search-result?q=' + encodeURIComponent(kw) })
   },
   goFilter(e) {
-    // tabBar页面不能用navigateTo，用全局变量+switchTab
-    app.globalData._filterType = e.currentTarget.dataset.type
-    app.globalData._filterSource = ''
-    app.globalData._filterFallback = true
-    wx.switchTab({ url: '/pages/search/search' })
+    const type = e.currentTarget.dataset.type
+    wx.navigateTo({ url: '/pages/category/category?type=' + encodeURIComponent(type) })
   },
   goPage(e) { wx.navigateTo({ url: e.currentTarget.dataset.url }) },
   goAsset(e) { wx.navigateTo({ url: '/pages/asset/detail?id=' + e.currentTarget.dataset.id }) },

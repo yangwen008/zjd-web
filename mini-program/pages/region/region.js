@@ -90,7 +90,7 @@ Page({
   },
 
   goAsset(e) { wx.navigateTo({ url: '/pages/asset/detail?id=' + e.currentTarget.dataset.id }) },
-  goSearch() { wx.switchTab({ url: '/pages/search/search' }) },
+  goSearch() { wx.navigateTo({ url: '/pages/search-result/search-result' }) },
   onPullDownRefresh() { this.loadAssets(true) },
   onReachBottom() { if (!this.data.noMore) this.loadAssets(false) },
 

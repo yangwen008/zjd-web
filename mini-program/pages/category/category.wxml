@@ -1,0 +1,44 @@
+<!-- pages/category/category.wxml — 全部资产类型共用的栏目专题模板 -->
+<import src="../../components/asset-card.wxml" />
+
+<view class="page">
+  <view class="topic-hero">
+    <view class="topic-heading">
+      <view class="topic-icon">{{icon}}</view>
+      <view class="topic-copy">
+        <text class="topic-title">{{title}}</text>
+        <text class="topic-subtitle">{{subtitle}}</text>
+      </view>
+    </view>
+    <button class="share-btn" open-type="share">分享</button>
+  </view>
+
+  <view class="fallback-notice" wx:if="{{fallbackNotice && assets.length > 0}}">{{fallbackNotice}}</view>
+
+  <view class="filter-bar">
+    <view class="filter-btn {{sort === 'views' ? 'active' : ''}}" bind:tap="changeSort" data-sort="views">最热</view>
+    <view class="filter-btn {{sort === 'newest' ? 'active' : ''}}" bind:tap="changeSort" data-sort="newest">最新</view>
+    <view class="filter-btn {{sort === 'price' ? 'active' : ''}}" bind:tap="changeSort" data-sort="price">价格↑</view>
+  </view>
+
+  <view class="waterfall">
+    <view class="waterfall-col">
+      <template is="assetCard" wx:for="{{leftCol}}" wx:key="id" data="{{...item}}" />
+    </view>
+    <view class="waterfall-col">
+      <template is="assetCard" wx:for="{{rightCol}}" wx:key="id" data="{{...item}}" />
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中...</view>
+  <view class="error-state" wx:if="{{!loading && loadError && assets.length === 0}}">
+    <text class="empty-icon">📡</text>
+    <text class="empty-text">数据加载失败，请检查网络</text>
+    <view class="retry-btn" bind:tap="retryLoad">重新加载</view>
+  </view>
+  <view class="empty" wx:if="{{!loading && !loadError && assets.length === 0}}">
+    <text class="empty-icon">{{icon}}</text>
+    <text class="empty-text">{{fallbackApplied ? '全国暂无该类型资产' : '暂无匹配的资产'}}</text>
+  </view>
+  <view class="no-more" wx:if="{{!loading && noMore && assets.length > 0}}">没有更多了</view>
+</view>

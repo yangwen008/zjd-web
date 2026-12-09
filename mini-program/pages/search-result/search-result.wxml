@@ -1,0 +1,53 @@
+<!-- pages/search-result/search-result.wxml — 独立搜索结果页 -->
+<import src="../../components/asset-card.wxml" />
+
+<view class="page">
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <text class="search-icon">🔍</text>
+      <input class="search-input"
+             placeholder="搜索资产、地点、类型..."
+             placeholder-style="color:#9aa2ac;font-size:26rpx;"
+             value="{{inputValue}}"
+             bindinput="onSearchInput"
+             bindconfirm="doSearch"
+             confirm-type="search"
+             focus="{{autoFocus}}" />
+      <text class="search-clear" wx:if="{{inputValue}}" bind:tap="clearSearch">✕</text>
+    </view>
+    <text class="search-btn" bind:tap="doSearch">搜索</text>
+  </view>
+
+  <view class="filter-bar" wx:if="{{keyword}}">
+    <view class="filter-btn {{sort === 'views' ? 'active' : ''}}" bind:tap="changeSort" data-sort="views">最热</view>
+    <view class="filter-btn {{sort === 'newest' ? 'active' : ''}}" bind:tap="changeSort" data-sort="newest">最新</view>
+    <view class="filter-btn {{sort === 'price' ? 'active' : ''}}" bind:tap="changeSort" data-sort="price">价格↑</view>
+  </view>
+
+  <view class="result-summary" wx:if="{{keyword && assets.length > 0}}">“{{keyword}}”的相关资产</view>
+
+  <view class="waterfall" wx:if="{{keyword}}">
+    <view class="waterfall-col">
+      <template is="assetCard" wx:for="{{leftCol}}" wx:key="id" data="{{...item}}" />
+    </view>
+    <view class="waterfall-col">
+      <template is="assetCard" wx:for="{{rightCol}}" wx:key="id" data="{{...item}}" />
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!searched}}">
+    <text class="empty-icon">🔍</text>
+    <text class="empty-text">输入关键词，查找资产、地点或类型</text>
+  </view>
+  <view class="loading" wx:if="{{loading}}">搜索中...</view>
+  <view class="error-state" wx:if="{{!loading && loadError && assets.length === 0}}">
+    <text class="empty-icon">📡</text>
+    <text class="empty-text">搜索失败，请检查网络后重试</text>
+    <view class="retry-btn" bind:tap="retryLoad">重新搜索</view>
+  </view>
+  <view class="empty" wx:if="{{!loading && !loadError && searched && assets.length === 0}}">
+    <text class="empty-icon">🔍</text>
+    <text class="empty-text">未找到与“{{keyword}}”匹配的资产</text>
+  </view>
+  <view class="no-more" wx:if="{{!loading && noMore && assets.length > 0}}">没有更多了</view>
+</view>

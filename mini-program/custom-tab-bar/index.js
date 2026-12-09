@@ -175,8 +175,9 @@ Component({
     },
 
     goSearch() {
+      const keyword = this.data.voiceText.trim()
       this.setData({ showResult: false })
-      wx.switchTab({ url: '/pages/search/search' })
+      wx.navigateTo({ url: '/pages/search-result/search-result?q=' + encodeURIComponent(keyword) })
     },
 
     closeResult() {

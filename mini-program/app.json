@@ -16,6 +16,8 @@
     "pages/services/index/index",
     "pages/services/detail/detail",
     "pages/region/region",
+    "pages/category/category",
+    "pages/search-result/search-result",
     "pages/login/index",
     "pages/register/index",
     "pages/settings/settings"
