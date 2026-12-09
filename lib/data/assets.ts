@@ -142,6 +142,21 @@ export function tokenizeSearch(q: string): string[] {
   return [...new Set(tokens.filter((t) => t.length >= 1))];
 }
 
+/** 生成 2 字连读词组（bigram）用于兜底召回。
+ *  当分词 AND 未命中（或类型词典未覆盖该词）时，任意 2 字子串命中 search_text 即返回，
+ *  避免“都江堰茶山”这类查询因整串粘连而搜不到内容。
+ *  限制最多 10 个，控制 D1 的 LIKE 次数与 CPU 用量。 */
+export function buildSearchBigrams(q: string): string[] {
+  const cleaned = (q || '').trim().replace(/[\s,，、。.·/\\|;；:：!！?？~～()（）\[\]【】]+/g, '');
+  if (cleaned.length < 2) return [];
+  const set = new Set<string>();
+  for (let i = 0; i < cleaned.length - 1; i++) {
+    set.add(cleaned.slice(i, i + 2));
+    if (set.size >= 10) break;
+  }
+  return [...set];
+}
+
 function buildAssetQuery(params: AssetFilters, countOnly = false) {
   const {
     source, province, asset_type, areaMin, areaMax,
@@ -185,6 +200,14 @@ function buildAssetQuery(params: AssetFilters, countOnly = false) {
         andGroups.push(`(${conds.join(' OR ')})`);
       }
       where += ` OR (${andGroups.join(' AND ')})`;
+    }
+
+    // 3) 兜底：2 字连读词组 OR 匹配——分词未切开时，任意 2 字子串命中即召回，
+    //    确保“都江堰茶山”至少能返回含“都江堰 / 茶山 / 都江”等词组的内容。
+    const bigrams = buildSearchBigrams(search);
+    if (bigrams.length > 0) {
+      where += ` OR (${bigrams.map(() => 'assets.search_text LIKE ?').join(' OR ')})`;
+      bigrams.forEach((b) => args.push(`%${b}%`));
     }
     where += ')';
 
