@@ -34,6 +34,11 @@ export const ASSET_TYPES: AssetTypeDef[] = [
   { value: '厂房', icon: '🏭', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' },
   { value: '商铺', icon: '🏪', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' },
   { value: '商业', icon: '🏬', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' },
+  // 以下为数据库存量实际存在、但字典曾遗漏的类型（与 asset_types 表、mini-program/app.js 三处对齐）
+  { value: '茶园', icon: '🍵', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+  { value: '宅基地', icon: '🏠', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+  { value: '古宅群', icon: '🏚️', category: 'building', areaUnit: 'm²', priceMode: 'annual' },
+  { value: '其他', icon: '🏞️', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
 ];
 
 export const ASSET_TYPE_VALUES = ASSET_TYPES.map((t) => t.value);

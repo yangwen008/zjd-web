@@ -25,7 +25,12 @@ App({
       { value: '民宿群', icon: '🏡', category: 'building', areaUnit: 'm²', priceMode: 'annual' },
       { value: '厂房', icon: '🏭', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' },
       { value: '商铺', icon: '🏪', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' },
-      { value: '商业', icon: '🏬', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' }
+      { value: '商业', icon: '🏬', category: 'building', areaUnit: 'm²', priceMode: 'perSqm' },
+      // 数据库存量实际存在、曾遗漏的类型（与 Web lib/asset-config.ts、asset_types 表三处对齐）
+      { value: '茶园', icon: '🍵', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+      { value: '宅基地', icon: '🏠', category: 'land', areaUnit: '亩', priceMode: 'perMu' },
+      { value: '古宅群', icon: '🏚️', category: 'building', areaUnit: 'm²', priceMode: 'annual' },
+      { value: '其他', icon: '🏞️', category: 'land', areaUnit: '亩', priceMode: 'perMu' }
     ],
     AREA_UNITS: ['亩', 'm²'],
     PRICE_UNITS: ['万元/年', '元/亩/年', '元/m²/年', '元/年'],
