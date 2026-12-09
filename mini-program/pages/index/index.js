@@ -1,23 +1,52 @@
 // pages/index/index.js — 首页（美团风格双列瀑布流）
 const app = getApp()
 
+// 金刚区顺序：农房排第一；4-5 字长名（养殖用地/集体建设用地/国有建设用地）安排到第一页第二排，避免挤占第一排
+const KINGKONG_TYPE_ORDER = [
+  '农房', '耕地', '林地', '果园',
+  '养殖用地', '集体建设用地', '国有建设用地', '荒山',
+  '水域', '林盘', '古村落', '民宿群',
+  '厂房', '商铺', '商业'
+]
+const KINGKONG_PAGE_SIZE = 8 // 每页 4 列 × 2 排
+
+const BASE_ASSET_TYPES = app.assetConfig.ASSET_TYPES.map((t, i) => ({
+  type: t.value,
+  icon: t.icon,
+  label: t.value,
+  bg: ['#fff3e0', '#f1f8e9', '#fce4ec', '#e0f7fa', '#e8f5e9', '#fff8e1', '#e8eaf6', '#efebe9', '#e3f2fd', '#ede7f6', '#fbe9e7', '#e0f2f1', '#fff8e1', '#f3e5f5', '#e8f5e9'][i % 15]
+}))
+
+const SERVICE_ENTRIES = [
+  { path: '/pages/services/index/index', icon: '🛡️', label: '服务', bg: '#ede7f6' },
+  { path: '/pages/broker/list/list', icon: '🤝', label: '合伙人', bg: '#e8eaf6' },
+  { path: '/pages/bulk/list/list', icon: '🏢', label: '大宗', bg: '#fff8e1' },
+  { path: '/pages/region/region', icon: '🔥', label: '热门', bg: '#fbe9e7' }
+]
+
+// 按顺序表整理类型 → 拼接服务入口 → 每页 8 个分页（共 3 页）
+function buildKingkongPages(types, services) {
+  const ordered = KINGKONG_TYPE_ORDER
+    .map(v => types.find(t => t.type === v))
+    .filter(Boolean)
+  // 兜底：配置新增但顺序表未列出的类型，追加到末尾
+  types.forEach(t => { if (KINGKONG_TYPE_ORDER.indexOf(t.type) < 0) ordered.push(t) })
+  const entries = ordered
+    .map(t => ({ key: 'type-' + t.type, kind: 'type', type: t.type, icon: t.icon, label: t.label, bg: t.bg }))
+    .concat(services.map(s => ({ key: 'page-' + s.path, kind: 'page', url: s.path, icon: s.icon, label: s.label, bg: s.bg })))
+  const pages = []
+  for (let i = 0; i < entries.length; i += KINGKONG_PAGE_SIZE) {
+    pages.push(entries.slice(i, i + KINGKONG_PAGE_SIZE))
+  }
+  return pages
+}
+
 Page({
   data: {
     locationText: '定位中...',
     homeSearchKeyword: '',
-    // 金刚区类型从全局配置动态生成，与资产类型清单永久同步
-    assetTypes: app.assetConfig.ASSET_TYPES.map((t, i) => ({
-      type: t.value,
-      icon: t.icon,
-      label: t.value,
-      bg: ['#fff3e0', '#f1f8e9', '#fce4ec', '#e0f7fa', '#e8f5e9', '#fff8e1', '#e8eaf6', '#efebe9', '#e3f2fd', '#ede7f6', '#fbe9e7', '#e0f2f1', '#fff8e1', '#f3e5f5', '#e8f5e9'][i % 15]
-    })),
-    serviceEntries: [
-      { path: '/pages/services/index/index', icon: '🛡️', label: '服务', bg: '#ede7f6' },
-      { path: '/pages/broker/list/list', icon: '🤝', label: '合伙人', bg: '#e8eaf6' },
-      { path: '/pages/bulk/list/list', icon: '🏢', label: '大宗', bg: '#fff8e1' },
-      { path: '/pages/region/region', icon: '🔥', label: '热门', bg: '#fbe9e7' }
-    ],
+    // 金刚区分页数据（3 页，每页 8 格），顺序见 KINGKONG_TYPE_ORDER
+    kingkongPages: buildKingkongPages(BASE_ASSET_TYPES, SERVICE_ENTRIES),
     assets: [],
     leftCol: [],
     rightCol: [],

@@ -62,35 +62,25 @@
     </view>
   </view>
 
-  <!-- 金刚区：每页 8 个，左右滑动 -->
+  <!-- 金刚区：每页 8 个（4 列 × 2 排），左右滑动共 3 页 -->
   <view class="kingkong">
     <swiper class="kingkong-swiper" indicator-dots indicator-color="rgba(31,110,82,0.18)" indicator-active-color="#1f6e52" circular="{{false}}">
-      <!-- 第 1 页：前 8 个资产类型 -->
-      <swiper-item>
+      <swiper-item wx:for="{{kingkongPages}}" wx:key="*this" wx:for-item="page">
         <view class="kingkong-grid">
-          <view class="kingkong-item" wx:for="{{assetTypes}}" wx:key="type" wx:if="{{index < 8}}" bind:tap="goFilter" data-type="{{item.type}}">
-            <view class="kingkong-icon" style="background:{{item.bg}}">
-              <text>{{item.icon}}</text>
+          <block wx:for="{{page}}" wx:key="key" wx:for-item="item">
+            <view class="kingkong-item" wx:if="{{item.kind === 'type'}}" bind:tap="goFilter" data-type="{{item.type}}">
+              <view class="kingkong-icon" style="background:{{item.bg}}">
+                <text>{{item.icon}}</text>
+              </view>
+              <text class="kingkong-label">{{item.label}}</text>
             </view>
-            <text class="kingkong-label">{{item.label}}</text>
-          </view>
-        </view>
-      </swiper-item>
-      <!-- 第 2 页：剩余资产类型 + 服务入口 -->
-      <swiper-item>
-        <view class="kingkong-grid">
-          <view class="kingkong-item" wx:for="{{assetTypes}}" wx:key="type" wx:if="{{index >= 8}}" bind:tap="goFilter" data-type="{{item.type}}">
-            <view class="kingkong-icon" style="background:{{item.bg}}">
-              <text>{{item.icon}}</text>
+            <view class="kingkong-item" wx:else bind:tap="goPage" data-url="{{item.url}}">
+              <view class="kingkong-icon" style="background:{{item.bg}}">
+                <text>{{item.icon}}</text>
+              </view>
+              <text class="kingkong-label">{{item.label}}</text>
             </view>
-            <text class="kingkong-label">{{item.label}}</text>
-          </view>
-          <view class="kingkong-item" wx:for="{{serviceEntries}}" wx:key="path" bind:tap="goPage" data-url="{{item.path}}">
-            <view class="kingkong-icon" style="background:{{item.bg}}">
-              <text>{{item.icon}}</text>
-            </view>
-            <text class="kingkong-label">{{item.label}}</text>
-          </view>
+          </block>
         </view>
       </swiper-item>
     </swiper>
