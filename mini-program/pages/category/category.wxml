@@ -10,7 +10,6 @@
         <text class="topic-subtitle">{{subtitle}}</text>
       </view>
     </view>
-    <button class="share-btn" open-type="share">分享</button>
   </view>
 
   <view class="fallback-notice" wx:if="{{fallbackNotice && assets.length > 0}}">{{fallbackNotice}}</view>

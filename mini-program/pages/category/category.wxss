@@ -7,8 +7,6 @@
 .topic-copy { display: flex; flex-direction: column; gap: 8rpx; min-width: 0; }
 .topic-title { font-size: 38rpx; line-height: 1.25; font-weight: 700; color: #ffffff; }
 .topic-subtitle { font-size: 23rpx; line-height: 1.4; color: rgba(255,255,255,0.86); }
-.share-btn { flex-shrink: 0; margin: 0; padding: 0 24rpx; height: 58rpx; line-height: 58rpx; border-radius: 999rpx; background: #ffffff; color: #1f6e52; font-size: 24rpx; font-weight: 500; }
-.share-btn::after { border: 0; }
 
 .fallback-notice { padding: 16rpx 24rpx; background: #eaf6f1; color: #2f8c75; font-size: 24rpx; line-height: 1.5; border-bottom: 1rpx solid #d8ece4; }
 .filter-bar { display: flex; gap: 12rpx; padding: 16rpx 24rpx; background: #ffffff; border-bottom: 1rpx solid #f2f3f5; }

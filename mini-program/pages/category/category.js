@@ -7,6 +7,9 @@ function safeDecode(value) {
   try { return decodeURIComponent(value) } catch (e) { return value }
 }
 
+// 农房栏目同时包含历史遗留的宅基地资产
+const TYPE_EXTRA = { '农房': ['宅基地'] }
+
 Page({
   data: {
     assetType: '',
@@ -47,7 +50,10 @@ Page({
     try {
       const loc = app.globalData.location || {}
       let url = '/api/assets?page=' + this.data.page + '&limit=10&sort=' + this.data.sort
-      if (this.data.assetType) url += '&asset_type=' + encodeURIComponent(this.data.assetType)
+      if (this.data.assetType) {
+        const types = [this.data.assetType].concat(TYPE_EXTRA[this.data.assetType] || [])
+        url += '&asset_type=' + encodeURIComponent(types.join(','))
+      }
       // 「全部资产」直接展示全国；具体栏目遵循定位优先、无结果回退全国
       if (this.data.assetType && !this.data.fallbackApplied && loc.province) {
         url += '&province=' + encodeURIComponent(loc.province)

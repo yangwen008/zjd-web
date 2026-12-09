@@ -165,6 +165,8 @@ function buildAssetQuery(params: AssetFilters, countOnly = false) {
   } = params;
 
   const limitNum = Math.min(limit, 50);
+  // 支持逗号分隔的多个类型（如「农房,宅基地」），便于把存量类型并入同一栏目
+  const typeList = asset_type ? asset_type.split(',').map((t) => t.trim()).filter(Boolean) : [];
   let sql: string;
   let args: unknown[] = [];
 
@@ -213,7 +215,8 @@ function buildAssetQuery(params: AssetFilters, countOnly = false) {
 
     sql = `${selectClause} FROM assets${joinClause} WHERE ${where}`;
     if (source) { sql += ' AND assets.source_type = ?'; args.push(source); }
-    if (asset_type) { sql += ' AND assets.asset_type = ?'; args.push(asset_type); }
+    if (typeList.length === 1) { sql += ' AND assets.asset_type = ?'; args.push(typeList[0]); }
+    else if (typeList.length > 1) { sql += ` AND assets.asset_type IN (${typeList.map(() => '?').join(',')})`; typeList.forEach((t) => args.push(t)); }
     if (province) { sql += ' AND assets.province = ?'; args.push(province); }
     if (areaMin) { sql += ' AND assets.area_mu >= ?'; args.push(areaMin); }
     if (areaMax) { sql += ' AND assets.area_mu <= ?'; args.push(areaMax); }
@@ -226,7 +229,8 @@ function buildAssetQuery(params: AssetFilters, countOnly = false) {
     sql = `${selectClause} FROM assets${joinClause} WHERE assets.status = ?`;
     args = ['approved'];
     if (source) { sql += ' AND source_type = ?'; args.push(source); }
-    if (asset_type) { sql += ' AND asset_type = ?'; args.push(asset_type); }
+    if (typeList.length === 1) { sql += ' AND asset_type = ?'; args.push(typeList[0]); }
+    else if (typeList.length > 1) { sql += ` AND asset_type IN (${typeList.map(() => '?').join(',')})`; typeList.forEach((t) => args.push(t)); }
     if (province) { sql += ' AND province = ?'; args.push(province); }
     if (areaMin) { sql += ' AND area_mu >= ?'; args.push(areaMin); }
     if (areaMax) { sql += ' AND area_mu <= ?'; args.push(areaMax); }
