@@ -12,7 +12,6 @@ import BookingButton from '@/components/shared/BookingButton';
 import ShareButton from '@/components/shared/ShareButton';
 import InvestCard from '@/components/shared/InvestCard';
 import FavoriteButton from '@/components/shared/FavoriteButton';
-import AssetDistance from '@/components/shared/AssetDistance';
 
 function shareSummary(asset: any): string {
   const area = formatAssetArea(asset?.area_mu, asset?.area_unit);
@@ -253,8 +252,8 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
                 )}
               </div>
 
-              {/* Key metrics：类型 / 价格 / 面积 / 年限 / 距离 */}
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+              {/* Key metrics：类型 / 价格 / 面积 / 流转期限 */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
                   { label: '资产类型', value: asset.asset_type || '-', color: 'text-gray-900' },
                   { label: '价格', value: priceText, color: 'text-brand-green' },
@@ -266,10 +265,6 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
                     <div className={`text-lg font-bold ${m.color}`}>{m.value}</div>
                   </div>
                 ))}
-                <div className="bg-gray-50 rounded-xl p-4 text-center">
-                  <div className="text-xs text-gray-400 mb-1">距您</div>
-                  <AssetDistance lat={asset.gps_lat} lng={asset.gps_lng} />
-                </div>
               </div>
 
               {/* 权证信息 */}
