@@ -1,6 +1,12 @@
 // pages/category/category.js — 资产栏目专题页（所有类型共用，通过 type 参数切换数据）
 const app = getApp()
 
+// 页面参数需要解码一次：未解码时中文类型会变成 %E5%86%9C%E6%88%BF 导致接口查不到数据
+function safeDecode(value) {
+  if (!value) return ''
+  try { return decodeURIComponent(value) } catch (e) { return value }
+}
+
 Page({
   data: {
     assetType: '',
@@ -20,7 +26,7 @@ Page({
   },
 
   onLoad(options) {
-    const assetType = options.type || ''
+    const assetType = safeDecode(options.type).trim()
     const config = app.assetConfig.ASSET_TYPES.find(item => item.value === assetType)
     const title = config ? config.value + '专题' : '全部资产'
     this.setData({

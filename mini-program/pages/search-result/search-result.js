@@ -1,6 +1,12 @@
 // pages/search-result/search-result.js — 独立资产搜索结果页
 const app = getApp()
 
+// 页面参数需要解码一次：未解码时中文关键词会变成 %E9%83%BD... 导致搜索匹配不到
+function safeDecode(value) {
+  if (!value) return ''
+  try { return decodeURIComponent(value) } catch (e) { return value }
+}
+
 Page({
   data: {
     keyword: '',
@@ -18,7 +24,7 @@ Page({
   },
 
   onLoad(options) {
-    const keyword = (options.q || '').trim()
+    const keyword = safeDecode(options.q).trim()
     if (keyword) {
       this.setData({ keyword, inputValue: keyword, autoFocus: false, searched: true })
       this.loadAssets(true)

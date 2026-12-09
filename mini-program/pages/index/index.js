@@ -26,11 +26,10 @@ const SERVICE_ENTRIES = [
 
 // 按顺序表整理类型 → 拼接服务入口 → 每页 8 个分页（共 3 页）
 function buildKingkongPages(types, services) {
+  // 金刚区只展示顺序表内的类型，避免配置里的历史遗留类型（茶园/宅基地等）自动混入
   const ordered = KINGKONG_TYPE_ORDER
     .map(v => types.find(t => t.type === v))
     .filter(Boolean)
-  // 兜底：配置新增但顺序表未列出的类型，追加到末尾
-  types.forEach(t => { if (KINGKONG_TYPE_ORDER.indexOf(t.type) < 0) ordered.push(t) })
   const entries = ordered
     .map(t => ({ key: 'type-' + t.type, kind: 'type', type: t.type, icon: t.icon, label: t.label, bg: t.bg }))
     .concat(services.map(s => ({ key: 'page-' + s.path, kind: 'page', url: s.path, icon: s.icon, label: s.label, bg: s.bg })))
