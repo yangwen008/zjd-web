@@ -3,6 +3,7 @@ export const runtime = 'edge';
 import { NextResponse } from 'next/server';
 import { query, queryOne } from '@/lib/db';
 import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
+import { tokenizeSearch, expandTypeToken } from '@/lib/data/assets';
 
 // ============ 类型定义 ============
 
@@ -62,14 +63,6 @@ function normalizeProvince(region: string): string {
 
 // ============ 搜索逻辑 ============
 
-function tokenize(query: string): string[] {
-  // 简单分词：按空格/逗号/顿号分割，过滤太短的 token
-  return query
-    .split(/[\s,，、;；]+/)
-    .map(t => t.trim())
-    .filter(t => t.length >= 1);
-}
-
 function buildLikeConditions(fields: string[], tokens: string[]): { where: string; args: string[] } {
   if (tokens.length === 0) return { where: '', args: [] };
 
@@ -87,7 +80,7 @@ function buildLikeConditions(fields: string[], tokens: string[]): { where: strin
 }
 
 async function searchAssets(keyword: string, userProvince: string, limit: number): Promise<SearchResult[]> {
-  const tokens = tokenize(keyword);
+  const tokens = tokenizeSearch(keyword);
   if (tokens.length === 0) {
     // 无关键词，返回用户所在地热门资产
     if (userProvince) {
@@ -103,10 +96,25 @@ async function searchAssets(keyword: string, userProvince: string, limit: number
     return [];
   }
 
-  const { where, args } = buildLikeConditions(
-    ['a.title', 'a.description', 'a.location', 'a.province', 'a.city', 'a.asset_type', 'a.address', 'a.asset_code'],
+  let { where, args } = buildLikeConditions(
+    ['a.search_text'],
     tokens
   );
+
+  // 类型同义词扩展：搜“林地”也能命中“林盘”等近义类型资产
+  const typeConds: string[] = [];
+  const typeArgs: string[] = [];
+  for (const tok of tokens) {
+    const tl = expandTypeToken(tok);
+    if (tl.length > 0) {
+      typeConds.push(`a.asset_type IN (${tl.map(() => '?').join(',')})`);
+      typeArgs.push(...tl);
+    }
+  }
+  if (typeConds.length > 0) {
+    where = `(${where} OR ${typeConds.join(' OR ')})`;
+    args = [...args, ...typeArgs];
+  }
 
   const rows = await query<any>(
     `SELECT a.*, u.nickname as publisher_name, u.role as publisher_role
@@ -166,7 +174,7 @@ function assetToResult(r: any, userProvince: string): SearchResult {
 }
 
 async function searchBrokers(keyword: string, userProvince: string, limit: number): Promise<SearchResult[]> {
-  const tokens = tokenize(keyword);
+  const tokens = tokenizeSearch(keyword);
   if (tokens.length === 0) {
     if (userProvince) {
       const rows = await query<any>(
@@ -227,7 +235,7 @@ function brokerToResult(r: any, userProvince: string): SearchResult {
 }
 
 async function searchBulkProjects(keyword: string, userProvince: string, limit: number): Promise<SearchResult[]> {
-  const tokens = tokenize(keyword);
+  const tokens = tokenizeSearch(keyword);
   if (tokens.length === 0) {
     if (userProvince) {
       const rows = await query<any>(

@@ -29,9 +29,8 @@ export async function GET(request: Request) {
   }
 
   if (search && search.trim()) {
-    conditions.push('(title LIKE ? OR location LIKE ? OR province LIKE ? OR city LIKE ? OR asset_type LIKE ?)');
-    const q = `%${search.trim()}%`;
-    args.push(q, q, q, q, q);
+    conditions.push('search_text LIKE ?');
+    args.push(`%${search.trim()}%`);
   }
 
   if (conditions.length > 0) {

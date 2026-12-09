@@ -2,6 +2,7 @@ export const runtime = 'edge';
 
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { tokenizeSearch, expandTypeToken } from '@/lib/data/assets';
 
 // ============ 小程序语音搜索 ============
 // POST { text: string, province?: string, city?: string }
@@ -211,8 +212,12 @@ async function doSearch(rawText: string, provinceOverride?: string, cityOverride
     args.push(pq.city);
   }
   if (pq.types.length > 0) {
-    where.push('(' + pq.types.map(() => 'asset_type LIKE ?').join(' OR ') + ')');
-    pq.types.forEach(t => args.push(`%${t}%`));
+    // 类型同义词扩展：搜“林地”也能命中“林盘”等近义类型
+    const expanded = new Set<string>();
+    pq.types.forEach(t => { expanded.add(t); expandTypeToken(t).forEach(e => expanded.add(e)); });
+    const list = [...expanded];
+    where.push('(' + list.map(() => 'asset_type = ?').join(' OR ') + ')');
+    list.forEach(t => args.push(t));
   }
   if (pq.priceMax != null) {
     where.push('price_year IS NOT NULL AND price_year <= ?');
@@ -230,9 +235,12 @@ async function doSearch(rawText: string, provinceOverride?: string, cityOverride
     where.push('area_mu IS NOT NULL AND area_mu <= ?');
     args.push(pq.areaMax);
   }
-  for (const token of pq.tokens) {
-    where.push('(title LIKE ? OR description LIKE ? OR location LIKE ? OR asset_type LIKE ? OR address LIKE ?)');
-    args.push(`%${token}%`, `%${token}%`, `%${token}%`, `%${token}%`, `%${token}%`);
+  // 关键词再做一次类型词典分词，避免“都江堰林地”这类连写无法命中
+  const flatTokens: string[] = [];
+  for (const t of pq.tokens) flatTokens.push(...tokenizeSearch(t));
+  for (const token of [...new Set(flatTokens)]) {
+    where.push('search_text LIKE ?');
+    args.push(`%${token}%`);
   }
 
   const rows = await query<any>(

@@ -2,6 +2,7 @@
 
 import { query, queryOne } from '../db';
 import { maskRow } from '../phone-crypto';
+import { ASSET_TYPE_VALUES } from '../asset-config';
 
 export interface Asset {
   id: number;
@@ -79,6 +80,55 @@ export interface AssetFilters {
   featured?: boolean;
 }
 
+/* ─── 搜索：分词 + 类型同义词扩展 ───
+ * 解决“都江堰林地”搜不到“都江堰…林盘”这类问题：
+ * 1) 用类型词典把输入切成多个 token，token 之间 AND（可命中不同字段）；
+ * 2) 类型词做同义词扩展（林地≈林盘、农房≈古宅/宅基地 等）；
+ * 3) 整串 LIKE 作为保底，与分词结果取并集，不丢失原有命中。
+ */
+const TYPE_SYNONYMS: Record<string, string[]> = {
+  林地: ['林盘'], 林盘: ['林地'],
+  农房: ['古宅', '宅基地'], 古宅: ['农房', '宅基地'], 宅基地: ['农房', '古宅'],
+  耕地: ['种植'], 种植: ['耕地'],
+  商业: ['经营性'], 经营性: ['商业'],
+};
+const SEARCH_TYPE_DICT = new Set<string>([...ASSET_TYPE_VALUES, ...Object.keys(TYPE_SYNONYMS)]);
+
+export function expandTypeToken(token: string): string[] {
+  if (!SEARCH_TYPE_DICT.has(token)) return [];
+  const set = new Set<string>([token]);
+  (TYPE_SYNONYMS[token] || []).forEach((s) => set.add(s));
+  return [...set];
+}
+
+export function tokenizeSearch(q: string): string[] {
+  const cleaned = (q || '').trim();
+  if (!cleaned) return [];
+  const segments = cleaned.split(/[\s,，、。.·/\\|]+/).filter(Boolean);
+  const tokens: string[] = [];
+  for (const seg of segments) {
+    let i = 0;
+    let buf = '';
+    while (i < seg.length) {
+      // 正向最大匹配：优先匹配最长的类型词典词
+      let matched = '';
+      for (let len = Math.min(6, seg.length - i); len >= 1; len--) {
+        if (SEARCH_TYPE_DICT.has(seg.slice(i, i + len))) { matched = seg.slice(i, i + len); break; }
+      }
+      if (matched) {
+        if (buf) { tokens.push(buf); buf = ''; }
+        tokens.push(matched);
+        i += matched.length;
+      } else {
+        buf += seg[i];
+        i++;
+      }
+    }
+    if (buf) tokens.push(buf);
+  }
+  return [...new Set(tokens.filter((t) => t.length >= 1))];
+}
+
 function buildAssetQuery(params: AssetFilters, countOnly = false) {
   const {
     source, province, asset_type, areaMin, areaMax,
@@ -91,19 +141,41 @@ function buildAssetQuery(params: AssetFilters, countOnly = false) {
   let args: unknown[] = [];
 
   if (search) {
-    // 搜索模式：LIKE 全字段模糊搜索（FTS5 对中文分词支持差，直接用 LIKE）
-    const likePattern = `%${search}%`;
+    // 搜索模式：分词 AND + 整串保底 OR，解决“都江堰林地”匹配不到“都江堰…林盘”
+    const tokens = tokenizeSearch(search);
+    const fullPattern = `%${search}%`;
     const selectClause = countOnly
       ? 'SELECT COUNT(*) as count'
       : `SELECT assets.*, u.nickname as publisher_name, u.role as publisher_role`;
     const joinClause = countOnly ? '' : ' LEFT JOIN users u ON assets.user_id = u.id';
-    sql = `${selectClause} FROM assets${joinClause} WHERE assets.status = ? AND (
-      assets.asset_code LIKE ? OR assets.title LIKE ? OR assets.description LIKE ?
-      OR assets.location LIKE ? OR assets.province LIKE ? OR assets.city LIKE ?
-      OR assets.district LIKE ? OR assets.address LIKE ? OR assets.asset_type LIKE ?
-      OR assets.contact_name LIKE ?
-    )`;
-    args = ['approved', likePattern, likePattern, likePattern, likePattern, likePattern, likePattern, likePattern, likePattern, likePattern, likePattern];
+
+    // 搜索只对预计算的 search_text 一列做 LIKE（写入时由触发器拼接 13 个字段维护，
+    // 见 sql/asset-search-text-migration.sql），避免查询时全表逐行拼接，列读取从 13 降到 1，
+    // 显著降低 D1 CPU 与用量。search_text 不含 raw_html。
+    args = ['approved'];
+    // 1) 保底：整串 LIKE（保留原有行为，不丢结果）
+    let where = `assets.status = ? AND (assets.search_text LIKE ?`;
+    args.push(fullPattern);
+
+    // 2) 增强：拆词后每个 token 独立匹配（可命中不同字段），token 之间 AND
+    if (tokens.length > 0) {
+      const andGroups: string[] = [];
+      for (const tok of tokens) {
+        const pat = `%${tok}%`;
+        const conds: string[] = [`assets.search_text LIKE ?`];
+        args.push(pat);
+        const typeList = expandTypeToken(tok);
+        if (typeList.length > 0) {
+          conds.push(`assets.asset_type IN (${typeList.map(() => '?').join(',')})`);
+          typeList.forEach((t) => args.push(t));
+        }
+        andGroups.push(`(${conds.join(' OR ')})`);
+      }
+      where += ` OR (${andGroups.join(' AND ')})`;
+    }
+    where += ')';
+
+    sql = `${selectClause} FROM assets${joinClause} WHERE ${where}`;
     if (source) { sql += ' AND assets.source_type = ?'; args.push(source); }
     if (asset_type) { sql += ' AND assets.asset_type = ?'; args.push(asset_type); }
     if (province) { sql += ' AND assets.province = ?'; args.push(province); }
