@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { query } from '@/lib/db';
 import { getMarketData, getInfraRatings, getProfessionals } from '@/lib/data';
+import { ASSET_TYPES } from '@/lib/asset-config';
 
 export const runtime = 'edge';
 export const revalidate = 3600; // 1小时缓存
@@ -23,6 +24,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/smart-search`, lastModified: siteUpdated, changeFrequency: 'weekly', priority: 0.6 },
     { url: `${baseUrl}/services`, lastModified: siteUpdated, changeFrequency: 'weekly', priority: 0.7 },
   ];
+
+  // 资产分类聚合页
+  const categoryPages: MetadataRoute.Sitemap = ASSET_TYPES.map((t) => ({
+    url: `${baseUrl}/category/${encodeURIComponent(t.value)}`,
+    lastModified: siteUpdated,
+    changeFrequency: 'weekly' as const,
+    priority: 0.7,
+  }));
 
   // 动态资产页面
   let assetPages: MetadataRoute.Sitemap = [];
@@ -118,6 +127,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticPages,
+    ...categoryPages,
     ...assetPages,
     ...bulkPages,
     ...brokerPages,
