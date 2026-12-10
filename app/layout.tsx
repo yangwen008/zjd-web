@@ -17,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
     return {
       metadataBase: new URL('https://z.zjd.cn'),
       title: {
-        default: '农村闲置资产流转平台｜宅基地·农房·林地',
-        template: '%s - 农村闲置资源',
+        default: '全国农村闲置资产盘活与流转平台 - 蓝尘',
+        template: '%s - 蓝尘',
       },
       description: config.footer_about || '乡村资产数字化绿色流转中枢。全网多源产权低频提纯，一键交叉碰撞，让技术重归山川。',
       keywords: '农村闲置资源,宅基地流转,农房出租,林地流转,乡村资产,数字交易所',
@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
         icon: '/favicon.ico',
       },
       openGraph: {
-        title: '农村闲置资产流转平台 - 农村闲置资源',
+        title: '农村闲置资产流转平台 - 蓝尘',
         description: config.footer_about || '乡村资产数字化绿色流转中枢。',
         type: 'website',
         locale: 'zh_CN',
@@ -40,17 +40,17 @@ export async function generateMetadata(): Promise<Metadata> {
       },
       twitter: {
         card: 'summary_large_image',
-        title: '农村闲置资产流转平台 - 农村闲置资源',
+        title: '农村闲置资产流转平台 - 蓝尘',
         description: config.footer_about || '乡村资产数字化绿色流转中枢。',
         images: ['https://z.zjd.cn/logo.png'],
       },
     };
   } catch {
     return {
-      title: '农村闲置资产流转平台 - 农村闲置资源',
+      title: '农村闲置资产流转平台 - 蓝尘',
       description: '乡村资产数字化绿色流转中枢。',
       openGraph: {
-        title: '农村闲置资产流转平台 - 农村闲置资源',
+        title: '农村闲置资产流转平台 - 蓝尘',
         description: '乡村资产数字化绿色流转中枢。',
         images: [{ url: 'https://z.zjd.cn/logo.png', width: 512, height: 512 }],
       },
