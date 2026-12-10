@@ -18,7 +18,9 @@ export interface Asset {
   district: string | null;
   address: string | null;
   area_mu: number | null;
+  area_unit?: string | null;
   price_year: number | null;
+  price_unit?: string | null;
   price_total: number | null;
   lease_years: number | null;
   asset_type: string | null;
