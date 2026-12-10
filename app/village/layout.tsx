@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   keywords: '村委直发,村集体资产,宅基地直租,乡村一手资产',
   alternates: { canonical: '/village' },
   openGraph: {
-    title: '村委直发 - z.zjd.cn',
+    title: '村委直发 - 农村闲置资源',
     description: '村集体官方直发资产，一手信息无中间环节。',
     url: 'https://z.zjd.cn/village',
   },

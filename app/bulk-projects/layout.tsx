@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   keywords: '乡村大宗资产,文旅项目路演,整村流转,乡村产业投资',
   alternates: { canonical: '/bulk-projects' },
   openGraph: {
-    title: '大宗路演 - z.zjd.cn',
+    title: '大宗路演 - 农村闲置资源',
     description: '乡村大宗资产项目路演，支持参投认购。',
     url: 'https://z.zjd.cn/bulk-projects',
   },

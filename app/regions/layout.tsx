@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   keywords: '乡村资产热点,宅基地热门区域,乡村资产排行,流转热点',
   alternates: { canonical: '/regions' },
   openGraph: {
-    title: '热点寻源榜 - z.zjd.cn',
+    title: '热点寻源榜 - 农村闲置资源',
     description: '按省份浏览乡村资产热门区域，发现最具流转价值的资产。',
     url: 'https://z.zjd.cn/regions',
   },

@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   keywords: '乡村资产服务,公证处,乡村律师,产权公证,交易保障服务',
   alternates: { canonical: '/services' },
   openGraph: {
-    title: '交易服务中心 - z.zjd.cn',
+    title: '交易服务中心 - 农村闲置资源',
     description: '乡村资产交易服务商：公证、法律、实地勘察一站式服务。',
     url: 'https://z.zjd.cn/services',
   },

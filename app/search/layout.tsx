@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   keywords: '乡村资产搜索,宅基地搜索,闲置资产查找,农房搜索,林地搜索',
   alternates: { canonical: '/search' },
   openGraph: {
-    title: '资产搜索 - z.zjd.cn',
+    title: '资产搜索 - 农村闲置资源',
     description: '搜索全国乡村闲置资产，支持多维度筛选。',
     url: 'https://z.zjd.cn/search',
   },

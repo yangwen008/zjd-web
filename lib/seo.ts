@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 
 export const SITE_URL = 'https://z.zjd.cn';
-export const SITE_NAME = 'z.zjd.cn 农村闲置资源';
+export const SITE_NAME = '农村闲置资源';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo-share.jpg`;
 
 /**
