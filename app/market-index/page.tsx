@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   keywords: '土地价格,流转行情,宅基地价格,乡村土地中位数,土地流转大盘',
   alternates: { canonical: '/market-index' },
   openGraph: {
-    title: '土地价格大盘 - 蓝尘',
+    title: '土地价格大盘 - 农村闲置资源流转平台',
     description: '全国各省乡村土地流转价格实时行情。',
     url: 'https://z.zjd.cn/market-index',
   },

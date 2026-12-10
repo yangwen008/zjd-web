@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
     // 资产过少时不做索引，避免低质页影响整站
     robots: total < 3 ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
-      title: `全国农村闲置${type}流转_${type}出租与盘活信息 - 蓝尘`,
+      title: `全国农村闲置${type}流转_${type}出租与盘活信息 - 农村闲置资源流转平台`,
       description: `全国${type}流转信息汇总，面积、价格、年限一目了然。`,
       url: `https://z.zjd.cn/category/${encodeURIComponent(type)}`,
       type: 'website',

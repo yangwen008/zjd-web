@@ -2,7 +2,7 @@
 <view class="page">
   <view class="login-header">
     <image class="logo" src="/static/logo.png" mode="aspectFit" />
-    <text class="title">蓝尘</text>
+    <text class="title">农村闲置资源流转平台</text>
     <text class="subtitle">农村闲置资源</text>
   </view>
 

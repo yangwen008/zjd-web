@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ province:
     // 资产过少时不做索引，避免低质页影响整站
     robots: total < 3 ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
-      title: `${city}农村闲置资产流转 - 蓝尘`,
+      title: `${city}农村闲置资产流转 - 农村闲置资源流转平台`,
       description: `${province}${city}宅基地、农房、林地等闲置资产流转信息。`,
       url: `https://z.zjd.cn/regions/${encodeURIComponent(province)}/${encodeURIComponent(city)}`,
       type: 'website',

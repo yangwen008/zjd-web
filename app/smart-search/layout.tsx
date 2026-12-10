@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   keywords: '智能找地,乡村资产匹配,宅基地智能搜索,农房智能匹配,AI找地',
   alternates: { canonical: '/smart-search' },
   openGraph: {
-    title: '智能找地 - 蓝尘',
+    title: '智能找地 - 农村闲置资源流转平台',
     description: '一句话描述需求，智能匹配全国乡村闲置资源。',
     url: 'https://z.zjd.cn/smart-search',
   },

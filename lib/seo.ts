@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 
 export const SITE_URL = 'https://z.zjd.cn';
-export const SITE_NAME = '蓝尘';
+export const SITE_NAME = '农村闲置资源流转平台';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo-share.jpg`;
 
 /**
@@ -56,7 +56,7 @@ export function orgSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: '蓝尘',
+    name: '农村闲置资源流转平台',
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
     description: '乡村资产数字化绿色流转中枢，提供宅基地、农房、林地、耕地等闲置资源的发布、撮合与流转服务。',
