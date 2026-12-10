@@ -68,6 +68,7 @@ async function maskAssets(rows: Asset[]): Promise<Asset[]> {
 export interface AssetFilters {
   source?: string;
   province?: string;
+  city?: string;
   prior_province?: string;
   asset_type?: string;
   areaMin?: number;
@@ -160,7 +161,7 @@ export function buildSearchBigrams(q: string): string[] {
 
 function buildAssetQuery(params: AssetFilters, countOnly = false) {
   const {
-    source, province, prior_province, asset_type, areaMin, areaMax,
+    source, province, city, prior_province, asset_type, areaMin, areaMax,
     priceMin, priceMax, search, sort,
     page = 1, limit = 20, featured,
   } = params;
@@ -219,6 +220,7 @@ function buildAssetQuery(params: AssetFilters, countOnly = false) {
     if (typeList.length === 1) { sql += ' AND assets.asset_type = ?'; args.push(typeList[0]); }
     else if (typeList.length > 1) { sql += ` AND assets.asset_type IN (${typeList.map(() => '?').join(',')})`; typeList.forEach((t) => args.push(t)); }
     if (province) { sql += ' AND assets.province = ?'; args.push(province); }
+    if (city) { sql += ' AND assets.city = ?'; args.push(city); }
     if (areaMin) { sql += ' AND assets.area_mu >= ?'; args.push(areaMin); }
     if (areaMax) { sql += ' AND assets.area_mu <= ?'; args.push(areaMax); }
     if (priceMin) { sql += ' AND assets.price_year >= ?'; args.push(priceMin); }
@@ -233,6 +235,7 @@ function buildAssetQuery(params: AssetFilters, countOnly = false) {
     if (typeList.length === 1) { sql += ' AND asset_type = ?'; args.push(typeList[0]); }
     else if (typeList.length > 1) { sql += ` AND asset_type IN (${typeList.map(() => '?').join(',')})`; typeList.forEach((t) => args.push(t)); }
     if (province) { sql += ' AND province = ?'; args.push(province); }
+    if (city) { sql += ' AND city = ?'; args.push(city); }
     if (areaMin) { sql += ' AND area_mu >= ?'; args.push(areaMin); }
     if (areaMax) { sql += ' AND area_mu <= ?'; args.push(areaMax); }
     if (priceMin) { sql += ' AND price_year >= ?'; args.push(priceMin); }

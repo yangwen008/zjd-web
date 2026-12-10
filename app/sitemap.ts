@@ -33,6 +33,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  // 城市聚合页（仅收录有资产的活跃城市）
+  let regionPages: MetadataRoute.Sitemap = [];
+  try {
+    const cities = await query<{ province: string; city: string }>(
+      "SELECT province, city FROM assets WHERE status = 'approved' AND province IS NOT NULL AND city IS NOT NULL GROUP BY province, city HAVING COUNT(*) >= 3 ORDER BY COUNT(*) DESC LIMIT 300"
+    );
+    regionPages = cities.map((c) => ({
+      url: `${baseUrl}/regions/${encodeURIComponent(c.province)}/${encodeURIComponent(c.city)}`,
+      lastModified: siteUpdated,
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    }));
+  } catch {}
+
   // 动态资产页面
   let assetPages: MetadataRoute.Sitemap = [];
   try {
@@ -128,6 +142,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticPages,
     ...categoryPages,
+    ...regionPages,
     ...assetPages,
     ...bulkPages,
     ...brokerPages,
