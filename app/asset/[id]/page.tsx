@@ -52,8 +52,19 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const summary = shareSummary(asset);
   const desc = [baseDesc, summary].filter(Boolean).join(' | ') || asset.title;
 
+  // SEO 标题：地域 + 用户标题 + 类型/面积 + 动作；页面 H1 仍使用用户原标题
+  const seoRegion = asset.city || asset.province || '';
+  const seoArea = formatAssetArea(asset.area_mu, asset.area_unit);
+  const seoTail = [asset.asset_type || '', seoArea].filter(Boolean).join('');
+  let seoTitle = [seoRegion, asset.title].filter(Boolean).join('·');
+  if (seoTail && seoTitle.length + seoTail.length <= 24) {
+    seoTitle = `${seoTitle}_${seoTail}流转`;
+  } else if (seoTitle.length > 30) {
+    seoTitle = asset.title;
+  }
+
   return {
-    title: asset.title,
+    title: seoTitle,
     description: desc,
     alternates: { canonical: `/asset/${asset.id}` },
     openGraph: {

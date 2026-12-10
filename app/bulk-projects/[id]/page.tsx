@@ -25,8 +25,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
   const desc = project.description ? project.description.replace(/<[^>]*>/g, '').substring(0, 100) : project.title;
 
+  // SEO 标题：地域 + 项目名 + 招商；页面 H1 仍使用项目原标题
+  const seoRegion = project.city || project.province || '';
+  let seoTitle = [seoRegion, project.title].filter(Boolean).join('·');
+  if (seoTitle.length <= 24) seoTitle = `${seoTitle}_乡村项目招商`;
+  else if (seoTitle.length > 30) seoTitle = project.title;
+
   return {
-    title: project.title,
+    title: seoTitle,
     description: desc,
     openGraph: { title: project.title, description: desc, url: `${siteUrl}/bulk-projects/${project.id}`, images: [{ url: imageUrl, width: 800, height: 600 }], type: 'website', locale: 'zh_CN' },
   };

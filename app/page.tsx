@@ -36,7 +36,7 @@ export const revalidate = 3600; // 1小时缓存，首页数据变化不频繁
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: { absolute: '全国农村闲置资产盘活与流转｜宅基地·农房·林地 - 蓝尘' },
+    title: { absolute: '全国农村闲置资产盘活与流转_宅基地/农房/林地/厂房招商 - 蓝尘' },
     description: '汇聚全国宅基地、农房、林地、耕地、厂房等乡村闲置资源，支持村委直发、交易所挂牌与大宗项目路演，配套流转行情与基建评分，信息透明、流转高效。',
     keywords: '农村闲置资源,宅基地流转,农房出租,林地流转,耕地流转,乡村资产,村集体资产,资产流转平台',
     alternates: { canonical: '/' },
