@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ province:
   const { province } = await params;
   const decoded = decodeURIComponent(province);
   const marketData = await getMarketDataByProvince(decoded).catch(() => null);
-  if (!marketData) return { title: `${decoded}流转行情 - z.zjd.cn` };
+  if (!marketData) return { title: `${decoded}流转行情` };
   const desc = `${decoded}农村闲置资源流转行情：官方存量挂牌 ${marketData.total_listings?.toLocaleString() || 0} 宗，租金中位数 ¥${marketData.median_price}万/年，环比${marketData.change_pct >= 0 ? '+' : ''}${marketData.change_pct}%，散户砍价空间 ${marketData.bargain_space}%。`;
   return buildPageMetadata({
     title: `${decoded}流转行情详情`,

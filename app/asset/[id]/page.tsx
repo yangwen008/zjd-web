@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const desc = [baseDesc, summary].filter(Boolean).join(' | ') || asset.title;
 
   return {
-    title: `${asset.title} - z.zjd.cn`,
+    title: asset.title,
     description: desc,
     alternates: { canonical: `/asset/${asset.id}` },
     openGraph: {

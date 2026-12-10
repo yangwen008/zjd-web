@@ -52,7 +52,7 @@ function getFirstImage(images: string | null): string {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const publisher = await getPublisherProfile(id).catch(() => null);
-  if (!publisher) return { title: '发布者资料 - z.zjd.cn' };
+  if (!publisher) return { title: '发布者资料' };
   const roleLabel = ROLE_LABELS[publisher.role] || '发布者';
   const bioText = (publisher.bio || publisher.broker_bio || publisher.org_name || `${publisher.nickname}的发布者主页`).replace(/<[^>]*>/g, '').slice(0, 120);
   const desc = `${publisher.nickname} - ${roleLabel}${publisher.org_name ? '（' + publisher.org_name + '）' : ''}，发布 ${publisher.asset_count} 宗资产，累计浏览 ${publisher.total_views} 次。${bioText}`;

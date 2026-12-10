@@ -13,7 +13,7 @@ import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const broker = await getBrokerById(id).catch(() => null);
-  if (!broker) return { title: '合伙人详情 - z.zjd.cn' };
+  if (!broker) return { title: '合伙人详情' };
   const bioText = broker.bio ? broker.bio.replace(/<[^>]*>/g, '').slice(0, 60) : '';
   const desc = `${broker.name} - ${broker.region}乡村资产合伙人，累计带看 ${broker.show_count} 次，好评率 ${broker.good_rate}%。${bioText}`.trim();
   return buildPageMetadata({

@@ -42,7 +42,7 @@ const getProf = cache(async (id: string) => {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const data = await getProf(id);
-  if (!data) return { title: '服务商详情 - z.zjd.cn' };
+  if (!data) return { title: '服务商详情' };
   const typeLabel = TYPE_LABELS[data.prof_type] || '服务商';
   const bioText = (data.bio || '').replace(/<[^>]*>/g, '').slice(0, 80);
   const desc = `${data.name} - ${typeLabel}${data.org_name ? '（' + data.org_name + '）' : ''}，综合评分 ${data.rating.toFixed(1)}，累计服务 ${data.order_count} 次。${bioText}`;

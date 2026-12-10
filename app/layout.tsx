@@ -16,9 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
     const config = await getHomepageConfig();
     return {
       metadataBase: new URL('https://z.zjd.cn'),
-      title: 'z.zjd.cn - 农村闲置资源',
+      title: {
+        default: '农村闲置资产流转平台｜宅基地·农房·林地 - z.zjd.cn',
+        template: '%s - z.zjd.cn',
+      },
       description: config.footer_about || '乡村资产数字化绿色流转中枢。全网多源产权低频提纯，一键交叉碰撞，让技术重归山川。',
-      keywords: '乡村资产,闲置资产,宅基地,农房,流转,数字交易所',
+      keywords: '农村闲置资源,宅基地流转,农房出租,林地流转,乡村资产,数字交易所',
       verification: {
         other: { 'baidu-site-verification': 'codeva-Cqt2tgiPvC' },
       },
@@ -29,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
         icon: '/favicon.ico',
       },
       openGraph: {
-        title: 'z.zjd.cn - 农村闲置资源',
+        title: '农村闲置资产流转平台 - z.zjd.cn',
         description: config.footer_about || '乡村资产数字化绿色流转中枢。',
         type: 'website',
         locale: 'zh_CN',
@@ -37,17 +40,17 @@ export async function generateMetadata(): Promise<Metadata> {
       },
       twitter: {
         card: 'summary_large_image',
-        title: 'z.zjd.cn - 农村闲置资源',
+        title: '农村闲置资产流转平台 - z.zjd.cn',
         description: config.footer_about || '乡村资产数字化绿色流转中枢。',
         images: ['https://z.zjd.cn/logo.png'],
       },
     };
   } catch {
     return {
-      title: 'z.zjd.cn - 农村闲置资源',
+      title: '农村闲置资产流转平台 - z.zjd.cn',
       description: '乡村资产数字化绿色流转中枢。',
       openGraph: {
-        title: 'z.zjd.cn - 农村闲置资源',
+        title: '农村闲置资产流转平台 - z.zjd.cn',
         description: '乡村资产数字化绿色流转中枢。',
         images: [{ url: 'https://z.zjd.cn/logo.png', width: 512, height: 512 }],
       },

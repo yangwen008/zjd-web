@@ -20,7 +20,8 @@ export function buildPageMetadata(opts: {
   ogType?: 'website' | 'article' | 'profile';
 }): Metadata {
   const image = opts.image || DEFAULT_OG_IMAGE;
-  const fullTitle = `${opts.title} - z.zjd.cn`;
+  // 站点后缀统一由根布局的 title.template 追加，这里只输出页面纯标题
+  const fullTitle = opts.title;
   return {
     title: fullTitle,
     description: opts.description,
@@ -58,7 +59,7 @@ export function orgSchema() {
     name: 'z.zjd.cn 农村闲置资源',
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
-    description: '乡村资产数字化绿色流转中枢，提供宅基地、农房、茶园等闲置资源的发布、撮合与流转服务。',
+    description: '乡村资产数字化绿色流转中枢，提供宅基地、农房、林地、耕地等闲置资源的发布、撮合与流转服务。',
     sameAs: [SITE_URL],
   };
 }

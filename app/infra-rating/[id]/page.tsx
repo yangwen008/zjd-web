@@ -13,7 +13,7 @@ import { formatAssetPrice, formatAssetArea } from '@/lib/asset-config';
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const rating = await getInfraRatingById(id).catch(() => null);
-  if (!rating) return { title: '基建排行榜详情 - z.zjd.cn' };
+  if (!rating) return { title: '基建排行榜详情' };
   const overallScore = Math.round((Math.max(0, 100 - rating.signal_5g_ms * 2) + Math.max(0, 100 - rating.hospital_min * 2) + rating.grid_redundancy) / 3);
   const desc = `${rating.region}基建硬指标详情：5G延迟 ${rating.signal_5g_ms}ms、三甲医院车程 ${rating.hospital_min}分钟、电网冗余 ${rating.grid_redundancy}%，综合评分 ${overallScore}/100，评级 ${rating.overall_grade}。`;
   return buildPageMetadata({
